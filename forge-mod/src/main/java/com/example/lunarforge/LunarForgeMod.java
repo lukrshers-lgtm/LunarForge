@@ -39,6 +39,7 @@ public final class LunarForgeMod {
         clientEvents.registerKeyBindings();
 
         MinecraftForge.EVENT_BUS.register(clientEvents);
+        MinecraftForge.EVENT_BUS.register(new com.example.lunarforge.module.render.OwnNametagLogo());
         MinecraftForge.EVENT_BUS.register(com.example.lunarforge.util.ClickCounter.INSTANCE);
         com.example.lunarforge.module.ModuleManager.registerEvents();
 
