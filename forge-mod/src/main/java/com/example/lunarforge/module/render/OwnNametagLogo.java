@@ -12,7 +12,7 @@ import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.opengl.GL11;
 
-/** Draws the Lunar mark beside the local player's rendered nametag. */
+/** Draws the local player's name and Lunar mark together beside the rendered nametag. */
 public final class OwnNametagLogo {
     private static final ResourceLocation LOGO =
         new ResourceLocation("lunarforge", "textures/logo/logo-16x16.png");
@@ -43,9 +43,15 @@ public final class OwnNametagLogo {
         GlStateManager.depthMask(false);
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-        mc.getTextureManager().bindTexture(LOGO);
 
-        float left = halfWidth + 2.0F;
+        // The local player's vanilla nameplate can be suppressed by the renderer.
+        // Draw the name explicitly so the icon is never shown by itself.
+        mc.fontRendererObj.drawStringWithShadow(label, -halfWidth, 0.0F, 0xFFFFFFFF);
+
+        // X is mirrored by the nametag's negative X scale, so negative local X
+        // places the logo on the viewer's right-hand side of the name.
+        mc.getTextureManager().bindTexture(LOGO);
+        float left = -halfWidth - 10.0F;
         float top = -1.0F;
         float size = 8.0F;
         Tessellator tess = Tessellator.getInstance();
