@@ -57,6 +57,54 @@ public final class EmoteRenderer {
         GlStateManager.disableBlend();
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
+
+        if ("make_it_rain".equals(e.particleEffect)) drawMoneyRain(p, event.x, event.y, event.z, frame);
+    }
+
+    /**
+     * Lightweight billboard particles for the Make It Rain emote.
+     * Positions are derived from the emote frame so the effect stays in sync
+     * with the animation and does not need a per-player particle entity list.
+     */
+    private static void drawMoneyRain(AbstractClientPlayer player, double x, double y, double z, float frame) {
+        ResourceLocation texture = CosmeticTextures.get("emotes/textures/dollar.webp", false);
+        if (texture == null) return;
+
+        Minecraft mc = Minecraft.getMinecraft();
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(x, y, z);
+        GlStateManager.rotate(-mc.getRenderManager().playerViewY, 0, 1, 0);
+        GlStateManager.rotate(mc.getRenderManager().playerViewX, 1, 0, 0);
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.disableLighting();
+        GlStateManager.depthMask(false);
+        mc.getTextureManager().bindTexture(texture);
+
+        WorldRenderer wr = Tessellator.getInstance().getWorldRenderer();
+        wr.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
+        final int count = 14;
+        for (int i = 0; i < count; i++) {
+            double phase = frame * 0.075 + i * 0.173;
+            double fall = phase - Math.floor(phase);
+            double px = Math.sin(i * 12.9898) * 0.95;
+            double pz = Math.cos(i * 7.233) * 0.75;
+            double py = 0.25 + (1.0 - fall) * 3.1;
+            double sway = Math.sin(phase * Math.PI * 2.0 + i) * 0.12;
+            double halfW = 0.11;
+            double halfH = 0.15;
+            double cx = px + sway;
+            wr.pos(cx - halfW, py - halfH, pz).tex(0, 1).endVertex();
+            wr.pos(cx - halfW, py + halfH, pz).tex(0, 0).endVertex();
+            wr.pos(cx + halfW, py + halfH, pz).tex(1, 0).endVertex();
+            wr.pos(cx + halfW, py - halfH, pz).tex(1, 1).endVertex();
+        }
+        Tessellator.getInstance().draw();
+
+        GlStateManager.depthMask(true);
+        GlStateManager.enableLighting();
+        GlStateManager.disableBlend();
+        GlStateManager.popMatrix();
     }
 
     private static void draw(Bobj.Mesh m, float[][] skin) {
