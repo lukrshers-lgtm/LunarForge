@@ -46,7 +46,16 @@ public final class CosmeticTextures {
     public static ResourceLocation get(Cosmetic c) { return get(c.resource, c.type == CosmeticType.CLOAK); }
 
     public static ResourceLocation get(final String path, final boolean cloak) {
+        // Do not cache a miss while the asynchronous Lunar CDN index is still loading.
+        // A cached null Future otherwise marks this texture as permanently failed,
+        // even after the remote index later provides its SHA-1.
+        if (!LunarCdn.has(path)) return null;
+
         Entry e = ENTRIES.get(path);
+        if (e != null && e.failed) {
+            ENTRIES.remove(path);
+            e = null;
+        }
         if (e == null) {
             e = new Entry();
             ENTRIES.put(path, e);
