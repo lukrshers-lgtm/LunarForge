@@ -14,7 +14,12 @@ import org.apache.logging.log4j.Logger;
 public final class LunarCdn {
     private static final Logger LOG = LogManager.getLogger("LunarForge/CDN");
     private static final String URL_BASE = "https://textures.lunarclientcdn.com/file/";
-    private static final Map<String, String> INDEX = new HashMap<String, String>();
+    private static final Map<String, String> INDEX = new ConcurrentHashMap<String, String>();
+    private static final String[] REMOTE_INDEXES = {
+        "8a23771c424b9d0ada1e6ba339d70dec72e75fd7",
+        "fd50b83af05c7cb6fc8cc886fed06f5e1ee16b1f"
+    };
+    private static volatile Future<Boolean> remoteIndex;
     private static final Map<String, Future<byte[]>> PENDING = new ConcurrentHashMap<String, Future<byte[]>>();
     private static final Map<String, Long> FAILED = new ConcurrentHashMap<String, Long>();
     private static final long RETRY_MS = 60000;
@@ -38,6 +43,48 @@ public final class LunarCdn {
             }
         } catch (Exception e) { LOG.error("Could not read the bundled jit_index", e); }
         cacheDir = CosmeticFolder.cache();
+    }
+
+    /**
+     * Load the full Lunar CDN indexes so emote particle configuration and scheme
+     * files, which are not part of the small bundled cosmetic index, can be found.
+     */
+    public static synchronized Future<Boolean> loadRemoteIndex() {
+        load();
+        if (remoteIndex == null) {
+            remoteIndex = POOL.submit(new Callable<Boolean>() {
+                @Override public Boolean call() {
+                    boolean loaded = false;
+                    for (String hash : REMOTE_INDEXES) {
+                        HttpURLConnection c = null;
+                        try {
+                            c = (HttpURLConnection)new URL("https://textures.lunarclientcdn.com/index/" + hash).openConnection();
+                            c.setConnectTimeout(10000);
+                            c.setReadTimeout(30000);
+                            c.setRequestProperty("User-Agent", "LunarForge");
+                            if (c.getResponseCode() != 200) continue;
+                            String content = new String(readAll(c.getInputStream()), StandardCharsets.UTF_8);
+                            for (String line : content.split("\\r?\\n")) {
+                                int first = line.indexOf(' ');
+                                if (first <= 0) continue;
+                                int second = line.indexOf(' ', first + 1);
+                                String path = line.substring(0, first);
+                                String sha1 = second < 0 ? line.substring(first + 1).trim() : line.substring(first + 1, second).trim();
+                                if (path.startsWith("assets/lunar/")) path = path.substring("assets/lunar/".length());
+                                if (!path.isEmpty() && sha1.matches("[0-9a-fA-F]{40}")) INDEX.put(path, sha1);
+                            }
+                            loaded = true;
+                        } catch (Exception e) {
+                            LOG.warn("Could not load Lunar CDN index {}: {}", hash, e.toString());
+                        } finally {
+                            if (c != null) c.disconnect();
+                        }
+                    }
+                    return loaded;
+                }
+            });
+        }
+        return remoteIndex;
     }
 
     public static boolean has(String path) { load(); return INDEX.containsKey(path); }
