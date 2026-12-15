@@ -28,10 +28,10 @@ public final class Emotes {
     private Emotes() {}
 
     public static final class Emote {
-        public final int id; public final String key, name; public final int duration; public final boolean looping, stopOnMove;
+        public final int id; public final String key, name; public final int duration; public final boolean looping, stopOnMove; public final String particleEffect;
         final List<String[]> meshes = new ArrayList<String[]>();
-        Emote(int id, String key, int duration, boolean looping, boolean stopOnMove) {
-            this.id = id; this.key = key; this.duration = duration; this.looping = looping; this.stopOnMove = stopOnMove;
+        Emote(int id, String key, int duration, boolean looping, boolean stopOnMove, String particleEffect) {
+            this.id = id; this.key = key; this.duration = duration; this.looping = looping; this.stopOnMove = stopOnMove; this.particleEffect = particleEffect;
             StringBuilder b = new StringBuilder();
             for (String w : key.split("_")) if (!w.isEmpty()) b.append(b.length() > 0 ? " " : "").append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
             this.name = b.toString();
@@ -53,7 +53,7 @@ public final class Emotes {
             for (JsonElement e : root.getAsJsonArray("emotes")) {
                 JsonObject o = e.getAsJsonObject();
                 Emote em = new Emote(o.get("id").getAsInt(), o.get("name").getAsString(), o.get("duration").getAsInt(),
-                    o.get("looping").getAsBoolean(), o.has("stopOnMove") && o.get("stopOnMove").getAsBoolean());
+                    o.get("looping").getAsBoolean(), o.has("stopOnMove") && o.get("stopOnMove").getAsBoolean(), o.has("particleEffect") ? o.get("particleEffect").getAsString() : null);
                 if (o.has("meshes")) for (JsonElement m : o.getAsJsonArray("meshes"))
                     em.meshes.add(new String[]{m.getAsJsonObject().get("name").getAsString(), m.getAsJsonObject().get("show_at").getAsString()});
                 list.add(em); BY_ID.put(em.id, em);
