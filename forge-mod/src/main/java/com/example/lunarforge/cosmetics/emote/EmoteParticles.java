@@ -215,9 +215,9 @@ final class EmoteParticles {
             float hh = Math.max(.015f, s.height * e.scale[1]);
             float u0=s.u/s.texW, v0=s.v/s.texH, u1=(s.u+s.uw)/s.texW, v1=(s.v+s.uh)/s.texH;
             wr.pos(px-hw,py-hh,pz).tex(u0,v1).color(cr,cg,cb,alpha).endVertex();
-            wr.pos(px-hw,py+hh,pz).tex(u0,v0).color(s.r,s.g,s.b,alpha).endVertex();
-            wr.pos(px+hw,py+hh,pz).tex(u1,v0).color(s.r,s.g,s.b,alpha).endVertex();
-            wr.pos(px+hw,py-hh,pz).tex(u1,v1).color(s.r,s.g,s.b,alpha).endVertex();
+            wr.pos(px-hw,py+hh,pz).tex(u0,v0).color(cr,cg,cb,alpha).endVertex();
+            wr.pos(px+hw,py+hh,pz).tex(u1,v0).color(cr,cg,cb,alpha).endVertex();
+            wr.pos(px+hw,py-hh,pz).tex(u1,v1).color(cr,cg,cb,alpha).endVertex();
         }
         Tessellator.getInstance().draw();
     }
