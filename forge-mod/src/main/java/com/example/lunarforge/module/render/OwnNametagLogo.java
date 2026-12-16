@@ -15,7 +15,7 @@ import org.lwjgl.opengl.GL11;
 /** Draws the local player's name and Lunar mark together beside the rendered nametag. */
 public final class OwnNametagLogo {
     private static final ResourceLocation LOGO =
-        new ResourceLocation("lunarforge", "textures/logo/logo-16x16.png");
+        new ResourceLocation("lunarforge", "textures/logo/logo-100x100.png");
 
     @SubscribeEvent
     public void onNametag(RenderLivingEvent.Specials.Post event) {
