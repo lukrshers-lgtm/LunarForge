@@ -36,7 +36,8 @@ public final class LunarClickGui extends GuiScreen {
     @Override public void updateScreen() { if (mc.theWorld == null) com.example.lunarforge.gui.home.LunarHomeScreen.tickPanorama(); }
     @Override public void initGui() {
         viewport.resize(width, height);
-        rasterScale = Math.max(2, Math.min(4, (int)Math.ceil(viewport.scale * new ScaledResolution(mc).getScaleFactor())));
+        // Render the menu at native UI resolution; supersampling caused heavy fullscreen stalls on low-end GPUs.
+        rasterScale = 1;
         deleteTexture();
         model.closeRequested = false; model.editHudRequested = false; model.captureKey = false;
         model.inWorld = mc.theWorld != null;
@@ -59,7 +60,7 @@ public final class LunarClickGui extends GuiScreen {
         if (texture == null) {
             texture = new DynamicTexture(image.getWidth(), image.getHeight());
             textureLocation = mc.getTextureManager().getDynamicTextureLocation("lunarforge_menu", texture);
-            texture.setBlurMipmap(true, false);
+            texture.setBlurMipmap(false, false);
         }
         image.getRGB(0, 0, image.getWidth(), image.getHeight(), texture.getTextureData(), 0, image.getWidth());
         texture.updateDynamicTexture(); previousSignature = signature; lastPaint = now;
