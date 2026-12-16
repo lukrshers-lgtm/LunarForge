@@ -39,7 +39,6 @@ fog	Fog	MECHANIC	fog
 glint_colorizer	Glint Colorizer	MECHANIC	glint_colorizer
 height_limit	Height Limit	MECHANIC	height_limit
 hit_color	Hit Color	MECHANIC	hit_color
-hitbox	Hitbox	MECHANIC	hitbox
 hurt_cam	Hurt Cam	MECHANIC	hurt_cam
 hypixel_bedwars	Bedwars	SERVER	hypixel_bedwars
 light_overlay	Light Overlay	MECHANIC	light_overlay
@@ -59,21 +58,5 @@ titles	Titles	MECHANIC	titles
 tnt_countdown	Tnt Countdown	MECHANIC	tnt_countdown
 weather_changer	Weather Changer	MECHANIC	weather_changer
 zoom	Zoom	MECHANIC	zoom
-auto_clicker	Auto Clicker	LEGIT	cps
-fast_place	Fast Place	LEGIT	block_outline
-inventory_clicker	Inventory Clicker	LEGIT	shulker_preview
-auto_tool	Auto Tool	LEGIT	tier_tagger
-eagle	Eagle	LEGIT	toggle_sneak
-block_hit_mode	Block Hit Mode	LEGIT	block_outline
-w_tap	WTap	COMBAT	cps
-knockback_delay	Knockback Delay	COMBAT	pvp_info
-aim_assist	Aim Assist	COMBAT	crosshair
-jump_reset	Jump Reset	COMBAT	keystrokes
-hit_select	Hit Select	COMBAT	crosshair
-item_esp	Item ESP	MECHANIC	item_tracker
-chest_esp	Chest ESP	MECHANIC	shulker_preview
-esp	ESP	MECHANIC	team_view
 name_tags	Name Tags	MECHANIC	nametag
-bed_esp	Bed ESP	MECHANIC	hypixel_bedwars
-view_clip	View Clip	MECHANIC	dof
 module_list	Module List	HUD	text
