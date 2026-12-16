@@ -1,6 +1,8 @@
 package com.example.lunarforge.module.modules.hud;
 
 import com.example.lunarforge.feature.HudAnchor;
+import com.example.lunarforge.gui.LunarClickGui;
+import net.minecraft.client.Minecraft;
 import com.example.lunarforge.gui.ui.ModuleCatalog;
 import com.example.lunarforge.module.Module;
 import com.example.lunarforge.module.ModuleManager;
@@ -76,6 +78,8 @@ public final class ModuleModuleList extends Module {
         }
 
         @Override public boolean visible(boolean preview) {
+            // Keep the array-list overlay out of the way while the Lunar mod menu is open.
+            if (Minecraft.getMinecraft().currentScreen instanceof LunarClickGui) return false;
             collect(preview);
             float rowWidth = 0.0f;
             for (String row : rows) rowWidth = Math.max(rowWidth, Draw.width(row));
