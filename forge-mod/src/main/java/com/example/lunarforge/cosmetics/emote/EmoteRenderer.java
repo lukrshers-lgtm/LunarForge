@@ -59,7 +59,7 @@ public final class EmoteRenderer {
         GlStateManager.popMatrix();
 
         if ("make_it_rain".equals(e.particleEffect)) drawMoneyRain(p, event.x, event.y, event.z, frame);
-        if (e.morph != null && !e.morph.isEmpty()) drawMorphFallback(e.morph, event.x, event.y, event.z, frame);
+        if ((e.morph != null && !e.morph.isEmpty()) || (e.particleEffect != null && !e.particleEffect.isEmpty()))\n            EmoteParticles.render(e, event.x, event.y, event.z, frame);
     }
 
     /**
