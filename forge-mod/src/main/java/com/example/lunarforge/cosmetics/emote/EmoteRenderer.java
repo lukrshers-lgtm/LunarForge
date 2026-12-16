@@ -109,54 +109,6 @@ public final class EmoteRenderer {
     }
 
 
-    /**
-     * Visible fallback for emotes whose CDN particle scheme is not available.
-     * This is deliberately lightweight and deterministic: it avoids spawning
-     * world entities and keeps the effect synchronized to the emote timeline.
-     */
-    private static void drawMorphFallback(String morph, double x, double y, double z, float frame) {
-        int hash = morph.hashCode();
-        float r = .35f + ((hash >>> 16) & 0x7f) / 255f;
-        float g = .35f + ((hash >>> 8) & 0x7f) / 255f;
-        float b = .35f + (hash & 0x7f) / 255f;
-        Minecraft mc = Minecraft.getMinecraft();
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(x, y, z);
-        GlStateManager.rotate(-mc.getRenderManager().playerViewY, 0, 1, 0);
-        GlStateManager.rotate(mc.getRenderManager().playerViewX, 1, 0, 0);
-        GlStateManager.disableTexture2D();
-        GlStateManager.enableBlend();
-        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-        GlStateManager.disableLighting();
-        GlStateManager.depthMask(false);
-        WorldRenderer wr = Tessellator.getInstance().getWorldRenderer();
-        wr.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
-        for (int i = 0; i < 18; i++) {
-            double phase = frame * .055 + i * .137;
-            double cycle = phase - Math.floor(phase);
-            double angle = i * 2.399963229728653 + phase * .35;
-            double radius = .35 + (i % 5) * .13;
-            double cx = Math.cos(angle) * radius;
-            double cz = Math.sin(angle) * radius;
-            double cy = .2 + cycle * 2.15;
-            double size = .035 + (i % 3) * .009;
-            float alpha = (float)(.25 + .75 * Math.sin(cycle * Math.PI));
-            float cr = Math.min(1f, r + (i % 3) * .12f);
-            float cg = Math.min(1f, g + ((i + 1) % 3) * .12f);
-            float cb = Math.min(1f, b + ((i + 2) % 3) * .12f);
-            wr.pos(cx-size, cy-size, cz).color(cr,cg,cb,alpha).endVertex();
-            wr.pos(cx-size, cy+size, cz).color(cr,cg,cb,alpha).endVertex();
-            wr.pos(cx+size, cy+size, cz).color(cr,cg,cb,alpha).endVertex();
-            wr.pos(cx+size, cy-size, cz).color(cr,cg,cb,alpha).endVertex();
-        }
-        Tessellator.getInstance().draw();
-        GlStateManager.depthMask(true);
-        GlStateManager.enableLighting();
-        GlStateManager.disableBlend();
-        GlStateManager.enableTexture2D();
-        GlStateManager.popMatrix();
-    }
-
     private static void draw(Bobj.Mesh m, float[][] skin) {
         int n = m.pos.length / 3;
         float[] out = new float[n * 3];
