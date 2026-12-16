@@ -58,9 +58,10 @@ public final class EmoteRenderer {
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
 
-        if ("make_it_rain".equals(e.particleEffect)) drawMoneyRain(p, event.x, event.y, event.z, frame);
-        if ((e.morph != null && !e.morph.isEmpty()) || (e.particleEffect != null && !e.particleEffect.isEmpty()))
-            EmoteParticles.render(e, event.x, event.y, event.z, frame);
+        boolean schemeRendered = EmoteParticles.render(e, body, action, event.x, event.y, event.z, frame);
+        // Keep a visible fallback only while the official CDN particle scheme is unavailable.
+        if ("make_it_rain".equals(e.particleEffect) && !schemeRendered)
+            drawMoneyRain(p, event.x, event.y, event.z, frame);
     }
 
     /**
