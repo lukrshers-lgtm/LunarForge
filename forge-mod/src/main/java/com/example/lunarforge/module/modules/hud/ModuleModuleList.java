@@ -1,6 +1,7 @@
 package com.example.lunarforge.module.modules.hud;
 
 import com.example.lunarforge.feature.HudAnchor;
+import com.example.lunarforge.gui.LunarClickGui;
 import com.example.lunarforge.gui.ui.ModuleCatalog;
 import com.example.lunarforge.module.Module;
 import com.example.lunarforge.module.ModuleManager;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 
 /**
  * The Module List overlay (classic "arraylist"): one row per enabled module,
@@ -76,6 +78,7 @@ public final class ModuleModuleList extends Module {
         }
 
         @Override public boolean visible(boolean preview) {
+            if (Minecraft.getMinecraft().currentScreen instanceof LunarClickGui) return false;
             collect(preview);
             float rowWidth = 0.0f;
             for (String row : rows) rowWidth = Math.max(rowWidth, Draw.width(row));
