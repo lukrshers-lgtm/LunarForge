@@ -125,7 +125,7 @@ public final class UiRenderer implements MenuCanvas {
     }
     private void mods() {
         float x = 110;
-        String[] categories = {"ALL", "HUD", "SERVER", "MECHANIC", "LEGIT", "COMBAT", "WORLD"};
+        String[] categories = {"ALL", "HUD", "SERVER", "MECHANIC", "COMBAT", "WORLD"};
         // seven tabs no longer fit with letterspacing + wide padding; fall back to plain labels when needed
         float limit = 485f - 44f - 110f;
         float spacedTotal = 0f, plainTotal = 0f;
