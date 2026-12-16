@@ -151,7 +151,7 @@ final class EmoteParticles {
                 if (color.getAsJsonArray().size() > 3) s.a = color.getAsJsonArray().get(3).getAsFloat();
             } else if (color != null && color.isJsonObject() && color.getAsJsonObject().has("gradient")) {
                 JsonObject grad = color.getAsJsonObject().getAsJsonObject("gradient");
-                if (grad.size() > 0) {
+                if (!grad.entrySet().isEmpty()) {
                     for (Map.Entry<String, JsonElement> stop : grad.entrySet()) {
                         try {
                             float at = Float.parseFloat(stop.getKey());
@@ -184,7 +184,7 @@ final class EmoteParticles {
         WorldRenderer wr = Tessellator.getInstance().getWorldRenderer();
         wr.begin(GL11.GL_QUADS, net.minecraft.client.renderer.vertex.DefaultVertexFormats.POSITION_TEX_COLOR);
         float tick = frame / 20f;
-        int count = s.instant > 0 ? Math.min(s.instant, s.max) : Math.min(s.max, (int)(s.rate * Math.min(tick, s.active)));
+        int count = s.instant > 0 ? Math.min((int)s.instant, (int)s.max) : Math.min((int)s.max, (int)(s.rate * Math.min(tick, s.active)));
         for (int i = 0; i < count; i++) {
             float born = s.instant > 0 ? 0 : (i + .5f) / Math.max(.01f, s.rate);
             float age = tick - born;
