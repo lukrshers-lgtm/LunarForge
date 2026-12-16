@@ -87,6 +87,7 @@ public final class ModuleManager {
         register(new com.example.lunarforge.module.modules.visual.ModuleMotionBlur());
         register(new com.example.lunarforge.module.modules.visual.ModuleColorSaturation());
         register(new com.example.lunarforge.module.modules.visual.ModuleHitColor());
+        register(new com.example.lunarforge.module.modules.visual.ModuleHitbox());
         register(new com.example.lunarforge.module.modules.visual.ModuleShinyPots());
         register(new com.example.lunarforge.module.modules.visual.ModuleGlintColorizer());
         register(new com.example.lunarforge.module.modules.visual.ModuleMobSize());
