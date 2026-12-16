@@ -219,6 +219,25 @@ public final class Bobj {
         return skin;
     }
 
+    /** Returns animated bone world matrices in model space (before inverse-rest skinning). */
+    public float[][] bonePose(Action action, float frame) {
+        float[][] world = new float[bones.size()][];
+        for (int i = 0; i < bones.size(); i++) {
+            Bone b = bones.get(i);
+            float[] local = Mat.identity();
+            Channel[] c = action == null ? null : action.bones.get(b.name);
+            if (c != null) {
+                float lx = val(c[0], frame, 0), ly = val(c[1], frame, 0), lz = val(c[2], frame, 0);
+                float rx = val(c[3], frame, 0), ry = val(c[4], frame, 0), rz = val(c[5], frame, 0);
+                float sx = val(c[6], frame, 1), sy = val(c[7], frame, 1), sz = val(c[8], frame, 1);
+                local = Mat.mul(Mat.translate(lx, ly, lz), Mat.mul(Mat.rotZ(rz), Mat.mul(Mat.rotY(ry), Mat.mul(Mat.rotX(rx), Mat.scale(sx, sy, sz)))));
+            }
+            float[] rel = Mat.mul(b.rel, local);
+            world[i] = b.parent < 0 ? rel : Mat.mul(world[b.parent], rel);
+        }
+        return world;
+    }
+
     private static float val(Channel c, float frame, float def) { return c == null ? def : c.eval(frame); }
 
     static final class Mat {
