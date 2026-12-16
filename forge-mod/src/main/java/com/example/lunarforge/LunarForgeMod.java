@@ -33,6 +33,7 @@ public final class LunarForgeMod {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        org.lwjgl.opengl.Display.setTitle("Lunar Client 1.8.9 (791f43e/feature/web-1-1-2)");
         FeatureManager features = new FeatureManager(configFile);
 
         ClientEvents clientEvents = new ClientEvents(features);
