@@ -36,7 +36,7 @@ public final class LunarClickGui extends GuiScreen {
     @Override public void updateScreen() { if (mc.theWorld == null) com.example.lunarforge.gui.home.LunarHomeScreen.tickPanorama(); }
     @Override public void initGui() {
         viewport.resize(width, height);
-        rasterScale = 1;
+        rasterScale = 2;
         deleteTexture();
         model.closeRequested = false; model.editHudRequested = false; model.captureKey = false;
         model.inWorld = mc.theWorld != null;
