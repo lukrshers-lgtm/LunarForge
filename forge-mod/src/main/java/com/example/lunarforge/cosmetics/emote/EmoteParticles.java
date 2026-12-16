@@ -152,8 +152,21 @@ final class EmoteParticles {
             } else if (color != null && color.isJsonObject() && color.getAsJsonObject().has("gradient")) {
                 JsonObject grad = color.getAsJsonObject().getAsJsonObject("gradient");
                 if (grad.size() > 0) {
-                    String hex = grad.entrySet().iterator().next().getValue().getAsString().replace("#", "");
-                    if (hex.length() >= 6) { s.r = Integer.parseInt(hex.substring(hex.length()-6,hex.length()-4),16)/255f; s.g = Integer.parseInt(hex.substring(hex.length()-4,hex.length()-2),16)/255f; s.b = Integer.parseInt(hex.substring(hex.length()-2),16)/255f; }
+                    for (Map.Entry<String, JsonElement> stop : grad.entrySet()) {
+                        try {
+                            float at = Float.parseFloat(stop.getKey());
+                            String hex = stop.getValue().getAsString().replace("#", "");
+                            if (hex.length() == 8) hex = hex.substring(2);
+                            if (hex.length() != 6) continue;
+                            s.gradient.add(new float[]{at,
+                                Integer.parseInt(hex.substring(0,2),16)/255f,
+                                Integer.parseInt(hex.substring(2,4),16)/255f,
+                                Integer.parseInt(hex.substring(4,6),16)/255f});
+                        } catch (Exception ignored) {}
+                    }
+                    Collections.sort(s.gradient, new Comparator<float[]>() {
+                        @Override public int compare(float[] a, float[] b) { return Float.compare(a[0], b[0]); }
+                    });
                 }
             }
             SCHEMES.put(name, s);
@@ -189,10 +202,19 @@ final class EmoteParticles {
             pz += vz*t;
             float fade = Math.max(0, Math.min(1, (s.life-age)/Math.max(.05f,s.life*.18f)));
             float alpha = s.a * fade;
+            float cr = s.r, cg = s.g, cb = s.b;
+            if (!s.gradient.isEmpty()) {
+                float progress = Math.max(0, Math.min(1, age / Math.max(.05f, s.life)));
+                float[] lo = s.gradient.get(0), hi = s.gradient.get(s.gradient.size()-1);
+                for (int gi=1; gi<s.gradient.size(); gi++) if (progress <= s.gradient.get(gi)[0]) { lo=s.gradient.get(gi-1); hi=s.gradient.get(gi); break; }
+                float span = Math.max(.0001f, hi[0]-lo[0]);
+                float mix = Math.max(0, Math.min(1, (progress-lo[0])/span));
+                cr=lo[1]+(hi[1]-lo[1])*mix; cg=lo[2]+(hi[2]-lo[2])*mix; cb=lo[3]+(hi[3]-lo[3])*mix;
+            }
             float hw = Math.max(.015f, s.width * e.scale[0]);
             float hh = Math.max(.015f, s.height * e.scale[1]);
             float u0=s.u/s.texW, v0=s.v/s.texH, u1=(s.u+s.uw)/s.texW, v1=(s.v+s.uh)/s.texH;
-            wr.pos(px-hw,py-hh,pz).tex(u0,v1).color(s.r,s.g,s.b,alpha).endVertex();
+            wr.pos(px-hw,py-hh,pz).tex(u0,v1).color(cr,cg,cb,alpha).endVertex();
             wr.pos(px-hw,py+hh,pz).tex(u0,v0).color(s.r,s.g,s.b,alpha).endVertex();
             wr.pos(px+hw,py+hh,pz).tex(u1,v0).color(s.r,s.g,s.b,alpha).endVertex();
             wr.pos(px+hw,py-hh,pz).tex(u1,v1).color(s.r,s.g,s.b,alpha).endVertex();
@@ -213,6 +235,6 @@ final class EmoteParticles {
     }
     private static final class Scheme {
         String texture,shape="point"; float rate,max,instant,active,life,speed,ax,ay,drag,r=1,g=1,b=1,a=1;
-        float radius=.5f,hx=.5f,hy=.5f,hz=.5f,width=.12f,height=.12f,texW=16,texH=16,u,v,uw=16,uh=16;
+        float radius=.5f,hx=.5f,hy=.5f,hz=.5f,width=.12f,height=.12f,texW=16,texH=16,u,v,uw=16,uh=16; final List<float[]> gradient = new ArrayList<float[]>();
     }
 }
