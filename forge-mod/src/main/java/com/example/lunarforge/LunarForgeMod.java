@@ -47,7 +47,6 @@ public final class LunarForgeMod {
         com.example.lunarforge.cosmetics.render.CosmeticLayers.install();
         FMLCommonHandler.instance().bus().register(clientEvents);
 
-        com.example.lunarforge.net.LunarNetwork.init();
 
         logger.info("{} loaded with {} feature(s)", MOD_NAME, features.size());
     }
