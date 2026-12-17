@@ -1,6 +1,7 @@
 package com.example.lunarforge.cosmetics;
 
 import com.google.gson.*;
+import com.mojang.authlib.GameProfile;
 import java.io.*;
 import java.lang.reflect.Field;
 import java.net.HttpURLConnection;
@@ -137,25 +138,42 @@ public final class SkinProfileManager {
                         Minecraft mc = Minecraft.getMinecraft();
                         appliedTexture = mc.getTextureManager().getDynamicTextureLocation(
                             "lunarforge_applied_skin", new DynamicTexture(image));
-                        applyToLocalPlayer(mc, appliedTexture, skin.model);
+                        if (!applyToLocalPlayer(mc, appliedTexture, skin.model)) {
+                            status = "Skin downloaded, but Minecraft's local player entry was unavailable. Rejoin the world and try again.";
+                            return;
+                        }
                         previewTexture = appliedTexture;
                         previewModel = skin.model;
-                        status = "Applied " + skin.username + "'s skin on this client.";
+                        status = "Applied " + skin.username + "'s skin to your character on this client.";
                     } catch (Exception ex) { status = "Could not apply skin: " + ex.getMessage(); }
                 });
             } catch (Exception ex) { status = "Could not download skin: " + ex.getMessage(); }
         });
     }
 
-    private static void applyToLocalPlayer(Minecraft mc, ResourceLocation texture, String model) {
+    private static boolean applyToLocalPlayer(Minecraft mc, ResourceLocation texture, String model) {
         try {
-            if (mc.getNetHandler() == null || mc.getSession() == null) return;
-            NetworkPlayerInfo info = mc.getNetHandler().getPlayerInfo(UUID.fromString(mc.getSession().getPlayerID()));
-            if (info == null) return;
+            if (mc.getNetHandler() == null || mc.getSession() == null || mc.thePlayer == null) return false;
+            UUID playerId = mc.thePlayer.getUniqueID();
+            NetworkPlayerInfo info = mc.getNetHandler().getPlayerInfo(playerId);
+            if (info == null) {
+                // Some servers omit the local player from the tab-list cache. Add a
+                // local-only entry so AbstractClientPlayer can resolve our override.
+                info = new NetworkPlayerInfo(mc.thePlayer.getGameProfile());
+                Field mapField = mc.getNetHandler().getClass().getDeclaredField("playerInfoMap");
+                mapField.setAccessible(true);
+                Object value = mapField.get(mc.getNetHandler());
+                if (!(value instanceof Map)) return false;
+                @SuppressWarnings("unchecked")
+                Map<UUID, NetworkPlayerInfo> playerInfoMap = (Map<UUID, NetworkPlayerInfo>) value;
+                playerInfoMap.put(playerId, info);
+            }
             setField(info, "locationSkin", texture);
             setField(info, "skinType", "slim".equalsIgnoreCase(model) ? "slim" : "default");
+            return true;
         } catch (Exception ex) {
             LogManager.getLogger("LunarForge/Skins").warn("Could not override local player skin", ex);
+            return false;
         }
     }
 
