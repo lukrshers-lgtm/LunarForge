@@ -264,6 +264,23 @@ public final class UiModel {
                 set(parts[1], parts[2], n.values.get(i)[0]); touch(parts[1]);
             }
         }
+        else if (action.startsWith("perfEnum:")) {
+            String[] parts = action.split(":");
+            String[] values;
+            if (parts[1].equals("hideEndPortals")) values = new String[]{"Never", "All"};
+            else if (parts[1].equals("enchantmentGlint")) values = new String[]{"All", "Off"};
+            else if (parts[1].equals("lazyChunkLoading")) values = new String[]{"Off", "Low", "High"};
+            else if (parts[1].equals("entities") || parts[1].equals("tileEntities")) values = new String[]{"Low", "Medium", "High"};
+            else values = new String[0];
+            if (values.length > 0) {
+                String current = value("performance", parts[1], values[0]);
+                int index = 0;
+                for (int i = 0; i < values.length; i++) if (values[i].equals(current)) index = i;
+                index = parts[2].equals("prev") ? (index + values.length - 1) % values.length : (index + 1) % values.length;
+                set("performance", parts[1], values[index]);
+                touch("performance");
+            }
+        }
 
         else if (action.startsWith("button:")) {
             String[] parts = action.split(":");
