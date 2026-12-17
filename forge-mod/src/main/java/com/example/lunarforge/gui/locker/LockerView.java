@@ -363,12 +363,12 @@ final class LockerView {
         float by = y + 62;
         box(g, x, by, width, 42, 8, SPACE_3);
         String username = search.isEmpty() ? "Type a Minecraft username in the search bar above..." : "Username: " + search;
-        text(g, username, x + 14, by + 14, width - 130, 14, search.isEmpty() ? SPACE_10 : SPACE_12);
+        text(g, username, x + 14, by + 14, (int)(width - 130), 14, search.isEmpty() ? SPACE_10 : SPACE_12);
         hit(x, by, width - 118, 42, "search");
         box(g, x + width - 108, by + 4, 104, 34, 7, GREEN_A3);
         text(g, "Find skin", x + width - 86, by + 14, 90, 13, GREEN_11);
         hit(x + width - 108, by + 4, 104, 34, "skinLookup");
-        text(g, SkinProfileManager.status(), x, by + 56, width, 14, SPACE_11);
+        text(g, SkinProfileManager.status(), x, by + 56, (int)width, 14, SPACE_11);
         SkinProfileManager.Skin found = SkinProfileManager.result();
         if (found != null) {
             float cy = by + 88;
@@ -415,7 +415,7 @@ final class LockerView {
         text(g, "Save, equip and switch outfit presets. Your saved skins are shared with Skin Changer.", x, y + 30, 760, 13, SPACE_10);
         float iy = y + 62;
         box(g, x, iy, width - 112, 38, 8, SPACE_3);
-        text(g, fitName.isEmpty() ? "Name this fit..." : fitName, x + 12, iy + 12, width - 140, 14, fitName.isEmpty() ? SPACE_10 : SPACE_12);
+        text(g, fitName.isEmpty() ? "Name this fit..." : fitName, x + 12, iy + 12, (int)(width - 140), 14, fitName.isEmpty() ? SPACE_10 : SPACE_12);
         if (fitNameFocused && System.currentTimeMillis() / 500 % 2 == 0)
             box(g, x + 12 + width(g, fitName, 500, 14), iy + 11, 1, 16, 0, SPACE_12);
         hit(x, iy, width - 120, 38, "fitName");
