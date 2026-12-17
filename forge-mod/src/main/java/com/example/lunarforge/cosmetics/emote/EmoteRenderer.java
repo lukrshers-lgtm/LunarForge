@@ -152,10 +152,11 @@ public final class EmoteRenderer {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null) { savedView = -1; return; }
         Emotes.Emote e = Emotes.playing(mc.thePlayer);
-        if (e != null) {
-            net.minecraft.util.MovementInput in = mc.thePlayer.movementInput;
-            boolean moving = in != null && (in.moveForward != 0 || in.moveStrafe != 0 || in.jump || in.sneak);
-            if (moving || Emotes.frame(mc.thePlayer, 0, false) < 0) { Emotes.stop(mc.thePlayer); e = null; }
+        // Movement no longer cancels an emote. The player can walk, run, jump,
+        // and strafe while the emote animation continues.
+        if (e != null && Emotes.frame(mc.thePlayer, 0, false) < 0) {
+            Emotes.stop(mc.thePlayer);
+            e = null;
         }
         if (e != null && savedView < 0) { savedView = mc.gameSettings.thirdPersonView; mc.gameSettings.thirdPersonView = 2; }
         else if (e == null && savedView >= 0) { mc.gameSettings.thirdPersonView = savedView; savedView = -1; }
