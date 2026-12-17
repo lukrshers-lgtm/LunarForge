@@ -40,6 +40,8 @@ final class LockerView {
     boolean cosmeticsOpen = true;
     String search = "";
     boolean searchFocused;
+    String fitName = "";
+    boolean fitNameFocused;
     String sort = "alpha-asc";
     boolean sortOpen, typeOpen, filterOpen, showMoreColors, showMoreTags;
     final Set<String> colorFilter = new LinkedHashSet<String>(), tagFilter = new LinkedHashSet<String>();
