@@ -139,7 +139,7 @@ public final class SkinProfileManager {
                         appliedTexture = mc.getTextureManager().getDynamicTextureLocation(
                             "lunarforge_applied_skin", new DynamicTexture(image));
                         if (!applyToLocalPlayer(mc, appliedTexture, skin.model)) {
-                            status = "Skin downloaded, but Minecraft's local player entry was unavailable. Rejoin the world and try again.";
+                            status = "Skin downloaded, but Minecraft could not update its local player skin cache. Check the LunarForge log for the reflection error.";
                             return;
                         }
                         previewTexture = appliedTexture;
@@ -160,16 +160,15 @@ public final class SkinProfileManager {
                 // Some servers omit the local player from the tab-list cache. Add a
                 // local-only entry so AbstractClientPlayer can resolve our override.
                 info = new NetworkPlayerInfo(mc.thePlayer.getGameProfile());
-                Field mapField = mc.getNetHandler().getClass().getDeclaredField("playerInfoMap");
-                mapField.setAccessible(true);
-                Object value = mapField.get(mc.getNetHandler());
-                if (!(value instanceof Map)) return false;
-                @SuppressWarnings("unchecked")
-                Map<UUID, NetworkPlayerInfo> playerInfoMap = (Map<UUID, NetworkPlayerInfo>) value;
+                Map<UUID, NetworkPlayerInfo> playerInfoMap = findPlayerInfoMap(mc.getNetHandler());
+                if (playerInfoMap == null) {
+                    LogManager.getLogger("LunarForge/Skins").warn("Could not locate the player-info map in " + mc.getNetHandler().getClass().getName());
+                    return false;
+                }
                 playerInfoMap.put(playerId, info);
             }
-            setField(info, "locationSkin", texture);
-            setField(info, "skinType", "slim".equalsIgnoreCase(model) ? "slim" : "default");
+            setTypedField(info, ResourceLocation.class, "locationSkin", texture, true);
+            setSkinModelField(info, "slim".equalsIgnoreCase(model) ? "slim" : "default");
             return true;
         } catch (Exception ex) {
             LogManager.getLogger("LunarForge/Skins").warn("Could not override local player skin", ex);
@@ -177,10 +176,63 @@ public final class SkinProfileManager {
         }
     }
 
-    private static void setField(Object target, String name, Object value) throws Exception {
-        Field field = target.getClass().getDeclaredField(name);
-        field.setAccessible(true);
-        field.set(target, value);
+    @SuppressWarnings("unchecked")
+    private static Map<UUID, NetworkPlayerInfo> findPlayerInfoMap(Object handler) throws Exception {
+        Class<?> type = handler.getClass();
+        while (type != null) {
+            for (Field field : type.getDeclaredFields()) {
+                if (!Map.class.isAssignableFrom(field.getType())) continue;
+                field.setAccessible(true);
+                Object value = field.get(handler);
+                if (value instanceof Map) return (Map<UUID, NetworkPlayerInfo>) value;
+            }
+            type = type.getSuperclass();
+        }
+        return null;
+    }
+
+    private static void setTypedField(Object target, Class<?> fieldType, String preferredName, Object value, boolean allowFallback) throws Exception {
+        Class<?> type = target.getClass();
+        while (type != null) {
+            Field fallback = null;
+            for (Field field : type.getDeclaredFields()) {
+                if (!fieldType.isAssignableFrom(field.getType())) continue;
+                if (preferredName.equals(field.getName())) {
+                    field.setAccessible(true);
+                    field.set(target, value);
+                    return;
+                }
+                if (fallback == null) fallback = field;
+            }
+            if (allowFallback && fallback != null) {
+                fallback.setAccessible(true);
+                fallback.set(target, value);
+                return;
+            }
+            type = type.getSuperclass();
+        }
+        throw new NoSuchFieldException("No " + fieldType.getSimpleName() + " field for " + preferredName);
+    }
+
+    private static void setSkinModelField(Object target, String model) throws Exception {
+        Class<?> type = target.getClass();
+        while (type != null) {
+            Field fallback = null;
+            for (Field field : type.getDeclaredFields()) {
+                if (field.getType() != String.class) continue;
+                if ("skinType".equals(field.getName())) {
+                    field.setAccessible(true);
+                    field.set(target, model);
+                    return;
+                }
+                field.setAccessible(true);
+                Object current = field.get(target);
+                if (fallback == null && ("default".equals(current) || "slim".equals(current))) fallback = field;
+            }
+            if (fallback != null) { fallback.set(target, model); return; }
+            type = type.getSuperclass();
+        }
+        throw new NoSuchFieldException("No skin model field in NetworkPlayerInfo");
     }
 
     private static JsonObject getJson(String address) throws IOException {
