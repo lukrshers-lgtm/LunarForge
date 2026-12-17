@@ -14,6 +14,11 @@ public final class PerformanceSettings {
 
     private PerformanceSettings() {}
 
+    public static boolean hideEnchantmentGlint() {
+        UiModel model = com.example.lunarforge.module.ModuleManager.model();
+        return model != null && "Off".equalsIgnoreCase(model.value("performance", "enchantmentGlint", "All"));
+    }
+
     public static void apply() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null || mc.gameSettings == null) return;
