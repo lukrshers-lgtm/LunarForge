@@ -17,6 +17,7 @@ public final class ClientEvents {
     private static final String KEY_CATEGORY = "key.categories.lunarforge";
 
     private final FeatureManager features;
+    private boolean networkStarted;
     private final KeyBinding openMenu = new KeyBinding(
         "key.lunarforge.open_menu",
         Keyboard.KEY_RSHIFT,
@@ -62,6 +63,18 @@ public final class ClientEvents {
             Minecraft mc = Minecraft.getMinecraft();
             if (mc.theWorld != null && mc.currentScreen == null) mc.displayGuiScreen(new com.example.lunarforge.gui.locker.EmoteWheelScreen(emoteWheel));
         }
+    }
+
+    @SubscribeEvent
+    public void onClientTick(net.minecraftforge.fml.common.gameevent.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END || networkStarted) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        // Start optional network integrations only after a world is active. This
+        // keeps background authentication and build-fetch threads out of the
+        // fragile Forge/Minecraft startup and sound-engine initialization phase.
+        if (mc.thePlayer == null || mc.theWorld == null) return;
+        networkStarted = true;
+        com.example.lunarforge.net.LunarNetwork.init();
     }
 
     @SubscribeEvent
