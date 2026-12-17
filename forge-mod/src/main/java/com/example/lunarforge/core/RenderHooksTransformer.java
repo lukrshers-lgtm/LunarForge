@@ -50,6 +50,7 @@ public final class RenderHooksTransformer implements IClassTransformer {
         boolean ingame = "net.minecraftforge.client.GuiIngameForge".equals(transformedName);
         boolean render = "net.minecraft.client.renderer.entity.Render".equals(transformedName);
         boolean worldClass = "net.minecraft.world.World".equals(transformedName);
+        boolean entityClass = "net.minecraft.entity.Entity".equals(transformedName);
         boolean player = "net.minecraft.client.renderer.entity.RenderPlayer".equals(transformedName);
         boolean skull = "net.minecraft.client.renderer.tileentity.TileEntitySkullRenderer".equals(transformedName);
         boolean customHead = "net.minecraft.client.renderer.entity.layers.LayerCustomHead".equals(transformedName);
@@ -57,7 +58,7 @@ public final class RenderHooksTransformer implements IClassTransformer {
         boolean dispatcher = "net.minecraft.client.renderer.BlockRendererDispatcher".equals(transformedName);
         boolean shapes = "net.minecraft.client.renderer.BlockModelShapes".equals(transformedName);
         boolean visGraph = "net.minecraft.client.renderer.chunk.VisGraph".equals(transformedName);
-        if (!worldClass && !player && !skull && !customHead && !itemRenderer && !dispatcher && !shapes && !render && !renderer && !screen && !living && !armor && !item && !manager && !global && !particle && !effects && !tooltip && !ingame && !visGraph) return bytes;
+        if (!worldClass && !entityClass && !player && !skull && !customHead && !itemRenderer && !dispatcher && !shapes && !render && !renderer && !screen && !living && !armor && !item && !manager && !global && !particle && !effects && !tooltip && !ingame && !visGraph) return bytes;
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         int count = 0;
@@ -65,6 +66,7 @@ public final class RenderHooksTransformer implements IClassTransformer {
         String world = null;
         if (effects) for (org.objectweb.asm.tree.FieldNode f : node.fields) if (f.desc.equals("Lnet/minecraft/world/World;")) world = f.name;
         for (MethodNode m : node.methods) {
+            if (entityClass && named(m, "moveEntity", "func_70091_d") && m.desc.equals("(DDD)V")) count += particlePhysicsCollisions(m);
             if (renderer && named(m, "updateCameraAndRender", "func_181560_a") && m.desc.equals("(FJ)V")) count += postProcess(m);
             if (visGraph && m.name.equals("func_178606_a") && m.desc.equals("(Lnet/minecraft/util/BlockPos;)V")) count += visGraphSkip(m);
             if (renderer && named(m, "orientCamera", "func_78467_g") && m.desc.equals("(F)V")) count += viewClipDistance(m);
@@ -329,6 +331,23 @@ public final class RenderHooksTransformer implements IClassTransformer {
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
         return writer.toByteArray();
+    }
+
+    private static int particlePhysicsCollisions(MethodNode m) {
+        int count = 0;
+        for (AbstractInsnNode insn : m.instructions.toArray()) {
+            if (!(insn instanceof MethodInsnNode)) continue;
+            MethodInsnNode call = (MethodInsnNode)insn;
+            if (call.getOpcode() == Opcodes.INVOKEVIRTUAL
+                    && call.owner.equals("net/minecraft/world/World")
+                    && named(call, "getCollidingBoundingBoxes", "func_72945_a")
+                    && call.desc.equals("(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;")) {
+                m.instructions.set(call, invoke("com/example/lunarforge/module/render/ParticlePhysicsHooks",
+                    "collisions", "(Lnet/minecraft/world/World;Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;"));
+                count++;
+            }
+        }
+        return count;
     }
 
     static boolean named(MethodNode m, String mcp, String srg) { return m.name.equals(mcp) || m.name.equals(srg); }
