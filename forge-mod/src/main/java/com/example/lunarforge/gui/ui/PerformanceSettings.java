@@ -24,6 +24,16 @@ public final class PerformanceSettings {
         return model != null && "All".equalsIgnoreCase(model.value("performance", "hideEndPortals", "Never"));
     }
 
+    public static long chunkUpdateDeadline(long deadline) {
+        UiModel model = com.example.lunarforge.module.ModuleManager.model();
+        if (model == null) return deadline;
+        String level = model.value("performance", "lazyChunkLoading", "High");
+        double fraction = "Low".equalsIgnoreCase(level) ? 0.75D : "High".equalsIgnoreCase(level) ? 0.50D : 1.0D;
+        if (fraction >= 1.0D) return deadline;
+        long now = System.nanoTime();
+        long remaining = deadline - now;
+        return remaining <= 0L ? deadline : now + (long)(remaining * fraction);
+    }
     public static boolean allowEntityRender(net.minecraft.entity.Entity entity) {
         UiModel model = com.example.lunarforge.module.ModuleManager.model();
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
