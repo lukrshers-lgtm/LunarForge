@@ -1,6 +1,7 @@
 package com.example.lunarforge.cosmetics.render;
 
 import com.example.lunarforge.cosmetics.Cosmetic;
+import com.example.lunarforge.cosmetics.SkinProfileManager;
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,10 +47,13 @@ public final class Mannequin extends EntityOtherPlayerMP {
     public void wear(List<Cosmetic> list) { cosmetics.clear(); cosmetics.addAll(list); }
 
     @Override public ResourceLocation getLocationSkin() {
+        ResourceLocation preview = SkinProfileManager.previewTexture();
+        if (preview != null) return preview;
         return self && Minecraft.getMinecraft().thePlayer != null ? Minecraft.getMinecraft().thePlayer.getLocationSkin() : ASTRONAUT;
     }
 
     @Override public String getSkinType() {
+        if (SkinProfileManager.previewTexture() != null) return SkinProfileManager.previewModel();
         return self && Minecraft.getMinecraft().thePlayer != null ? Minecraft.getMinecraft().thePlayer.getSkinType() : "slim";
     }
 
