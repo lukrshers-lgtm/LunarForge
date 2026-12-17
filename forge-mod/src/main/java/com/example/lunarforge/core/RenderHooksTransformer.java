@@ -68,7 +68,7 @@ public final class RenderHooksTransformer implements IClassTransformer {
         if (effects) for (org.objectweb.asm.tree.FieldNode f : node.fields) if (f.desc.equals("Lnet/minecraft/world/World;")) world = f.name;
         for (MethodNode m : node.methods) {
             if (entityClass && named(m, "moveEntity", "func_70091_d") && m.desc.equals("(DDD)V")) count += particlePhysicsCollisions(m);
-            if (skull && named(m, "renderTileEntityAt", "func_147497_a") && m.desc.equals("(Lnet/minecraft/tileentity/TileEntitySkull;DDDFI)V")) {
+            if (skull && named(m, "renderTileEntityAt", "func_180535_a") && m.desc.equals("(Lnet/minecraft/tileentity/TileEntitySkull;DDDFI)V")) {
                 InsnList cond = new InsnList();
                 cond.add(invoke("com/example/lunarforge/gui/ui/PerformanceSettings", "hidePlacedSkulls", "()Z"));
                 count += returnIf(m, cond);
