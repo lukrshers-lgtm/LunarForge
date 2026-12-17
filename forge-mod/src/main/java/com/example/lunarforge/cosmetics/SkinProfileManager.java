@@ -48,6 +48,15 @@ public final class SkinProfileManager {
     public static Skin result() { return result; }
     public static ResourceLocation previewTexture() { return previewTexture; }
     public static String previewModel() { return previewModel; }
+    public static ResourceLocation renderedSkin(ResourceLocation vanilla, net.minecraft.client.entity.AbstractClientPlayer player) {
+        Minecraft mc = Minecraft.getMinecraft();
+        return player != null && player == mc.thePlayer && appliedTexture != null ? appliedTexture : vanilla;
+    }
+
+    public static String renderedSkinModel(String vanilla, net.minecraft.client.entity.AbstractClientPlayer player) {
+        Minecraft mc = Minecraft.getMinecraft();
+        return player != null && player == mc.thePlayer && appliedTexture != null ? previewModel : vanilla;
+    }
 
     public static synchronized List<Skin> saved() {
         load();
@@ -138,13 +147,13 @@ public final class SkinProfileManager {
                         Minecraft mc = Minecraft.getMinecraft();
                         appliedTexture = mc.getTextureManager().getDynamicTextureLocation(
                             "lunarforge_applied_skin", new DynamicTexture(image));
-                        if (!applyToLocalPlayer(mc, appliedTexture, skin.model)) {
-                            status = "Skin downloaded, but Minecraft could not update its local player skin cache. Check the LunarForge log for the reflection error.";
+                        if (mc.thePlayer == null || mc.theWorld == null) {
+                            status = "Skin downloaded. Join a world, then press Apply again.";
                             return;
                         }
                         previewTexture = appliedTexture;
                         previewModel = skin.model;
-                        status = "Applied " + skin.username + "'s skin to your character on this client.";
+                        status = "Applied " + skin.username + "'s skin to your character on this client. Other players will still see your account skin.";
                     } catch (Exception ex) { status = "Could not apply skin: " + ex.getMessage(); }
                 });
             } catch (Exception ex) { status = "Could not download skin: " + ex.getMessage(); }
