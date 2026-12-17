@@ -410,30 +410,42 @@ final class LockerView {
     private void fits() {
         float x = gridX() + 16, y = gridY() + 14, width = gridW() - 32;
         text(g, "Fits", x, y, 500, 22, SPACE_12);
-        text(g, "Your saved skins are shared with Skin Changer and stay available after restarting.", x, y + 30, 700, 13, SPACE_10);
-        float sy = y + 66;
-        text(g, "Saved skins", x, sy, 500, 16, SPACE_12);
-        List<SkinProfileManager.Skin> saved = SkinProfileManager.saved();
-        if (saved.isEmpty()) {
-            empty("No saved skins yet", "Find and save a Minecraft username in Skin Changer.");
+        text(g, "Save, equip, switch and remove your cosmetic outfit presets.", x, y + 30, 700, 13, SPACE_10);
+        float iy = y + 62;
+        box(g, x, iy, width - 112, 38, 8, SPACE_3);
+        text(g, fitName.isEmpty() ? "Name this fit..." : fitName, x + 12, iy + 12, width - 140, 14, fitName.isEmpty() ? SPACE_10 : SPACE_12);
+        if (fitNameFocused && System.currentTimeMillis() / 500 % 2 == 0)
+            box(g, x + 12 + width(g, fitName, 500, 14), iy + 11, 1, 16, 0, SPACE_12);
+        hit(x, iy, width - 120, 38, "fitName");
+        box(g, x + width - 108, iy, 108, 38, 8, GREEN_A3);
+        text(g, "Save current", x + width - 91, iy + 12, 100, 13, GREEN_11);
+        hit(x + width - 108, iy, 108, 38, "fitSave");
+        float sy = iy + 54;
+        text(g, "Saved fits", x, sy, 500, 16, SPACE_12);
+        List<FitManager.Fit> fits = FitManager.all();
+        if (fits.isEmpty()) {
+            text(g, "No saved fits yet. Equip cosmetics, name a fit above, then save it.", x, sy + 30, 650, 13, SPACE_10);
             return;
         }
-        float rowY = sy + 30;
+        float rowY = sy + 28;
         Shape clip = g.getClip();
         g.clip(new Rectangle2D.Float(x, rowY, width, gridY() + gridH() - rowY));
-        for (int i = 0; i < saved.size(); i++) {
-            SkinProfileManager.Skin skin = saved.get(i);
-            float ry = rowY + i * 62 - scroll;
-            if (ry + 54 < rowY || ry > gridY() + gridH()) continue;
-            box(g, x, ry, width, 54, 8, ALPHA_3);
-            text(g, skin.username, x + 14, ry + 18, 400, 14, SPACE_12);
-            text(g, skin.model.equals("slim") ? "Slim" : "Classic", x + 180, ry + 19, 100, 12, SPACE_10);
-            box(g, x + width - 116, ry + 8, 100, 38, 8, GREEN_A3);
-            text(g, "Equip skin", x + width - 94, ry + 21, 90, 13, GREEN_11);
-            hit(x + width - 116, ry + 8, 100, 38, "skinApply:" + skin.uuid);
+        for (int i = 0; i < fits.size(); i++) {
+            FitManager.Fit fit = fits.get(i);
+            float ry = rowY + i * 58 - scroll;
+            if (ry + 50 < rowY || ry > gridY() + gridH()) continue;
+            box(g, x, ry, width, 50, 8, ALPHA_3);
+            text(g, fit.name, x + 14, ry + 17, 300, 14, SPACE_12);
+            text(g, fit.cosmetics.size() + " cosmetics", x + 220, ry + 18, 150, 12, SPACE_10);
+            box(g, x + width - 206, ry + 7, 88, 36, 7, GREEN_A3);
+            text(g, "Equip", x + width - 181, ry + 18, 60, 13, GREEN_11);
+            hit(x + width - 206, ry + 7, 88, 36, "fitEquip:" + fit.id);
+            box(g, x + width - 108, ry + 7, 92, 36, 7, SPACE_4);
+            text(g, "Delete", x + width - 84, ry + 18, 70, 13, SPACE_11);
+            hit(x + width - 108, ry + 7, 92, 36, "fitDelete:" + fit.id);
         }
         g.setClip(clip);
-        maxScroll = Math.max(0, saved.size() * 62 - (gridY() + gridH() - rowY));
+        maxScroll = Math.max(0, fits.size() * 58 - (gridY() + gridH() - rowY));
     }
 
     private void empty(String title, String sub) {
