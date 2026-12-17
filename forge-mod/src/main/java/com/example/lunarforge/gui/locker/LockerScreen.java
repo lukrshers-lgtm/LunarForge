@@ -104,7 +104,7 @@ public final class LockerScreen extends GuiScreen {
         return view.tab + "|" + view.subType + "|" + view.search + "|" + view.sort + "|" + view.sortOpen + view.typeOpen + view.filterOpen
             + view.showMoreColors + view.showMoreTags + view.colorFilter + view.tagFilter + view.animatedFilter + view.scalableFilter + "|"
             + (view.selected == null ? 0 : view.selected.id) + "|" + (view.selectedEmote == null ? 0 : view.selectedEmote.id) + ":" + Emotes.revision + "|" + view.cosmeticsOpen + view.highlights + view.equippedList
-            + view.itemOpen + view.itemType + view.itemMaterial + SkinProfileManager.status() + view.fullscreen + view.winX + "," + view.winY;
+            + view.itemOpen + view.itemType + view.itemMaterial + view.fitName + view.fitNameFocused + SkinProfileManager.status() + view.fullscreen + view.winX + "," + view.winY;
     }
 
     private Layer upload(Layer layer, BufferedImage img, String name) {
@@ -241,6 +241,7 @@ public final class LockerScreen extends GuiScreen {
         }
         LockerView.Hit h = hitAt(x, y, false);
         if (h == null || !h.action.equals("search")) view.searchFocused = false;
+        if (h == null || !h.action.equals("fitName")) view.fitNameFocused = false;
         if (h == null) return;
         if (button == 1 && h.action.equals("loadoutModel")) { startDrag("pan", x, y, view.panX, view.panY); return; }
         if (button == 1 && h.action.equals("search")) { view.search = ""; return; }
@@ -320,6 +321,14 @@ public final class LockerScreen extends GuiScreen {
             case "material": view.itemMaterial = arg; break;
             case "itemType": view.itemType = arg; break;
             case "itemNone": view.itemType = null; view.itemOpen = false; break;
+            case "fitName": view.fitNameFocused = true; view.searchFocused = false; break;
+            case "fitSave":
+                if (FitManager.saveCurrent(view.fitName)) { LunarNotifications.info("Fit saved."); view.fitName = ""; }
+                else LunarNotifications.info("Enter a fit name (up to 24 characters).");
+                view.fitNameFocused = false;
+                break;
+            case "fitEquip": FitManager.equip(arg); LunarNotifications.info("Fit equipped."); break;
+            case "fitDelete": FitManager.delete(arg); LunarNotifications.info("Fit deleted."); break;
             case "skinLookup": SkinProfileManager.lookup(view.search); break;
             case "skinSave": SkinProfileManager.saveResult(); break;
             case "skinApplyResult": SkinProfileManager.apply(SkinProfileManager.result()); break;
@@ -333,9 +342,8 @@ public final class LockerScreen extends GuiScreen {
                 for (SkinProfileManager.Skin skin : SkinProfileManager.saved()) if (skin.uuid.equalsIgnoreCase(arg)) { SkinProfileManager.delete(skin); break; }
                 break;
             }
-            case "swapOutfit": case "newFit":
-                LunarNotifications.info("Saved skin collection is available in Fits. Outfit presets are not implemented yet.");
-                break;
+            case "swapOutfit": view.tab = LockerView.Tab.FITS; view.scroll = view.scrollTarget = 0; break;
+            case "newFit": view.tab = LockerView.Tab.FITS; view.fitNameFocused = true; break;
             default: break;
         }
     }
@@ -391,10 +399,26 @@ public final class LockerScreen extends GuiScreen {
         if (key == Keyboard.KEY_ESCAPE) {
             if (view.popoverOpen()) { view.sortOpen = view.typeOpen = view.filterOpen = false; return; }
             if (view.searchFocused) { view.searchFocused = false; return; }
+            if (view.fitNameFocused) { view.fitNameFocused = false; return; }
             mc.displayGuiScreen(null);
             return;
         }
         if (isCtrlKeyDown() && key == Keyboard.KEY_F) { view.searchFocused = true; return; }
+        if (view.fitNameFocused) {
+            if (key == Keyboard.KEY_RETURN || key == Keyboard.KEY_NUMPADENTER) {
+                if (FitManager.saveCurrent(view.fitName)) { LunarNotifications.info("Fit saved."); view.fitName = ""; }
+                else LunarNotifications.info("Equip at least one cosmetic and enter a fit name.");
+                view.fitNameFocused = false;
+                return;
+            }
+            String name = view.fitName;
+            if (key == Keyboard.KEY_BACK) name = name.isEmpty() ? name : isCtrlKeyDown() ? "" : name.substring(0, name.length() - 1);
+            else if (isCtrlKeyDown() && key == Keyboard.KEY_V) name += getClipboardString().replaceAll("[\\r\\n\\t]", "");
+            else if (c >= 32 && c != 127 && !isCtrlKeyDown()) name += c;
+            if (name.length() > 24) name = name.substring(0, 24);
+            view.fitName = name;
+            return;
+        }
         if (!view.searchFocused) return;
         if (key == Keyboard.KEY_RETURN || key == Keyboard.KEY_NUMPADENTER) { if (view.tab == LockerView.Tab.SKIN_CHANGER) SkinProfileManager.lookup(view.search); view.searchFocused = false; return; }
         String s = view.search;
