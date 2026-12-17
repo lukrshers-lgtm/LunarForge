@@ -9,7 +9,7 @@
     "updateUrl": "",
     "authorList": ["jsynxi"],
     "credits": "Built from the official Minecraft Forge 1.8.9 MDK.",
-    "logoFile": "assets\lunarforge\textures\logo\logo-100x100.png",
+    "logoFile": "assets/lunarforge/textures/logo/logo-100x100.png",
     "screenshots": [],
     "dependencies": []
   }
