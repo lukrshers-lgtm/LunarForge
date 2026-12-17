@@ -104,6 +104,14 @@ public final class RenderHooksTransformer implements IClassTransformer {
                 cond.add(invoke("com/example/lunarforge/gui/ui/PerformanceSettings", "hideFoliage", "(Lnet/minecraft/block/state/IBlockState;)Z"));
                 count += returnFalseIf(m, cond);
             }
+            if (global && named(m, "updateChunks", "func_174967_a") && m.desc.equals("(J)V")) {
+                InsnList budget = new InsnList();
+                budget.add(new VarInsnNode(Opcodes.LLOAD, 1));
+                budget.add(invoke("com/example/lunarforge/gui/ui/PerformanceSettings", "chunkUpdateDeadline", "(J)J"));
+                budget.add(new VarInsnNode(Opcodes.LSTORE, 1));
+                m.instructions.insert(budget);
+                count++;
+            }
             if (renderer && named(m, "updateCameraAndRender", "func_181560_a") && m.desc.equals("(FJ)V")) count += postProcess(m);
             if (visGraph && m.name.equals("func_178606_a") && m.desc.equals("(Lnet/minecraft/util/BlockPos;)V")) count += visGraphSkip(m);
             if (renderer && named(m, "orientCamera", "func_78467_g") && m.desc.equals("(F)V")) count += viewClipDistance(m);
