@@ -43,6 +43,7 @@ public final class RenderHooksTransformer implements IClassTransformer {
         boolean armor = "net.minecraft.client.renderer.entity.layers.LayerArmorBase".equals(transformedName);
         boolean item = "net.minecraft.client.renderer.entity.RenderItem".equals(transformedName);
         boolean manager = "net.minecraft.client.renderer.entity.RenderManager".equals(transformedName);
+        boolean tileDispatcher = "net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher".equals(transformedName);
         boolean global = "net.minecraft.client.renderer.RenderGlobal".equals(transformedName);
         boolean particle = "net.minecraft.client.particle.EntityFX".equals(transformedName);
         boolean effects = "net.minecraft.client.particle.EffectRenderer".equals(transformedName);
@@ -59,7 +60,7 @@ public final class RenderHooksTransformer implements IClassTransformer {
         boolean dispatcher = "net.minecraft.client.renderer.BlockRendererDispatcher".equals(transformedName);
         boolean shapes = "net.minecraft.client.renderer.BlockModelShapes".equals(transformedName);
         boolean visGraph = "net.minecraft.client.renderer.chunk.VisGraph".equals(transformedName);
-        if (!worldClass && !entityClass && !player && !skull && !portal && !customHead && !itemRenderer && !dispatcher && !shapes && !render && !renderer && !screen && !living && !armor && !item && !manager && !global && !particle && !effects && !tooltip && !ingame && !visGraph) return bytes;
+        if (!worldClass && !entityClass && !player && !skull && !portal && !customHead && !itemRenderer && !dispatcher && !tileDispatcher && !shapes && !render && !renderer && !screen && !living && !armor && !item && !manager && !global && !particle && !effects && !tooltip && !ingame && !visGraph) return bytes;
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         int count = 0;
@@ -68,6 +69,25 @@ public final class RenderHooksTransformer implements IClassTransformer {
         if (effects) for (org.objectweb.asm.tree.FieldNode f : node.fields) if (f.desc.equals("Lnet/minecraft/world/World;")) world = f.name;
         for (MethodNode m : node.methods) {
             if (entityClass && named(m, "moveEntity", "func_70091_d") && m.desc.equals("(DDD)V")) count += particlePhysicsCollisions(m);
+            if (manager && named(m, "renderEntityStatic", "func_147936_a") && m.desc.equals("(Lnet/minecraft/entity/Entity;FZ)Z")) {
+                InsnList cond = new InsnList();
+                cond.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                cond.add(invoke("com/example/lunarforge/gui/ui/PerformanceSettings", "allowEntityRender", "(Lnet/minecraft/entity/Entity;)Z"));
+                LabelNode go = new LabelNode();
+                cond.add(new JumpInsnNode(Opcodes.IFNE, go));
+                cond.add(new InsnNode(Opcodes.ICONST_0));
+                cond.add(new InsnNode(Opcodes.IRETURN));
+                cond.add(go);
+                cond.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+                m.instructions.insert(cond);
+                count++;
+            }
+            if (tileDispatcher && named(m, "renderTileEntity", "func_147544_a") && m.desc.equals("(Lnet/minecraft/tileentity/TileEntity;FI)V")) {
+                InsnList cond = new InsnList();
+                cond.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                cond.add(invoke("com/example/lunarforge/gui/ui/PerformanceSettings", "allowTileEntityRender", "(Lnet/minecraft/tileentity/TileEntity;)Z"));
+                count += returnIfNot(m, cond);
+            }
             if (skull && named(m, "renderTileEntityAt", "func_180535_a") && m.desc.equals("(Lnet/minecraft/tileentity/TileEntitySkull;DDDFI)V")) {
                 InsnList cond = new InsnList();
                 cond.add(invoke("com/example/lunarforge/gui/ui/PerformanceSettings", "hidePlacedSkulls", "()Z"));
@@ -505,6 +525,16 @@ public final class RenderHooksTransformer implements IClassTransformer {
             n += returnIf(m, cond);
         }
         return n;
+    }
+
+    static int returnIfNot(MethodNode m, InsnList condition) {
+        LabelNode go = new LabelNode();
+        condition.add(new JumpInsnNode(Opcodes.IFNE, go));
+        condition.add(new InsnNode(Opcodes.RETURN));
+        condition.add(go);
+        condition.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        m.instructions.insert(condition);
+        return 1;
     }
 
     static int returnFalseIf(MethodNode m, InsnList condition) {
