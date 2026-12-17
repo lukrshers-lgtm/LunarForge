@@ -14,6 +14,27 @@ public final class PerformanceSettings {
 
     private PerformanceSettings() {}
 
+    public static boolean hidePlacedSkulls() {
+        UiModel model = com.example.lunarforge.module.ModuleManager.model();
+        return model != null && model.flag("performance", "hidePlacedSkulls", false);
+    }
+
+    public static boolean hideEndPortals() {
+        UiModel model = com.example.lunarforge.module.ModuleManager.model();
+        return model != null && "All".equalsIgnoreCase(model.value("performance", "hideEndPortals", "Never"));
+    }
+
+    public static boolean hideFoliage(net.minecraft.block.state.IBlockState state) {
+        UiModel model = com.example.lunarforge.module.ModuleManager.model();
+        if (model == null || !model.flag("performance", "hideFoliage", false) || state == null) return false;
+        net.minecraft.block.Block block = state.getBlock();
+        return block == net.minecraft.init.Blocks.leaves || block == net.minecraft.init.Blocks.leaves2
+            || block == net.minecraft.init.Blocks.tallgrass || block == net.minecraft.init.Blocks.double_plant
+            || block == net.minecraft.init.Blocks.yellow_flower || block == net.minecraft.init.Blocks.red_flower
+            || block == net.minecraft.init.Blocks.vine || block == net.minecraft.init.Blocks.deadbush
+            || block == net.minecraft.init.Blocks.reeds || block == net.minecraft.init.Blocks.sapling
+            || block == net.minecraft.init.Blocks.waterlily;
+    }
     public static boolean hideEnchantmentGlint() {
         UiModel model = com.example.lunarforge.module.ModuleManager.model();
         return model != null && "Off".equalsIgnoreCase(model.value("performance", "enchantmentGlint", "All"));
