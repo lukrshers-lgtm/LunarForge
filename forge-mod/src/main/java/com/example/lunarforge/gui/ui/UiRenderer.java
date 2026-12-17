@@ -896,10 +896,36 @@ public final class UiRenderer implements MenuCanvas {
             if (matches("Mod Menu")) { valueRow("Mod Menu", model.captureKey && model.captureTarget.equals("menu") ? "Press a key..." : model.store.get("menuKeyName", "RSHIFT"), "rebind", left, y, full, "Click to change the menu key"); y += 14; }
             if (matches("Emote Wheel")) valueRow("Emote Wheel", model.captureKey && model.captureTarget.equals("emote") ? "Press a key..." : model.store.get("emoteKeyName", "B"), "rebindEmote", left, y, full, "Click to change the emote wheel key");
         } else {
-            section("Performance", y); y += 12;
-            valueRow("Video Settings", "Open", "videoSettings", left, y, full, "Open Minecraft video settings");
+            section("General Options", y); y += 12;
+            toggleRow("Hide Foliage", "performance", "hideFoliage", false, left, y, full); y += 14;
+            enumRow("Hide End Portals", perfEnum("hideEndPortals", new String[]{"Never", "All"}), "perfEnum:hideEndPortals", left, y, full); y += 14;
+            enumRow("Show Enchantment Glint", perfEnum("enchantmentGlint", new String[]{"All", "Off"}), "perfEnum:enchantmentGlint", left, y, full); y += 14;
+            enumRow("Lazy Chunk Loading", perfEnum("lazyChunkLoading", new String[]{"Off", "Low", "High"}), "perfEnum:lazyChunkLoading", left, y, full); y += 14;
+            toggleRow("Limit Unfocused FPS", "performance", "limitUnfocusedFps", true, left, y, full); y += 14;
+            perfSliderRow("Max Unfocused FPS", "maxUnfocusedFps", 10, 240, 30, left, y, full); y += 14;
+            perfSliderRow("Max Main Menu FPS", "maxMainMenuFps", 10, 240, 120, left, y, full); y += 17;
+            section("Entity Options", y); y += 12;
+            toggleRow("Shadow", "performance", "shadow", true, left, y, full); y += 14;
+            enumRow("Entities", perfEnum("entities", new String[]{"Low", "Medium", "High"}), "perfEnum:entities", left, y, full); y += 14;
+            enumRow("Tile Entities", perfEnum("tileEntities", new String[]{"Low", "Medium", "High"}), "perfEnum:tileEntities", left, y, full); y += 14;
+            toggleRow("Show Ground Arrows", "performance", "showGroundArrows", true, left, y, full); y += 14;
+            toggleRow("Hide Placed Skulls", "performance", "hidePlacedSkulls", false, left, y, full); y += 14;
+            toggleRow("Show Stuck Arrows", "performance", "showStuckArrows", true, left, y, full);
         }
         model.scroller.content = 0; model.scroller.height = 235; model.scroller.clamp();
+    }
+
+    private String perfEnum(String key, String[] values) {
+        String value = model.value("performance", key, values[0]);
+        return java.util.Arrays.asList(values).contains(value) ? value : values[0];
+    }
+
+    private void perfSliderRow(String label, String key, float min, float max, float fallback, float x, float y, float w) {
+        float value = Math.max(min, Math.min(max, model.number("performance", key, fallback)));
+        text(label, light, 9, x + 36, y + 1.5f, 0xFFC1C0BE);
+        centered("" + Math.round(value), bold, 5, x + w - 8, y + 2.5f, 0xAFC1C0BE);
+        miniSlider(x, y, w - 42, 14, (value - min) / (max - min),
+            "slider:performance:" + key + ":" + min + ":" + max + ":int:10");
     }
 
     private void section(String title, float y) {
