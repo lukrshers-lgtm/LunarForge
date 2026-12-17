@@ -56,6 +56,7 @@ public final class ItemRenderHooks {
     public static boolean inGui() { return gui > 0; }
 
     public static boolean renderItem(RenderItem ri, ItemStack stack, IBakedModel model) {
+        if (com.example.lunarforge.gui.ui.PerformanceSettings.hideEnchantmentGlint()) return false;
         if (stack == null || model.isBuiltInRenderer()) return false;
         boolean shiny = ModuleShinyPots.applies(stack, inGui());
         Target target = inGui() ? Target.GUI : Target.ITEM;
@@ -92,6 +93,7 @@ public final class ItemRenderHooks {
 
     public static boolean armorGlint(EntityLivingBase entity, final ModelBase model, final float limbSwing, final float limbSwingAmount,
                                      float partialTicks, final float ageInTicks, final float netHeadYaw, final float headPitch, final float scale) {
+        if (com.example.lunarforge.gui.ui.PerformanceSettings.hideEnchantmentGlint()) return true;
         if (!ModuleHitColor.skipArmorGlint(entity) && !ModuleGlintColorizer.handles(Target.EQUIPPED_ARMOR)) return false;
         final EntityLivingBase e = entity;
         return glint(Target.EQUIPPED_ARMOR, c -> model.render(e, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale),
