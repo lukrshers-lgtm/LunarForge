@@ -104,7 +104,7 @@ public final class LockerScreen extends GuiScreen {
         return view.tab + "|" + view.subType + "|" + view.search + "|" + view.sort + "|" + view.sortOpen + view.typeOpen + view.filterOpen
             + view.showMoreColors + view.showMoreTags + view.colorFilter + view.tagFilter + view.animatedFilter + view.scalableFilter + "|"
             + (view.selected == null ? 0 : view.selected.id) + "|" + (view.selectedEmote == null ? 0 : view.selectedEmote.id) + ":" + Emotes.revision + "|" + view.cosmeticsOpen + view.highlights + view.equippedList
-            + view.itemOpen + view.itemType + view.itemMaterial + view.fullscreen + view.winX + "," + view.winY;
+            + view.itemOpen + view.itemType + view.itemMaterial + SkinProfileManager.status() + view.fullscreen + view.winX + "," + view.winY;
     }
 
     private Layer upload(Layer layer, BufferedImage img, String name) {
@@ -320,9 +320,21 @@ public final class LockerScreen extends GuiScreen {
             case "material": view.itemMaterial = arg; break;
             case "itemType": view.itemType = arg; break;
             case "itemNone": view.itemType = null; view.itemOpen = false; break;
+            case "skinLookup": SkinProfileManager.lookup(view.search); break;
+            case "skinSave": SkinProfileManager.saveResult(); break;
+            case "skinApplyResult": SkinProfileManager.apply(SkinProfileManager.result()); break;
+            case "skinApply": {
+                SkinProfileManager.Skin chosen = null;
+                for (SkinProfileManager.Skin skin : SkinProfileManager.saved()) if (skin.uuid.equalsIgnoreCase(arg)) { chosen = skin; break; }
+                SkinProfileManager.apply(chosen);
+                break;
+            }
+            case "skinDelete": {
+                for (SkinProfileManager.Skin skin : SkinProfileManager.saved()) if (skin.uuid.equalsIgnoreCase(arg)) { SkinProfileManager.delete(skin); break; }
+                break;
+            }
             case "swapOutfit": case "newFit":
-
-                LunarNotifications.info("Not available in the Forge port yet.");
+                LunarNotifications.info("Saved skin collection is available in Fits. Outfit presets are not implemented yet.");
                 break;
             default: break;
         }
@@ -384,7 +396,7 @@ public final class LockerScreen extends GuiScreen {
         }
         if (isCtrlKeyDown() && key == Keyboard.KEY_F) { view.searchFocused = true; return; }
         if (!view.searchFocused) return;
-        if (key == Keyboard.KEY_RETURN || key == Keyboard.KEY_NUMPADENTER) { view.searchFocused = false; return; }
+        if (key == Keyboard.KEY_RETURN || key == Keyboard.KEY_NUMPADENTER) { if (view.tab == LockerView.Tab.SKIN_CHANGER) SkinProfileManager.lookup(view.search); view.searchFocused = false; return; }
         String s = view.search;
         if (key == Keyboard.KEY_BACK) s = s.isEmpty() ? s : isCtrlKeyDown() ? "" : s.substring(0, s.length() - 1);
         else if (isCtrlKeyDown() && key == Keyboard.KEY_V) s += getClipboardString().replaceAll("[\\r\\n\\t]", "");
