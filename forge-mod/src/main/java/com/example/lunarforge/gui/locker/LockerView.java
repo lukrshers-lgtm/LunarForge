@@ -126,7 +126,7 @@ final class LockerView {
             window();
             sidebar();
             toolbar();
-            if (tab == Tab.COSMETICS) grid(); else if (tab == Tab.EMOTES) emoteGrid(); else empty("Nothing here.. yet?", "This section isn't part of the Forge port yet.");
+            if (tab == Tab.COSMETICS) grid(); else if (tab == Tab.EMOTES) emoteGrid(); else if (tab == Tab.SKIN_CHANGER) skinChanger(); else if (tab == Tab.FITS) fits(); else empty("Nothing here.. yet?", "This section isn't part of the Forge port yet.");
             loadout();
         }
         g.dispose(); g = null;
@@ -351,6 +351,89 @@ final class LockerView {
         float nw = width(g, name, 500, 14);
         text(g, name, x + (tw - nw) / 2, y + 184, 500, 14, ALPHA_12);
         hit(x, Math.max(y, gridY()), tw, Math.min(y + 176, gridY() + gridH()) - Math.max(y, gridY()), "tile:" + c.id);
+    }
+
+
+    private void skinChanger() {
+        float x = gridX() + 16, y = gridY() + 12, width = gridW() - 32;
+        text(g, "Minecraft Skin Changer", x, y, 700, 22, SPACE_12);
+        text(g, "Look up a Java username, preview the skin, then apply it locally or save it.", x, y + 28, 700, 13, SPACE_10);
+        float by = y + 62;
+        box(g, x, by, width, 42, 8, SPACE_3);
+        String username = search.isEmpty() ? "Type a Minecraft username in the search bar above..." : "Username: " + search;
+        text(g, username, x + 14, by + 14, width - 130, 14, search.isEmpty() ? SPACE_10 : SPACE_12);
+        hit(x, by, width - 118, 42, "search");
+        box(g, x + width - 108, by + 4, 104, 34, 7, GREEN_A3);
+        text(g, "Find skin", x + width - 86, by + 14, 90, 13, GREEN_11);
+        hit(x + width - 108, by + 4, 104, 34, "skinLookup");
+        text(g, SkinProfileManager.status(), x, by + 56, width, 14, SPACE_11);
+        SkinProfileManager.Skin found = SkinProfileManager.result();
+        if (found != null) {
+            float cy = by + 88;
+            box(g, x, cy, width, 82, 8, ALPHA_3);
+            text(g, found.username, x + 16, cy + 14, 500, 16, SPACE_12);
+            text(g, "Minecraft profile skin", x + 16, cy + 40, 400, 12, SPACE_10);
+            box(g, x + width - 222, cy + 18, 100, 42, 8, SPACE_4);
+            text(g, "Apply", x + width - 190, cy + 32, 80, 14, SPACE_12);
+            hit(x + width - 222, cy + 18, 100, 42, "skinApplyResult");
+            box(g, x + width - 110, cy + 18, 94, 42, 8, GREEN_A3);
+            text(g, "Save", x + width - 80, cy + 32, 80, 14, GREEN_11);
+            hit(x + width - 110, cy + 18, 94, 42, "skinSave");
+        }
+        float sy = by + (found == null ? 92 : 188);
+        text(g, "Saved skins", x, sy, 500, 16, SPACE_12);
+        List<SkinProfileManager.Skin> saved = SkinProfileManager.saved();
+        if (saved.isEmpty()) text(g, "Your saved Minecraft skins will appear here.", x, sy + 30, 600, 13, SPACE_10);
+        else {
+            float rowY = sy + 28;
+            Shape clip = g.getClip();
+            g.clip(new Rectangle2D.Float(x, rowY, width, gridY() + gridH() - rowY));
+            for (int i = 0; i < saved.size(); i++) {
+                SkinProfileManager.Skin skin = saved.get(i);
+                float ry = rowY + i * 58 - scroll;
+                if (ry + 50 < rowY || ry > gridY() + gridH()) continue;
+                box(g, x, ry, width, 50, 8, ALPHA_3);
+                text(g, skin.username, x + 14, ry + 17, 400, 14, SPACE_12);
+                text(g, skin.model.equals("slim") ? "Slim model" : "Classic model", x + 170, ry + 18, 200, 12, SPACE_10);
+                box(g, x + width - 206, ry + 7, 88, 36, 7, SPACE_4);
+                text(g, "Apply", x + width - 180, ry + 18, 60, 13, SPACE_12);
+                hit(x + width - 206, ry + 7, 88, 36, "skinApply:" + skin.uuid);
+                box(g, x + width - 108, ry + 7, 92, 36, 7, SPACE_4);
+                text(g, "Remove", x + width - 84, ry + 18, 70, 13, SPACE_11);
+                hit(x + width - 108, ry + 7, 92, 36, "skinDelete:" + skin.uuid);
+            }
+            g.setClip(clip);
+            maxScroll = Math.max(0, saved.size() * 58 - (gridY() + gridH() - rowY));
+        }
+    }
+
+    private void fits() {
+        float x = gridX() + 16, y = gridY() + 14, width = gridW() - 32;
+        text(g, "Fits", x, y, 500, 22, SPACE_12);
+        text(g, "Your saved skins are shared with Skin Changer and stay available after restarting.", x, y + 30, 700, 13, SPACE_10);
+        float sy = y + 66;
+        text(g, "Saved skins", x, sy, 500, 16, SPACE_12);
+        List<SkinProfileManager.Skin> saved = SkinProfileManager.saved();
+        if (saved.isEmpty()) {
+            empty("No saved skins yet", "Find and save a Minecraft username in Skin Changer.");
+            return;
+        }
+        float rowY = sy + 30;
+        Shape clip = g.getClip();
+        g.clip(new Rectangle2D.Float(x, rowY, width, gridY() + gridH() - rowY));
+        for (int i = 0; i < saved.size(); i++) {
+            SkinProfileManager.Skin skin = saved.get(i);
+            float ry = rowY + i * 62 - scroll;
+            if (ry + 54 < rowY || ry > gridY() + gridH()) continue;
+            box(g, x, ry, width, 54, 8, ALPHA_3);
+            text(g, skin.username, x + 14, ry + 18, 400, 14, SPACE_12);
+            text(g, skin.model.equals("slim") ? "Slim" : "Classic", x + 180, ry + 19, 100, 12, SPACE_10);
+            box(g, x + width - 116, ry + 8, 100, 38, 8, GREEN_A3);
+            text(g, "Equip skin", x + width - 94, ry + 21, 90, 13, GREEN_11);
+            hit(x + width - 116, ry + 8, 100, 38, "skinApply:" + skin.uuid);
+        }
+        g.setClip(clip);
+        maxScroll = Math.max(0, saved.size() * 62 - (gridY() + gridH() - rowY));
     }
 
     private void empty(String title, String sub) {
