@@ -1,6 +1,7 @@
 package com.example.lunarforge;
 
 import com.example.lunarforge.feature.FeatureManager;
+import com.example.lunarforge.cosmetics.emote.Emotes;
 import com.example.lunarforge.gui.LunarMovementScreen;
 import com.example.lunarforge.splash.LunarSplash;
 import net.minecraft.client.Minecraft;
@@ -23,6 +24,7 @@ public final class ClientEvents {
     );
 
     private final KeyBinding emoteWheel = new KeyBinding("key.lunarforge.emote_wheel", Keyboard.KEY_B, KEY_CATEGORY);
+    private final KeyBinding stopEmote = new KeyBinding("key.lunarforge.stop_emote", Keyboard.KEY_X, KEY_CATEGORY);
 
     public ClientEvents(FeatureManager features) {
         this.features = features;
@@ -35,6 +37,7 @@ public final class ClientEvents {
         } catch (NumberFormatException ignored) {  }
         ClientRegistry.registerKeyBinding(openMenu);
         ClientRegistry.registerKeyBinding(emoteWheel);
+        ClientRegistry.registerKeyBinding(stopEmote);
         KeyBinding.resetKeyBindingArrayAndHash();
     }
 
@@ -50,6 +53,10 @@ public final class ClientEvents {
         if (openMenu.isPressed()) {
             Minecraft mc = Minecraft.getMinecraft();
             if (mc.theWorld != null && mc.currentScreen == null) mc.displayGuiScreen(new LunarMovementScreen(features, openMenu));
+        }
+        if (stopEmote.isPressed()) {
+            Minecraft mc = Minecraft.getMinecraft();
+            if (mc.thePlayer != null && mc.currentScreen == null) Emotes.stop(mc.thePlayer);
         }
         if (emoteWheel.isPressed()) {
             Minecraft mc = Minecraft.getMinecraft();
