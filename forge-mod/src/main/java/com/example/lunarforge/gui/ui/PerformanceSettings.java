@@ -28,7 +28,7 @@ public final class PerformanceSettings {
         UiModel model = com.example.lunarforge.module.ModuleManager.model();
         if (model == null) return deadline;
         String level = model.value("performance", "lazyChunkLoading", "High");
-        double fraction = "Low".equalsIgnoreCase(level) ? 0.75D : "High".equalsIgnoreCase(level) ? 0.50D : 1.0D;
+        double fraction = ("Lowest".equalsIgnoreCase(level) || "Low".equalsIgnoreCase(level)) ? 0.75D : "High".equalsIgnoreCase(level) ? 0.50D : 1.0D;
         if (fraction >= 1.0D) return deadline;
         long now = System.nanoTime();
         long remaining = deadline - now;
@@ -39,7 +39,7 @@ public final class PerformanceSettings {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
         if (model == null || mc.thePlayer == null || entity == null || entity instanceof net.minecraft.entity.player.EntityPlayer) return true;
         String level = model.value("performance", "entities", "Medium");
-        double limit = "Low".equalsIgnoreCase(level) ? 32.0D : "High".equalsIgnoreCase(level) ? 128.0D : 64.0D;
+        double limit = ("Lowest".equalsIgnoreCase(level) || "Low".equalsIgnoreCase(level)) ? 32.0D : "High".equalsIgnoreCase(level) ? 128.0D : 64.0D;
         return entity.getDistanceSqToEntity(mc.thePlayer) <= limit * limit;
     }
 
@@ -48,7 +48,7 @@ public final class PerformanceSettings {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
         if (model == null || mc.thePlayer == null || tile == null) return true;
         String level = model.value("performance", "tileEntities", "Medium");
-        double limit = "Low".equalsIgnoreCase(level) ? 16.0D : "High".equalsIgnoreCase(level) ? 64.0D : 32.0D;
+        double limit = ("Lowest".equalsIgnoreCase(level) || "Low".equalsIgnoreCase(level)) ? 16.0D : "High".equalsIgnoreCase(level) ? 64.0D : 32.0D;
         return tile.getDistanceSq(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ) <= limit * limit;
     }
     public static boolean hideFoliage(net.minecraft.block.state.IBlockState state) {
