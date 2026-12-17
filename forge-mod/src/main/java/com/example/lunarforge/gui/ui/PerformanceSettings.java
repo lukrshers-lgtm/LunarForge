@@ -85,11 +85,11 @@ public final class PerformanceSettings {
         }
 
         int target = -1;
-        if (mc.currentScreen instanceof GuiMainMenu
+        if (model.flag("performance", "limitUnfocusedFps", true) && !org.lwjgl.opengl.Display.isActive()) {
+            target = Math.round(model.number("performance", "maxUnfocusedFps", 30));
+        } else if (mc.currentScreen instanceof GuiMainMenu
                 || mc.currentScreen instanceof com.example.lunarforge.gui.home.LunarHomeScreen) {
             target = Math.round(model.number("performance", "maxMainMenuFps", 120));
-        } else if (model.flag("performance", "limitUnfocusedFps", true) && !org.lwjgl.opengl.Display.isActive()) {
-            target = Math.round(model.number("performance", "maxUnfocusedFps", 30));
         }
 
         if (target > 0) {
