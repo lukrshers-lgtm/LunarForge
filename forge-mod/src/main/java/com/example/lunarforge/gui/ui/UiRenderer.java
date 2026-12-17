@@ -910,7 +910,8 @@ public final class UiRenderer implements MenuCanvas {
             enumRow("Tile Entities", perfEnum("tileEntities", new String[]{"Low", "Medium", "High"}), "perfEnum:tileEntities", left, y, full); y += 14;
             toggleRow("Show Ground Arrows", "performance", "showGroundArrows", true, left, y, full); y += 14;
             toggleRow("Hide Placed Skulls", "performance", "hidePlacedSkulls", false, left, y, full); y += 14;
-            toggleRow("Show Stuck Arrows", "performance", "showStuckArrows", true, left, y, full);
+            toggleRow("Show Stuck Arrows", "performance", "showStuckArrows", true, left, y, full); y += 14;
+            toggleRow("Particle Physics", "performance", "particlePhysics", true, left, y, full);
         }
         model.scroller.content = 0; model.scroller.height = 235; model.scroller.clamp();
     }
