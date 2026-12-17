@@ -93,7 +93,7 @@ public final class RenderHooksTransformer implements IClassTransformer {
                 cond.add(invoke("com/example/lunarforge/gui/ui/PerformanceSettings", "hidePlacedSkulls", "()Z"));
                 count += returnIf(m, cond);
             }
-            if (portal && named(m, "renderTileEntityAt", "func_147497_a") && m.desc.equals("(Lnet/minecraft/tileentity/TileEntityEndPortal;DDDFI)V")) {
+            if (portal && named(m, "renderTileEntityAt", "func_180535_a") && m.desc.equals("(Lnet/minecraft/tileentity/TileEntityEndPortal;DDDFI)V")) {
                 InsnList cond = new InsnList();
                 cond.add(invoke("com/example/lunarforge/gui/ui/PerformanceSettings", "hideEndPortals", "()Z"));
                 count += returnIf(m, cond);
