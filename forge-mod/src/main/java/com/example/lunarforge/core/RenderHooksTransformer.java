@@ -53,12 +53,13 @@ public final class RenderHooksTransformer implements IClassTransformer {
         boolean entityClass = "net.minecraft.entity.Entity".equals(transformedName);
         boolean player = "net.minecraft.client.renderer.entity.RenderPlayer".equals(transformedName);
         boolean skull = "net.minecraft.client.renderer.tileentity.TileEntitySkullRenderer".equals(transformedName);
+        boolean portal = "net.minecraft.client.renderer.tileentity.TileEntityEndPortalRenderer".equals(transformedName);
         boolean customHead = "net.minecraft.client.renderer.entity.layers.LayerCustomHead".equals(transformedName);
         boolean itemRenderer = "net.minecraft.client.renderer.tileentity.TileEntityItemStackRenderer".equals(transformedName);
         boolean dispatcher = "net.minecraft.client.renderer.BlockRendererDispatcher".equals(transformedName);
         boolean shapes = "net.minecraft.client.renderer.BlockModelShapes".equals(transformedName);
         boolean visGraph = "net.minecraft.client.renderer.chunk.VisGraph".equals(transformedName);
-        if (!worldClass && !entityClass && !player && !skull && !customHead && !itemRenderer && !dispatcher && !shapes && !render && !renderer && !screen && !living && !armor && !item && !manager && !global && !particle && !effects && !tooltip && !ingame && !visGraph) return bytes;
+        if (!worldClass && !entityClass && !player && !skull && !portal && !customHead && !itemRenderer && !dispatcher && !shapes && !render && !renderer && !screen && !living && !armor && !item && !manager && !global && !particle && !effects && !tooltip && !ingame && !visGraph) return bytes;
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         int count = 0;
@@ -67,6 +68,22 @@ public final class RenderHooksTransformer implements IClassTransformer {
         if (effects) for (org.objectweb.asm.tree.FieldNode f : node.fields) if (f.desc.equals("Lnet/minecraft/world/World;")) world = f.name;
         for (MethodNode m : node.methods) {
             if (entityClass && named(m, "moveEntity", "func_70091_d") && m.desc.equals("(DDD)V")) count += particlePhysicsCollisions(m);
+            if (skull && named(m, "renderTileEntityAt", "func_147497_a") && m.desc.equals("(Lnet/minecraft/tileentity/TileEntitySkull;DDDFI)V")) {
+                InsnList cond = new InsnList();
+                cond.add(invoke("com/example/lunarforge/gui/ui/PerformanceSettings", "hidePlacedSkulls", "()Z"));
+                count += returnIf(m, cond);
+            }
+            if (portal && named(m, "renderTileEntityAt", "func_147497_a") && m.desc.equals("(Lnet/minecraft/tileentity/TileEntityEndPortal;DDDFI)V")) {
+                InsnList cond = new InsnList();
+                cond.add(invoke("com/example/lunarforge/gui/ui/PerformanceSettings", "hideEndPortals", "()Z"));
+                count += returnIf(m, cond);
+            }
+            if (dispatcher && named(m, "renderBlock", "func_175018_a") && m.desc.equals("(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/BlockPos;Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/client/renderer/WorldRenderer;)Z")) {
+                InsnList cond = new InsnList();
+                cond.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                cond.add(invoke("com/example/lunarforge/gui/ui/PerformanceSettings", "hideFoliage", "(Lnet/minecraft/block/state/IBlockState;)Z"));
+                count += returnFalseIf(m, cond);
+            }
             if (renderer && named(m, "updateCameraAndRender", "func_181560_a") && m.desc.equals("(FJ)V")) count += postProcess(m);
             if (visGraph && m.name.equals("func_178606_a") && m.desc.equals("(Lnet/minecraft/util/BlockPos;)V")) count += visGraphSkip(m);
             if (renderer && named(m, "orientCamera", "func_78467_g") && m.desc.equals("(F)V")) count += viewClipDistance(m);
@@ -488,6 +505,17 @@ public final class RenderHooksTransformer implements IClassTransformer {
             n += returnIf(m, cond);
         }
         return n;
+    }
+
+    static int returnFalseIf(MethodNode m, InsnList condition) {
+        LabelNode go = new LabelNode();
+        condition.add(new JumpInsnNode(Opcodes.IFEQ, go));
+        condition.add(new InsnNode(Opcodes.ICONST_0));
+        condition.add(new InsnNode(Opcodes.IRETURN));
+        condition.add(go);
+        condition.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+        m.instructions.insert(condition);
+        return 1;
     }
 
     static int returnIf(MethodNode m, InsnList condition) {
