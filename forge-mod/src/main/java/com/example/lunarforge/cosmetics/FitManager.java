@@ -23,10 +23,12 @@ public final class FitManager {
         load();
         String clean = name == null ? "" : name.trim();
         if (clean.isEmpty() || clean.length() > 24) return false;
+        List<Cosmetic> worn = Loadout.equipped();
+        if (worn.isEmpty()) return false;
         Fit fit = new Fit();
         fit.id = UUID.randomUUID().toString();
         fit.name = clean;
-        for (Cosmetic cosmetic : Loadout.equipped()) fit.cosmetics.add(cosmetic.id);
+        for (Cosmetic cosmetic : worn) fit.cosmetics.add(cosmetic.id);
         FITS.add(fit);
         save();
         return true;
