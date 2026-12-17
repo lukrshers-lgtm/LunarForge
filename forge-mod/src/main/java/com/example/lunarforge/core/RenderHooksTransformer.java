@@ -314,6 +314,12 @@ public final class RenderHooksTransformer implements IClassTransformer {
                 cond.add(invoke(ITEMS, "armorGlint", "(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/client/model/ModelBase;FFFFFFF)Z"));
                 count += returnIf(m, cond);
             }
+            if (item && m.desc.equals("(Lnet/minecraft/client/resources/model/IBakedModel;)V")
+                    && (m.name.equals("renderEffect") || m.name.equals("func_191965_a"))) {
+                InsnList cond = new InsnList();
+                cond.add(invoke("com/example/lunarforge/gui/ui/PerformanceSettings", "hideEnchantmentGlint", "()Z"));
+                count += returnIf(m, cond);
+            }
             if (item && named(m, "renderItem", "func_180454_a") && m.desc.equals("(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/resources/model/IBakedModel;)V")) {
                 InsnList cond = new InsnList();
                 cond.add(new VarInsnNode(Opcodes.ALOAD, 0));
