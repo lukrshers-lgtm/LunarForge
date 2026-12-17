@@ -1,15 +1,15 @@
 [
   {
-    "modid": "lunarforge",
-    "name": "LunarForge",
+    "modid": "lunarclient",
+    "name": "LunarClient",
     "description": "Lunar client remake for 1.8.9 forge",
     "version": "${version}",
     "mcversion": "${mcversion}",
-    "url": "https://www.youtube.com/@Tewxx",
+    "url": "https://github.com/lukrshers-lgtm/LunarForge/tree/lunar",
     "updateUrl": "",
-    "authorList": ["Mega"],
+    "authorList": ["jsynxi"],
     "credits": "Built from the official Minecraft Forge 1.8.9 MDK.",
-    "logoFile": "",
+    "logoFile": "assets\lunarforge\textures\logo\logo-100x100.png",
     "screenshots": [],
     "dependencies": []
   }
