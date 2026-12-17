@@ -926,7 +926,9 @@ public final class UiRenderer implements MenuCanvas {
         float value = Math.max(min, Math.min(max, model.number("performance", key, fallback)));
         text(label, light, 9, x + 36, y + 1.5f, 0xFFC1C0BE);
         centered("" + Math.round(value), bold, 5, x + w - 8, y + 2.5f, 0xAFC1C0BE);
-        miniSlider(x, y, w - 42, 14, (value - min) / (max - min),
+        float sliderX = x + 132;
+        float sliderWidth = Math.max(24, w - 160);
+        miniSlider(sliderX, y, sliderWidth, 14, (value - min) / (max - min),
             "slider:performance:" + key + ":" + min + ":" + max + ":int:10");
     }
 
