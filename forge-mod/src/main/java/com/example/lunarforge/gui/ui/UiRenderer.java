@@ -916,7 +916,8 @@ public final class UiRenderer implements MenuCanvas {
     }
 
     private String perfEnum(String key, String[] values) {
-        String value = model.value("performance", key, values[0]);
+        String fallback = key.equals("lazyChunkLoading") ? "High" : (key.equals("entities") || key.equals("tileEntities") ? "Medium" : values[0]);
+        String value = model.value("performance", key, fallback);
         return java.util.Arrays.asList(values).contains(value) ? value : values[0];
     }
 
