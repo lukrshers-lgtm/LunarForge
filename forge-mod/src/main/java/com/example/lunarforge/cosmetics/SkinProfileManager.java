@@ -150,7 +150,7 @@ public final class SkinProfileManager {
     private static void applyToLocalPlayer(Minecraft mc, ResourceLocation texture, String model) {
         try {
             if (mc.getNetHandler() == null || mc.getSession() == null) return;
-            NetworkPlayerInfo info = mc.getNetHandler().getPlayerInfo(mc.getSession().getProfile().getId());
+            NetworkPlayerInfo info = mc.getNetHandler().getPlayerInfo(UUID.fromString(mc.getSession().getPlayerID()));
             if (info == null) return;
             setField(info, "locationSkin", texture);
             setField(info, "skinType", "slim".equalsIgnoreCase(model) ? "slim" : "default");
