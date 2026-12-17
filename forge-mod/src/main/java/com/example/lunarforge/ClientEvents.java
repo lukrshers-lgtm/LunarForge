@@ -59,7 +59,7 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public void onRenderTick(net.minecraftforge.fml.common.gameevent.TickEvent.RenderTickEvent event) {
-        if (event.phase == net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END) com.example.lunarforge.gui.LunarNotifications.render();
+        if (event.phase == net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END) { com.example.lunarforge.gui.ui.PerformanceSettings.apply(); com.example.lunarforge.gui.LunarNotifications.render(); }
     }
 
     @SubscribeEvent
