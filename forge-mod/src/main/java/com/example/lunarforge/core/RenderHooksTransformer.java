@@ -53,6 +53,7 @@ public final class RenderHooksTransformer implements IClassTransformer {
         boolean worldClass = "net.minecraft.world.World".equals(transformedName);
         boolean entityClass = "net.minecraft.entity.Entity".equals(transformedName);
         boolean player = "net.minecraft.client.renderer.entity.RenderPlayer".equals(transformedName);
+        boolean clientPlayer = "net.minecraft.client.entity.AbstractClientPlayer".equals(transformedName);
         boolean skull = "net.minecraft.client.renderer.tileentity.TileEntitySkullRenderer".equals(transformedName);
         boolean portal = "net.minecraft.client.renderer.tileentity.TileEntityEndPortalRenderer".equals(transformedName);
         boolean customHead = "net.minecraft.client.renderer.entity.layers.LayerCustomHead".equals(transformedName);
@@ -60,7 +61,7 @@ public final class RenderHooksTransformer implements IClassTransformer {
         boolean dispatcher = "net.minecraft.client.renderer.BlockRendererDispatcher".equals(transformedName);
         boolean shapes = "net.minecraft.client.renderer.BlockModelShapes".equals(transformedName);
         boolean visGraph = "net.minecraft.client.renderer.chunk.VisGraph".equals(transformedName);
-        if (!worldClass && !entityClass && !player && !skull && !portal && !customHead && !itemRenderer && !dispatcher && !tileDispatcher && !shapes && !render && !renderer && !screen && !living && !armor && !item && !manager && !global && !particle && !effects && !tooltip && !ingame && !visGraph) return bytes;
+        if (!worldClass && !entityClass && !clientPlayer && !player && !skull && !portal && !customHead && !itemRenderer && !dispatcher && !tileDispatcher && !shapes && !render && !renderer && !screen && !living && !armor && !item && !manager && !global && !particle && !effects && !tooltip && !ingame && !visGraph) return bytes;
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         int count = 0;
@@ -68,6 +69,24 @@ public final class RenderHooksTransformer implements IClassTransformer {
         String world = null;
         if (effects) for (org.objectweb.asm.tree.FieldNode f : node.fields) if (f.desc.equals("Lnet/minecraft/world/World;")) world = f.name;
         for (MethodNode m : node.methods) {
+            if (clientPlayer && named(m, "getLocationSkin", "func_110306_p") && m.desc.equals("()Lnet/minecraft/util/ResourceLocation;")) {
+                for (AbstractInsnNode insn : m.instructions.toArray()) if (insn.getOpcode() == Opcodes.ARETURN) {
+                    InsnList hook = new InsnList();
+                    hook.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    hook.add(invoke("com/example/lunarforge/cosmetics/SkinProfileManager", "renderedSkin", "(Lnet/minecraft/util/ResourceLocation;Lnet/minecraft/client/entity/AbstractClientPlayer;)Lnet/minecraft/util/ResourceLocation;"));
+                    m.instructions.insertBefore(insn, hook);
+                    count++;
+                }
+            }
+            if (clientPlayer && named(m, "getSkinType", "func_175154_l") && m.desc.equals("()Ljava/lang/String;")) {
+                for (AbstractInsnNode insn : m.instructions.toArray()) if (insn.getOpcode() == Opcodes.ARETURN) {
+                    InsnList hook = new InsnList();
+                    hook.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    hook.add(invoke("com/example/lunarforge/cosmetics/SkinProfileManager", "renderedSkinModel", "(Ljava/lang/String;Lnet/minecraft/client/entity/AbstractClientPlayer;)Ljava/lang/String;"));
+                    m.instructions.insertBefore(insn, hook);
+                    count++;
+                }
+            }
             if (entityClass && named(m, "moveEntity", "func_70091_d") && m.desc.equals("(DDD)V")) count += particlePhysicsCollisions(m);
             if (manager && named(m, "renderEntityStatic", "func_147936_a") && m.desc.equals("(Lnet/minecraft/entity/Entity;FZ)Z")) {
                 InsnList cond = new InsnList();
