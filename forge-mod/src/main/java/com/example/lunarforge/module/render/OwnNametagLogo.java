@@ -49,8 +49,11 @@ public final class OwnNametagLogo {
         // farther left on screen. Arrange the visible order as logo, plus, name.
         float size = 10.0F;
         float top = -1.0F;
-        float plusX = halfWidth + 3.0F;
         float left = halfWidth + 13.0F;
+        // Overlay the plus at the logo's upper-right corner, like the reference.
+        // Text is rendered in mirrored nametag coordinates, so subtract its
+        // width from the logo's left coordinate to place it on screen-right.
+        float plusX = left - mc.fontRendererObj.getStringWidth("+") + 1.0F;
 
         // One compact translucent plate covers the logo, name, and optional plus.
         float plateLeft = halfWidth - 2.0F;
@@ -77,7 +80,7 @@ public final class OwnNametagLogo {
 
         if (LunarPlusSettings.showNametagIcon()) {
             // Lunar+ uses the recognizable green plus beside the Lunar mark.
-            mc.fontRendererObj.drawStringWithShadow("+", plusX, -1.0F, 0xFF48D17A);
+            mc.fontRendererObj.drawStringWithShadow("+", plusX, -3.0F, 0xFF48D17A);
         }
 
         GlStateManager.enableLighting();
