@@ -45,19 +45,17 @@ public final class OwnNametagLogo {
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
 
-        // X is mirrored by the nametag transform: larger local X appears
-        // farther left on screen. Arrange the visible order as logo, plus, name.
+        // The current screenshot shows the logo after the name. Move the
+        // logo to the opposite side so the visible order is logo, then name.
         float size = 10.0F;
         float top = -1.0F;
-        float left = halfWidth + 13.0F;
-        // Overlay the plus at the logo's upper-right corner, like the reference.
-        // Text is rendered in mirrored nametag coordinates, so subtract its
-        // width from the logo's left coordinate to place it on screen-right.
-        float plusX = left - mc.fontRendererObj.getStringWidth("+") + 1.0F;
+        float left = -halfWidth - size - 13.0F;
+        // Place the green plus over the logo's upper-right corner.
+        float plusX = left + size - mc.fontRendererObj.getStringWidth("+") + 1.0F;
 
         // One compact translucent plate covers the logo, name, and optional plus.
-        float plateLeft = halfWidth - 2.0F;
-        float plateRight = left + size + 2.0F;
+        float plateLeft = left - 2.0F;
+        float plateRight = halfWidth + 2.0F;
         // Keep the plate close to the glyph bounds with minimal vertical padding.
         drawBackground(plateLeft, -1.0F, plateRight,
                 mc.fontRendererObj.FONT_HEIGHT);
