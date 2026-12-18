@@ -45,16 +45,20 @@ public final class OwnNametagLogo {
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
 
-        // The local player's vanilla nameplate can be suppressed by the renderer.
-        // Draw the name explicitly so the icon is never shown by itself.
+        // Negative local X is viewer-right because the nametag X scale is mirrored.
+        float size = 9.0F;
+        float left = -halfWidth - size - 2.0F;
+        float top = -1.0F;
+        float plusX = left + size + 0.5F;
+
+        // A single translucent plate sits behind both the name and Lunar mark.
+        drawBackground(left - 1.0F, -2.0F, halfWidth + 1.0F,
+                mc.fontRendererObj.FONT_HEIGHT + 1.0F);
+
+        // Draw the name explicitly because the vanilla local nameplate may be suppressed.
         mc.fontRendererObj.drawStringWithShadow(label, -halfWidth, 0.0F, 0xFFFFFFFF);
 
-        // X is mirrored by the nametag's negative X scale, so negative local X
-        // places the logo on the viewer's right-hand side of the name.
         mc.getTextureManager().bindTexture(LOGO);
-        float left = -halfWidth - 10.0F;
-        float top = -1.0F;
-        float size = 8.0F;
         Tessellator tess = Tessellator.getInstance();
         WorldRenderer wr = tess.getWorldRenderer();
         wr.begin(7, DefaultVertexFormats.POSITION_TEX);
@@ -64,13 +68,28 @@ public final class OwnNametagLogo {
         wr.pos(left, top, 0.0D).tex(0.0D, 0.0D).endVertex();
         tess.draw();
 
-        // The selected Lunar+ accent is rendered beside the local Lunar logo.
-        mc.fontRendererObj.drawStringWithShadow("+", left + size + 1.0F, -1.0F, LunarPlusSettings.color());
+        mc.fontRendererObj.drawStringWithShadow("+", plusX, -1.0F, LunarPlusSettings.color());
 
         GlStateManager.enableLighting();
         GlStateManager.depthMask(true);
         GlStateManager.disableBlend();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.popMatrix();
+    }
+
+    /** Draws a translucent black rectangle in the current nametag coordinate space. */
+    private static void drawBackground(float left, float top, float right, float bottom) {
+        GlStateManager.disableTexture2D();
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.color(0.0F, 0.0F, 0.0F, 0.38F);
+        GL11.glBegin(GL11.GL_QUADS);
+        GL11.glVertex3f(left, bottom, 0.0F);
+        GL11.glVertex3f(right, bottom, 0.0F);
+        GL11.glVertex3f(right, top, 0.0F);
+        GL11.glVertex3f(left, top, 0.0F);
+        GL11.glEnd();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        GlStateManager.enableTexture2D();
     }
 }
