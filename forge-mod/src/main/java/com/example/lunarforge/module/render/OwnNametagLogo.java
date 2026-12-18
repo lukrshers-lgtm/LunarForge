@@ -46,19 +46,21 @@ public final class OwnNametagLogo {
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
 
         // Negative local X is viewer-right because the nametag X scale is mirrored.
-        // Keep the mark compact and align the optional plus directly beside it.
+        // Keep the Lunar mark left of the name and place the optional plus after
+        // the complete player name, with a full glyph-width gap.
         float size = 10.0F;
         float left = -halfWidth - size - 3.0F;
         float top = -1.0F;
-        // The nametag is mirrored by the vanilla billboard transform; move outward
-        // from the name so the plus cannot overlap the logo or player name.
-        float plusX = left + size + 1.0F;
+        float plusX = halfWidth + 3.0F;
 
-        // One compact translucent plate covers the name, logo, and optional plus.
+        // One compact translucent plate covers the logo, name, and optional plus.
         float plateLeft = left - 2.0F;
-        // Keep the plate close to the glyph bounds: one pixel of vertical
-        // breathing room instead of the oversized top/bottom padding.
-        drawBackground(plateLeft, -1.0F, halfWidth + 2.0F,
+        float plateRight = halfWidth + 2.0F;
+        if (LunarPlusSettings.showNametagIcon()) {
+            plateRight = plusX + mc.fontRendererObj.getStringWidth("+") + 2.0F;
+        }
+        // Keep the plate close to the glyph bounds with minimal vertical padding.
+        drawBackground(plateLeft, -1.0F, plateRight,
                 mc.fontRendererObj.FONT_HEIGHT);
 
         // Draw the name explicitly because the vanilla local nameplate may be suppressed.
