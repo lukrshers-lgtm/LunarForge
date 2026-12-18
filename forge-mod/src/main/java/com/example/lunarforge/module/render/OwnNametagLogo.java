@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
+import com.example.lunarforge.cosmetics.LunarPlusSettings;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.opengl.GL11;
@@ -62,6 +63,9 @@ public final class OwnNametagLogo {
         wr.pos(left + size, top, 0.0D).tex(1.0D, 0.0D).endVertex();
         wr.pos(left, top, 0.0D).tex(0.0D, 0.0D).endVertex();
         tess.draw();
+
+        // The selected Lunar+ accent is rendered beside the local Lunar logo.
+        mc.fontRendererObj.drawStringWithShadow("+", left + size + 1.0F, -1.0F, LunarPlusSettings.color());
 
         GlStateManager.enableLighting();
         GlStateManager.depthMask(true);
