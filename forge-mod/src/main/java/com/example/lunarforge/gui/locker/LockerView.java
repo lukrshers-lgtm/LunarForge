@@ -472,7 +472,7 @@ final class LockerView {
         box(g, x, heroY, width, 112, 12, SPACE_3);
         box(g, x + 16, heroY + 16, 76, 76, 16, rgba(255, 105, 180, .18f));
         icon(g, "logo.png", x + 30, heroY + 30, 48, 48, LunarPlusSettings.logoColor(), 1);
-        text(g, "LUNAR+", x + 110, heroY + 20, 700, 18, 0xFFFF8ACB);
+        text(g, "Lunar+", x + 110, heroY + 20, 700, 18, 0xFFFF8ACB);
         text(g, "Exclusive cosmetics, monthly emotes and extra client perks.", x + 110, heroY + 49, 500, 13, SPACE_11);
         text(g, "Visual overview only; this does not activate a subscription.", x + 110, heroY + 73, 500, 11, SPACE_10);
         float colorY = heroY + 128;
