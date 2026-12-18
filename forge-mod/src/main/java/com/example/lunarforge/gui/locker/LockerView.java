@@ -495,8 +495,8 @@ final class LockerView {
         text(g, "Show Lunar+ icon on nametag", toggleX + 24, toggleY + 2, 300, 12, SPACE_11);
         hit(toggleX, toggleY - 4, 250, 24, "plusIcon");
 
-        text(g, "Lunar icon colour", toggleX, colorY + 30, 220, 14, SPACE_12);
-        text(g, "Changes the icon shown beside your nametag.", toggleX, colorY + 46, 260, 11, SPACE_10);
+        text(g, "Nametag Lunar icon colour", toggleX, colorY + 30, 250, 14, SPACE_12);
+        text(g, "Click a colour to apply it to your in-game nametag logo.", toggleX, colorY + 46, 300, 11, SPACE_10);
         for (int i = 0; i < colors.length; i++) {
             int col = i % 4, row = i / 4;
             float bx = toggleX + col * 43, by = colorY + 62 + row * 34;
