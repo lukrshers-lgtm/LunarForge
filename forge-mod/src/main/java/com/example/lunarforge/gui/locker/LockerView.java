@@ -495,16 +495,16 @@ final class LockerView {
         }
         text(g, "Show Lunar+ icon on nametag", toggleX + 24, toggleY + 2, 300, 12, SPACE_11);
         hit(toggleX, toggleY - 4, 250, 24, "plusIcon");
-        float logoColorY = colorY + 118;
-        text(g, "Lunar logo colour", x, logoColorY, 700, 16, SPACE_12);
-        text(g, "Choose the tint used by the Lunar logo on your nametag and in this tab.", x, logoColorY + 22, 620, 12, SPACE_10);
+        text(g, "Lunar logo colour", toggleX, colorY + 30, 220, 14, SPACE_12);
+        text(g, "Logo tint", toggleX, colorY + 46, 220, 11, SPACE_10);
         for (int i = 0; i < colors.length; i++) {
-            float bx = x + i * 43;
-            box(g, bx, logoColorY + 43, 34, 30, 8, colors[i]);
-            if (lunarLogoColor == i) outline(g, bx + 1, logoColorY + 44, 32, 28, 7, 2, SPACE_12);
-            hit(bx, logoColorY + 43, 34, 30, "logoColor:" + i);
+            int col = i % 4, row = i / 4;
+            float bx = toggleX + col * 43, by = colorY + 62 + row * 34;
+            box(g, bx, by, 34, 28, 7, colors[i]);
+            if (lunarLogoColor == i) outline(g, bx + 1, by + 1, 32, 26, 6, 2, SPACE_12);
+            hit(bx, by, 34, 28, "logoColor:" + i);
         }
-        float cardsY = logoColorY + 88;
+        float cardsY = colorY + 132;
         text(g, "Included perks", x, cardsY, 700, 16, SPACE_12);
         String[][] perks = {
             {"Exclusive cosmetics", "Access to Lunar+ cosmetic sets."},
