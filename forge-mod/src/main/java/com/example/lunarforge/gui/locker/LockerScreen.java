@@ -330,7 +330,17 @@ public final class LockerScreen extends GuiScreen {
             case "fitEquip": FitManager.equip(arg); LunarNotifications.info("Fit equipped."); break;
             case "fitDelete": FitManager.delete(arg); LunarNotifications.info("Fit deleted."); break;
             case "plusColor": view.lunarPlusColor = Integer.parseInt(arg); LunarPlusSettings.setColorIndex(view.lunarPlusColor); break;
-            case "logoColor": view.lunarLogoColor = Integer.parseInt(arg); LunarPlusSettings.setLogoColorIndex(view.lunarLogoColor); break;
+            case "logoColor": {
+                view.lunarLogoColor = Integer.parseInt(arg);
+                LunarPlusSettings.setLogoColorIndex(view.lunarLogoColor);
+                int[] logoColors = {0xFF48D17A, 0xFF36C5E8, 0xFF5578F5, 0xFFB16BEB, 0xFFFF79B7, 0xFFFFA34D, 0xFFFFD34D, 0xFFE9EDF5};
+                if (view.lunarLogoColor >= 0 && view.lunarLogoColor < logoColors.length) {
+                    com.example.lunarforge.module.ModuleManager.put("name_tags", "lunarIconColor",
+                            String.format(java.util.Locale.ROOT, "%08X", logoColors[view.lunarLogoColor]));
+                    com.example.lunarforge.module.ModuleManager.changed("name_tags", "lunarIconColor");
+                }
+                break;
+            }
             case "plusIcon": LunarPlusSettings.setShowNametagIcon(!LunarPlusSettings.showNametagIcon()); break;
             case "skinLookup": SkinProfileManager.lookup(view.search); break;
             case "skinSave": SkinProfileManager.saveResult(); break;
