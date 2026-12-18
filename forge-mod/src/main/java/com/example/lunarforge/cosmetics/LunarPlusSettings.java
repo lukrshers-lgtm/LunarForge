@@ -14,6 +14,7 @@ public final class LunarPlusSettings {
     };
     private static int colorIndex;
     private static int logoColorIndex = 4;
+    private static int textColorIndex = 7;
     private static boolean showNametagIcon;
     private static boolean loaded;
 
@@ -34,6 +35,7 @@ public final class LunarPlusSettings {
             colorIndex = Math.max(0, Math.min(COLORS.length - 1, Integer.parseInt(p.getProperty("nametagColor", "0"))));
             showNametagIcon = Boolean.parseBoolean(p.getProperty("showNametagIcon", "false"));
             logoColorIndex = Math.max(0, Math.min(COLORS.length - 1, Integer.parseInt(p.getProperty("logoColor", "4"))));
+            textColorIndex = Math.max(0, Math.min(COLORS.length - 1, Integer.parseInt(p.getProperty("textColor", "7"))));
         } catch (Exception ignored) { colorIndex = 0; }
     }
 
@@ -41,6 +43,8 @@ public final class LunarPlusSettings {
     public static synchronized int color() { load(); return COLORS[colorIndex]; }
     public static synchronized int logoColorIndex() { load(); return logoColorIndex; }
     public static synchronized int logoColor() { load(); return COLORS[logoColorIndex]; }
+    public static synchronized int textColorIndex() { load(); return textColorIndex; }
+    public static synchronized int textColor() { load(); return COLORS[textColorIndex]; }
     public static synchronized boolean showNametagIcon() { load(); return showNametagIcon; }
 
     public static synchronized void setColorIndex(int index) {
@@ -52,6 +56,12 @@ public final class LunarPlusSettings {
     public static synchronized void setLogoColorIndex(int index) {
         load();
         logoColorIndex = Math.max(0, Math.min(COLORS.length - 1, index));
+        save();
+    }
+
+    public static synchronized void setTextColorIndex(int index) {
+        load();
+        textColorIndex = Math.max(0, Math.min(COLORS.length - 1, index));
         save();
     }
 
@@ -68,6 +78,7 @@ public final class LunarPlusSettings {
         Properties p = new Properties();
         p.setProperty("nametagColor", Integer.toString(colorIndex));
         p.setProperty("logoColor", Integer.toString(logoColorIndex));
+        p.setProperty("textColor", Integer.toString(textColorIndex));
         p.setProperty("showNametagIcon", Boolean.toString(showNametagIcon));
         try (FileOutputStream out = new FileOutputStream(f)) {
             p.store(out, "Lunar Forge local Lunar+ display settings");
