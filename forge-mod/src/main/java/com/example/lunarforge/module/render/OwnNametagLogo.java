@@ -90,11 +90,11 @@ public final class OwnNametagLogo {
                 mc.fontRendererObj.FONT_HEIGHT);
 
         // Draw the name explicitly because the vanilla local nameplate may be suppressed.
-        mc.fontRendererObj.drawStringWithShadow(label, -halfWidth, 0.0F, ModuleNameTags.lunarTextColor());
+        mc.fontRendererObj.drawStringWithShadow(label, -halfWidth, 0.0F, LunarPlusSettings.textColor());
 
         ensureTintableLogo(mc);
         mc.getTextureManager().bindTexture(tintableLogoLoaded ? TINTABLE_LOGO : LOGO);
-        int logoTint = ModuleNameTags.lunarIconColor();
+        int logoTint = LunarPlusSettings.logoColor();
         GlStateManager.color(((logoTint >> 16) & 255) / 255.0F, ((logoTint >> 8) & 255) / 255.0F, (logoTint & 255) / 255.0F, 1.0F);
         Tessellator tess = Tessellator.getInstance();
         WorldRenderer wr = tess.getWorldRenderer();
