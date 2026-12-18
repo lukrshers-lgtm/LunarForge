@@ -56,8 +56,10 @@ public final class OwnNametagLogo {
 
         // One compact translucent plate covers the name, logo, and optional plus.
         float plateLeft = left - 2.0F;
-        drawBackground(plateLeft, -2.0F, halfWidth + 2.0F,
-                mc.fontRendererObj.FONT_HEIGHT + 2.0F);
+        // Keep the plate close to the glyph bounds: one pixel of vertical
+        // breathing room instead of the oversized top/bottom padding.
+        drawBackground(plateLeft, -1.0F, halfWidth + 2.0F,
+                mc.fontRendererObj.FONT_HEIGHT);
 
         // Draw the name explicitly because the vanilla local nameplate may be suppressed.
         mc.fontRendererObj.drawStringWithShadow(label, -halfWidth, 0.0F, 0xFFFFFFFF);
