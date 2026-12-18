@@ -22,27 +22,34 @@ import org.lwjgl.opengl.GL11;
 public final class OwnNametagLogo {
     private static final ResourceLocation LOGO =
         new ResourceLocation("lunarforge", "textures/logo/logo-100x100.png");
-    private static final ResourceLocation TINTABLE_LOGO =
-        new ResourceLocation("lunarforge", "dynamic/nametag_logo_mask");
-    private static boolean tintableLogoLoaded;
+    private static final java.util.Map<Integer, ResourceLocation> COLORED_LOGOS =
+        new java.util.HashMap<Integer, ResourceLocation>();
 
-    /** Build a white alpha mask so GL tinting can produce any selected colour. */
-    private static void ensureTintableLogo(Minecraft mc) {
-        if (tintableLogoLoaded) return;
-        tintableLogoLoaded = true;
+    /**
+     * Bake the selected colour into a dynamic texture. This avoids relying on
+     * inherited OpenGL colour state, which could otherwise make the picker
+     * appear to have no effect on the in-world nametag.
+     */
+    private static ResourceLocation coloredLogo(Minecraft mc, int argb) {
+        ResourceLocation cached = COLORED_LOGOS.get(argb);
+        if (cached != null) return cached;
         try (InputStream in = mc.getResourceManager().getResource(LOGO).getInputStream()) {
             BufferedImage source = ImageIO.read(in);
-            BufferedImage mask = new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
+            BufferedImage tinted = new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
+            int rgb = argb & 0x00FFFFFF;
+            int tintAlpha = (argb >>> 24) & 255;
             for (int x = 0; x < source.getWidth(); x++) {
                 for (int y = 0; y < source.getHeight(); y++) {
-                    int pixel = source.getRGB(x, y);
-                    int alpha = pixel >>> 24;
-                    mask.setRGB(x, y, (alpha << 24) | 0x00FFFFFF);
+                    int alpha = ((source.getRGB(x, y) >>> 24) * tintAlpha) / 255;
+                    tinted.setRGB(x, y, (alpha << 24) | rgb);
                 }
             }
-            mc.getTextureManager().loadTexture(TINTABLE_LOGO, new DynamicTexture(mask));
+            ResourceLocation location = new ResourceLocation("lunarforge", "dynamic/nametag_logo_" + Integer.toHexString(argb));
+            mc.getTextureManager().loadTexture(location, new DynamicTexture(tinted));
+            COLORED_LOGOS.put(argb, location);
+            return location;
         } catch (Exception ignored) {
-            tintableLogoLoaded = false;
+            return LOGO;
         }
     }
 
@@ -92,10 +99,9 @@ public final class OwnNametagLogo {
         // Draw the name explicitly because the vanilla local nameplate may be suppressed.
         mc.fontRendererObj.drawStringWithShadow(label, -halfWidth, 0.0F, LunarPlusSettings.textColor());
 
-        ensureTintableLogo(mc);
-        mc.getTextureManager().bindTexture(tintableLogoLoaded ? TINTABLE_LOGO : LOGO);
         int logoTint = LunarPlusSettings.logoColor();
-        GlStateManager.color(((logoTint >> 16) & 255) / 255.0F, ((logoTint >> 8) & 255) / 255.0F, (logoTint & 255) / 255.0F, 1.0F);
+        mc.getTextureManager().bindTexture(coloredLogo(mc, logoTint));
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         Tessellator tess = Tessellator.getInstance();
         WorldRenderer wr = tess.getWorldRenderer();
         wr.begin(7, DefaultVertexFormats.POSITION_TEX);
