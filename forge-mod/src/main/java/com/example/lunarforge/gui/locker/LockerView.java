@@ -54,7 +54,7 @@ final class LockerView {
 
     float yaw, pitch, zoom = 1, panX, panY;
     boolean highlights = true, equippedList, itemOpen;
-    int lunarPlusColor = 0;
+    int lunarPlusColor = com.example.lunarforge.cosmetics.LunarPlusSettings.colorIndex();
     String itemType = "AXE", itemMaterial = "DIAMOND";
 
     final List<Hit> hits = new ArrayList<Hit>();
