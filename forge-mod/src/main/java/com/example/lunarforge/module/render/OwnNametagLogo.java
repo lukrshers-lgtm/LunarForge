@@ -45,19 +45,16 @@ public final class OwnNametagLogo {
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
 
-        // Negative local X is viewer-right because the nametag X scale is mirrored.
-        // Keep the Lunar mark and optional plus in the gap between the mark and name.
+        // X is mirrored by the nametag transform: larger local X appears
+        // farther left on screen. Arrange the visible order as logo, plus, name.
         float size = 10.0F;
-        // Reserve a slot between the logo and the first character of the name.
-        // The logo sits left of that slot; the green plus fills it, not the
-        // space after the player's name.
-        float left = -halfWidth - size - 10.0F;
         float top = -1.0F;
-        float plusX = -halfWidth - 8.0F;
+        float plusX = halfWidth + 3.0F;
+        float left = halfWidth + 13.0F;
 
         // One compact translucent plate covers the logo, name, and optional plus.
-        float plateLeft = left - 2.0F;
-        float plateRight = halfWidth + 2.0F;
+        float plateLeft = halfWidth - 2.0F;
+        float plateRight = left + size + 2.0F;
         // Keep the plate close to the glyph bounds with minimal vertical padding.
         drawBackground(plateLeft, -1.0F, plateRight,
                 mc.fontRendererObj.FONT_HEIGHT);
