@@ -486,6 +486,14 @@ final class LockerView {
             hit(bx, colorY + 48, 34, 34, "plusColor:" + i);
             text(g, names[i], bx - 4, colorY + 87, 100, 10, lunarPlusColor == i ? SPACE_12 : SPACE_10);
         }
+        float toggleX = x + 390, toggleY = colorY + 4;
+        boolean showPlusIcon = LunarPlusSettings.showNametagIcon();
+        box(g, toggleX, toggleY, 16, 16, 4, SPACE_4);
+        if (showPlusIcon) {
+            text(g, "✓", toggleX + 3, toggleY + 1, 20, 13, GREEN_11);
+        }
+        text(g, "Show Lunar+ icon on nametag", toggleX + 24, toggleY + 2, 300, 12, SPACE_11);
+        hit(toggleX, toggleY - 4, 250, 24, "plusIcon");
         float cardsY = colorY + 120;
         text(g, "Included perks", x, cardsY, 700, 16, SPACE_12);
         String[][] perks = {
