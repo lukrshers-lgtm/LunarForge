@@ -8,6 +8,11 @@ import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import javax.imageio.ImageIO;
+import com.example.lunarforge.module.modules.visual.ModuleNameTags;
 import com.example.lunarforge.cosmetics.LunarPlusSettings;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -17,6 +22,29 @@ import org.lwjgl.opengl.GL11;
 public final class OwnNametagLogo {
     private static final ResourceLocation LOGO =
         new ResourceLocation("lunarforge", "textures/logo/logo-100x100.png");
+    private static final ResourceLocation TINTABLE_LOGO =
+        new ResourceLocation("lunarforge", "dynamic/nametag_logo_mask");
+    private static boolean tintableLogoLoaded;
+
+    /** Build a white alpha mask so GL tinting can produce any selected colour. */
+    private static void ensureTintableLogo(Minecraft mc) {
+        if (tintableLogoLoaded) return;
+        tintableLogoLoaded = true;
+        try (InputStream in = mc.getResourceManager().getResource(LOGO).getInputStream()) {
+            BufferedImage source = ImageIO.read(in);
+            BufferedImage mask = new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
+            for (int x = 0; x < source.getWidth(); x++) {
+                for (int y = 0; y < source.getHeight(); y++) {
+                    int pixel = source.getRGB(x, y);
+                    int alpha = pixel >>> 24;
+                    mask.setRGB(x, y, (alpha << 24) | 0x00FFFFFF);
+                }
+            }
+            mc.getTextureManager().loadTexture(TINTABLE_LOGO, new DynamicTexture(mask));
+        } catch (Exception ignored) {
+            tintableLogoLoaded = false;
+        }
+    }
 
     @SubscribeEvent
     public void onNametag(RenderLivingEvent.Specials.Post event) {
@@ -49,7 +77,8 @@ public final class OwnNametagLogo {
         // logo to the opposite side so the visible order is logo, then name.
         float size = 10.0F;
         float top = -1.0F;
-        float left = -halfWidth - size - 5.0F;
+        // Keep the icon virtually touching the nameplate text.
+        float left = -halfWidth - size - 0.5F;
         // Place the green plus over the logo's upper-right corner.
         float plusX = left + size - mc.fontRendererObj.getStringWidth("+") + 1.0F;
 
@@ -61,10 +90,11 @@ public final class OwnNametagLogo {
                 mc.fontRendererObj.FONT_HEIGHT);
 
         // Draw the name explicitly because the vanilla local nameplate may be suppressed.
-        mc.fontRendererObj.drawStringWithShadow(label, -halfWidth, 0.0F, 0xFFFFFFFF);
+        mc.fontRendererObj.drawStringWithShadow(label, -halfWidth, 0.0F, ModuleNameTags.lunarTextColor());
 
-        mc.getTextureManager().bindTexture(LOGO);
-        int logoTint = LunarPlusSettings.logoColor();
+        ensureTintableLogo(mc);
+        mc.getTextureManager().bindTexture(tintableLogoLoaded ? TINTABLE_LOGO : LOGO);
+        int logoTint = ModuleNameTags.lunarIconColor();
         GlStateManager.color(((logoTint >> 16) & 255) / 255.0F, ((logoTint >> 8) & 255) / 255.0F, (logoTint & 255) / 255.0F, 1.0F);
         Tessellator tess = Tessellator.getInstance();
         WorldRenderer wr = tess.getWorldRenderer();
