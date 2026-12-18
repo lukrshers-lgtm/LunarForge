@@ -54,6 +54,7 @@ final class LockerView {
 
     float yaw, pitch, zoom = 1, panX, panY;
     boolean highlights = true, equippedList, itemOpen;
+    int lunarPlusColor = 0;
     String itemType = "AXE", itemMaterial = "DIAMOND";
 
     final List<Hit> hits = new ArrayList<Hit>();
@@ -128,7 +129,7 @@ final class LockerView {
             window();
             sidebar();
             toolbar();
-            if (tab == Tab.COSMETICS) grid(); else if (tab == Tab.EMOTES) emoteGrid(); else if (tab == Tab.SKIN_CHANGER) skinChanger(); else if (tab == Tab.FITS) fits(); else empty("Nothing here.. yet?", "This section isn't part of the Forge port yet.");
+            if (tab == Tab.COSMETICS) grid(); else if (tab == Tab.EMOTES) emoteGrid(); else if (tab == Tab.SKIN_CHANGER) skinChanger(); else if (tab == Tab.FITS) fits(); else if (tab == Tab.LUNARPLUS) lunarPlus(); else empty("Nothing here.. yet?", "This section isn't part of the Forge port yet.");
             loadout();
         }
         g.dispose(); g = null;
@@ -459,6 +460,50 @@ final class LockerView {
         }
         g.setClip(clip);
         maxScroll = Math.max(0, fits.size() * 58 + skins.size() * 54 + 70 - (gridY() + gridH() - rowY));
+    }
+
+
+    private void lunarPlus() {
+        float x = gridX() + 16, y = gridY() + 10, width = gridW() - 32;
+        text(g, "Lunar+", x, y, 700, 24, SPACE_12);
+        text(g, "A closer look at Lunar+ perks and customization.", x, y + 30, 500, 13, SPACE_10);
+        float heroY = y + 62;
+        box(g, x, heroY, width, 112, 12, SPACE_3);
+        box(g, x + 16, heroY + 16, 76, 76, 16, rgba(255, 105, 180, .18f));
+        icon(g, "logo.png", x + 34, heroY + 34, 40, 40, 0xFFFF8ACB, 1);
+        text(g, "LUNAR+", x + 110, heroY + 20, 700, 18, 0xFFFF8ACB);
+        text(g, "Exclusive cosmetics, monthly emotes and extra client perks.", x + 110, heroY + 49, 500, 13, SPACE_11);
+        text(g, "Visual overview only; this does not activate a subscription.", x + 110, heroY + 73, 500, 11, SPACE_10);
+        float colorY = heroY + 128;
+        text(g, "Lunar+ colour", x, colorY, 700, 16, SPACE_12);
+        text(g, "Choose a preview colour for the + next to your Lunar nametag.", x, colorY + 24, 500, 12, SPACE_10);
+        int[] colors = {0xFF48D17A, 0xFF36C5E8, 0xFF5578F5, 0xFFB16BEB, 0xFFFF79B7, 0xFFFFA34D, 0xFFFFD34D, 0xFFE9EDF5};
+        String[] names = {"Green", "Cyan", "Blue", "Purple", "Pink", "Orange", "Gold", "White"};
+        for (int i = 0; i < colors.length; i++) {
+            float bx = x + i * 43;
+            box(g, bx, colorY + 48, 34, 34, 10, colors[i]);
+            if (lunarPlusColor == i) outline(g, bx + 1, colorY + 49, 32, 32, 9, 2, SPACE_12);
+            hit(bx, colorY + 48, 34, 34, "plusColor:" + i);
+            text(g, names[i], bx - 4, colorY + 87, 100, 10, lunarPlusColor == i ? SPACE_12 : SPACE_10);
+        }
+        float cardsY = colorY + 120;
+        text(g, "Included perks", x, cardsY, 700, 16, SPACE_12);
+        String[][] perks = {
+            {"Exclusive cosmetics", "Access to Lunar+ cosmetic sets."},
+            {"Monthly emote", "A rotating monthly emote and permanent Default Dance."},
+            {"Cloth cloaks", "Optional cloth-style cloak physics for supported cloaks."},
+            {"Lunar+ nametag", "Pink Lunar logo and an adjustable coloured plus."},
+            {"Store discount", "10% off eligible cosmetics while subscribed."},
+            {"Friends list", "An unlimited friends list and an exclusive Discord role."}
+        };
+        float cardW = (width - 12) / 2;
+        for (int i = 0; i < perks.length; i++) {
+            int col = i % 2, row = i / 2;
+            float cx = x + col * (cardW + 12), cy = cardsY + 28 + row * 72;
+            box(g, cx, cy, cardW, 62, 8, SPACE_3);
+            text(g, perks[i][0], cx + 12, cy + 10, 700, 13, SPACE_12);
+            text(g, ellipsize(g, perks[i][1], 400, 11, cardW - 24), cx + 12, cy + 34, 400, 11, SPACE_10);
+        }
     }
 
     private void empty(String title, String sub) {
