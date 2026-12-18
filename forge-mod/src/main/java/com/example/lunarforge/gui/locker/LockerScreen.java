@@ -104,7 +104,7 @@ public final class LockerScreen extends GuiScreen {
         return view.tab + "|" + view.subType + "|" + view.search + "|" + view.sort + "|" + view.sortOpen + view.typeOpen + view.filterOpen
             + view.showMoreColors + view.showMoreTags + view.colorFilter + view.tagFilter + view.animatedFilter + view.scalableFilter + "|"
             + (view.selected == null ? 0 : view.selected.id) + "|" + (view.selectedEmote == null ? 0 : view.selectedEmote.id) + ":" + Emotes.revision + "|" + view.cosmeticsOpen + view.highlights + view.equippedList
-            + view.itemOpen + view.itemType + view.itemMaterial + FitManager.all().size() + view.fitName + view.fitNameFocused + SkinProfileManager.status() + view.fullscreen + view.winX + "," + view.winY;
+            + view.itemOpen + view.itemType + view.itemMaterial + FitManager.all().size() + view.fitName + view.fitNameFocused + SkinProfileManager.status() + view.lunarPlusColor + view.fullscreen + view.winX + "," + view.winY;
     }
 
     private Layer upload(Layer layer, BufferedImage img, String name) {
@@ -329,7 +329,7 @@ public final class LockerScreen extends GuiScreen {
                 break;
             case "fitEquip": FitManager.equip(arg); LunarNotifications.info("Fit equipped."); break;
             case "fitDelete": FitManager.delete(arg); LunarNotifications.info("Fit deleted."); break;
-            case "plusColor": view.lunarPlusColor = Integer.parseInt(arg); break;
+            case "plusColor": view.lunarPlusColor = Integer.parseInt(arg); LunarPlusSettings.setColorIndex(view.lunarPlusColor); break;
             case "skinLookup": SkinProfileManager.lookup(view.search); break;
             case "skinSave": SkinProfileManager.saveResult(); break;
             case "skinApplyResult": SkinProfileManager.apply(SkinProfileManager.result()); break;
