@@ -48,17 +48,16 @@ public final class OwnNametagLogo {
         // Negative local X is viewer-right because the nametag X scale is mirrored.
         // Keep the Lunar mark and optional plus in the gap between the mark and name.
         float size = 10.0F;
-        float left = -halfWidth - size - 3.0F;
+        // Reserve a slot between the logo and the first character of the name.
+        // The logo sits left of that slot; the green plus fills it, not the
+        // space after the player's name.
+        float left = -halfWidth - size - 10.0F;
         float top = -1.0F;
-        // A slightly larger local X moves the plus toward the logo on screen.
-        float plusX = halfWidth + 4.5F;
+        float plusX = -halfWidth - 8.0F;
 
         // One compact translucent plate covers the logo, name, and optional plus.
         float plateLeft = left - 2.0F;
         float plateRight = halfWidth + 2.0F;
-        if (LunarPlusSettings.showNametagIcon()) {
-            plateRight = plusX + mc.fontRendererObj.getStringWidth("+") + 2.0F;
-        }
         // Keep the plate close to the glyph bounds with minimal vertical padding.
         drawBackground(plateLeft, -1.0F, plateRight,
                 mc.fontRendererObj.FONT_HEIGHT);
