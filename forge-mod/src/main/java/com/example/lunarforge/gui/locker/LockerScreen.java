@@ -330,6 +330,7 @@ public final class LockerScreen extends GuiScreen {
             case "fitEquip": FitManager.equip(arg); LunarNotifications.info("Fit equipped."); break;
             case "fitDelete": FitManager.delete(arg); LunarNotifications.info("Fit deleted."); break;
             case "plusColor": view.lunarPlusColor = Integer.parseInt(arg); LunarPlusSettings.setColorIndex(view.lunarPlusColor); break;
+            case "logoColor": view.lunarLogoColor = Integer.parseInt(arg); LunarPlusSettings.setLogoColorIndex(view.lunarLogoColor); break;
             case "plusIcon": LunarPlusSettings.setShowNametagIcon(!LunarPlusSettings.showNametagIcon()); break;
             case "skinLookup": SkinProfileManager.lookup(view.search); break;
             case "skinSave": SkinProfileManager.saveResult(); break;
