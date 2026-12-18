@@ -49,7 +49,7 @@ public final class OwnNametagLogo {
         // logo to the opposite side so the visible order is logo, then name.
         float size = 10.0F;
         float top = -1.0F;
-        float left = -halfWidth - size - 13.0F;
+        float left = -halfWidth - size - 5.0F;
         // Place the green plus over the logo's upper-right corner.
         float plusX = left + size - mc.fontRendererObj.getStringWidth("+") + 1.0F;
 
