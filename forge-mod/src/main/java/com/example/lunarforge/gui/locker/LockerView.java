@@ -55,6 +55,7 @@ final class LockerView {
     float yaw, pitch, zoom = 1, panX, panY;
     boolean highlights = true, equippedList, itemOpen;
     int lunarPlusColor = com.example.lunarforge.cosmetics.LunarPlusSettings.colorIndex();
+    int lunarLogoColor = com.example.lunarforge.cosmetics.LunarPlusSettings.logoColorIndex();
     String itemType = "AXE", itemMaterial = "DIAMOND";
 
     final List<Hit> hits = new ArrayList<Hit>();
@@ -470,7 +471,7 @@ final class LockerView {
         float heroY = y + 62;
         box(g, x, heroY, width, 112, 12, SPACE_3);
         box(g, x + 16, heroY + 16, 76, 76, 16, rgba(255, 105, 180, .18f));
-        icon(g, "logo.png", x + 34, heroY + 34, 40, 40, 0xFFFF8ACB, 1);
+        icon(g, "logo.png", x + 30, heroY + 30, 48, 48, LunarPlusSettings.logoColor(), 1);
         text(g, "LUNAR+", x + 110, heroY + 20, 700, 18, 0xFFFF8ACB);
         text(g, "Exclusive cosmetics, monthly emotes and extra client perks.", x + 110, heroY + 49, 500, 13, SPACE_11);
         text(g, "Visual overview only; this does not activate a subscription.", x + 110, heroY + 73, 500, 11, SPACE_10);
@@ -488,13 +489,22 @@ final class LockerView {
         }
         float toggleX = x + 390, toggleY = colorY + 4;
         boolean showPlusIcon = LunarPlusSettings.showNametagIcon();
-        box(g, toggleX, toggleY, 16, 16, 4, SPACE_4);
+        box(g, toggleX, toggleY, 18, 18, 4, showPlusIcon ? GREEN_11 : SPACE_4);
         if (showPlusIcon) {
-            text(g, "✓", toggleX + 3, toggleY + 1, 20, 13, GREEN_11);
+            text(g, "✓", toggleX + 3, toggleY + 1, 20, 14, 0xFFFFFFFF);
         }
         text(g, "Show Lunar+ icon on nametag", toggleX + 24, toggleY + 2, 300, 12, SPACE_11);
         hit(toggleX, toggleY - 4, 250, 24, "plusIcon");
-        float cardsY = colorY + 120;
+        float logoColorY = colorY + 118;
+        text(g, "Lunar logo colour", x, logoColorY, 700, 16, SPACE_12);
+        text(g, "Choose the tint used by the Lunar logo on your nametag and in this tab.", x, logoColorY + 22, 620, 12, SPACE_10);
+        for (int i = 0; i < colors.length; i++) {
+            float bx = x + i * 43;
+            box(g, bx, logoColorY + 43, 34, 30, 8, colors[i]);
+            if (lunarLogoColor == i) outline(g, bx + 1, logoColorY + 44, 32, 28, 7, 2, SPACE_12);
+            hit(bx, logoColorY + 43, 34, 30, "logoColor:" + i);
+        }
+        float cardsY = logoColorY + 88;
         text(g, "Included perks", x, cardsY, 700, 16, SPACE_12);
         String[][] perks = {
             {"Exclusive cosmetics", "Access to Lunar+ cosmetic sets."},
