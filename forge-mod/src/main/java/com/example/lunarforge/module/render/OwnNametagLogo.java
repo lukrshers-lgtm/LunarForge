@@ -46,14 +46,18 @@ public final class OwnNametagLogo {
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
 
         // Negative local X is viewer-right because the nametag X scale is mirrored.
-        float size = 9.0F;
-        float left = -halfWidth - size - 2.0F;
+        // Keep the mark compact and align the optional plus directly beside it.
+        float size = 10.0F;
+        float left = -halfWidth - size - 3.0F;
         float top = -1.0F;
-        float plusX = left + size + 0.5F;
+        // The nametag is mirrored by the vanilla billboard transform; move outward
+        // from the name so the plus cannot overlap the logo or player name.
+        float plusX = left - 8.0F;
 
-        // A single translucent plate sits behind both the name and Lunar mark.
-        drawBackground(left - 1.0F, -2.0F, halfWidth + 1.0F,
-                mc.fontRendererObj.FONT_HEIGHT + 1.0F);
+        // One compact translucent plate covers the name, logo, and optional plus.
+        float plateLeft = LunarPlusSettings.showNametagIcon() ? plusX - 2.0F : left - 2.0F;
+        drawBackground(plateLeft, -2.0F, halfWidth + 2.0F,
+                mc.fontRendererObj.FONT_HEIGHT + 2.0F);
 
         // Draw the name explicitly because the vanilla local nameplate may be suppressed.
         mc.fontRendererObj.drawStringWithShadow(label, -halfWidth, 0.0F, 0xFFFFFFFF);
@@ -69,7 +73,8 @@ public final class OwnNametagLogo {
         tess.draw();
 
         if (LunarPlusSettings.showNametagIcon()) {
-            mc.fontRendererObj.drawStringWithShadow("+", plusX, -1.0F, LunarPlusSettings.color());
+            // Lunar+ uses the recognizable green plus beside the Lunar mark.
+            mc.fontRendererObj.drawStringWithShadow("+", plusX, -1.0F, 0xFF48D17A);
         }
 
         GlStateManager.enableLighting();
