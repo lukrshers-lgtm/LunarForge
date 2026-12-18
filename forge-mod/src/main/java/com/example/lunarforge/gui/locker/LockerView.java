@@ -56,6 +56,7 @@ final class LockerView {
     boolean highlights = true, equippedList, itemOpen;
     int lunarPlusColor = com.example.lunarforge.cosmetics.LunarPlusSettings.colorIndex();
     int lunarLogoColor = com.example.lunarforge.cosmetics.LunarPlusSettings.logoColorIndex();
+    int lunarTextColor = com.example.lunarforge.cosmetics.LunarPlusSettings.textColorIndex();
     String itemType = "AXE", itemMaterial = "DIAMOND";
 
     final List<Hit> hits = new ArrayList<Hit>();
@@ -472,7 +473,7 @@ final class LockerView {
         box(g, x, heroY, width, 112, 12, SPACE_3);
         box(g, x + 16, heroY + 16, 76, 76, 16, rgba(255, 105, 180, .18f));
         icon(g, "logo.png", x + 30, heroY + 30, 48, 48, LunarPlusSettings.logoColor(), 1);
-        text(g, "Lunar+", x + 110, heroY + 20, 700, 18, 0xFFFF8ACB);
+        text(g, "Lunar+", x + 110, heroY + 20, 700, 18, LunarPlusSettings.textColor());
         text(g, "Exclusive cosmetics, monthly emotes and extra client perks.", x + 110, heroY + 49, 500, 13, SPACE_11);
         text(g, "Visual overview only; this does not activate a subscription.", x + 110, heroY + 73, 500, 11, SPACE_10);
         float colorY = heroY + 128;
@@ -490,13 +491,12 @@ final class LockerView {
         float toggleX = x + 390, toggleY = colorY + 4;
         boolean showPlusIcon = LunarPlusSettings.showNametagIcon();
         box(g, toggleX, toggleY, 18, 18, 4, showPlusIcon ? GREEN_11 : SPACE_4);
-        if (showPlusIcon) {
-            text(g, "✓", toggleX + 3, toggleY + 1, 20, 14, 0xFFFFFFFF);
-        }
+        if (showPlusIcon) text(g, "✓", toggleX + 3, toggleY + 1, 20, 14, 0xFFFFFFFF);
         text(g, "Show Lunar+ icon on nametag", toggleX + 24, toggleY + 2, 300, 12, SPACE_11);
         hit(toggleX, toggleY - 4, 250, 24, "plusIcon");
-        text(g, "Lunar logo colour", toggleX, colorY + 30, 220, 14, SPACE_12);
-        text(g, "Logo tint", toggleX, colorY + 46, 220, 11, SPACE_10);
+
+        text(g, "Lunar icon colour", toggleX, colorY + 30, 220, 14, SPACE_12);
+        text(g, "Changes the icon shown beside your nametag.", toggleX, colorY + 46, 260, 11, SPACE_10);
         for (int i = 0; i < colors.length; i++) {
             int col = i % 4, row = i / 4;
             float bx = toggleX + col * 43, by = colorY + 62 + row * 34;
@@ -504,24 +504,18 @@ final class LockerView {
             if (lunarLogoColor == i) outline(g, bx + 1, by + 1, 32, 26, 6, 2, SPACE_12);
             hit(bx, by, 34, 28, "logoColor:" + i);
         }
-        float cardsY = colorY + 132;
-        text(g, "Included perks", x, cardsY, 700, 16, SPACE_12);
-        String[][] perks = {
-            {"Exclusive cosmetics", "Access to Lunar+ cosmetic sets."},
-            {"Monthly emote", "A rotating monthly emote and permanent Default Dance."},
-            {"Cloth cloaks", "Optional cloth-style cloak physics for supported cloaks."},
-            {"Lunar+ nametag", "Pink Lunar logo and an adjustable coloured plus."},
-            {"Store discount", "10% off eligible cosmetics while subscribed."},
-            {"Friends list", "An unlimited friends list and an exclusive Discord role."}
-        };
-        float cardW = (width - 12) / 2;
-        for (int i = 0; i < perks.length; i++) {
-            int col = i % 2, row = i / 2;
-            float cx = x + col * (cardW + 12), cy = cardsY + 28 + row * 72;
-            box(g, cx, cy, cardW, 62, 8, SPACE_3);
-            text(g, perks[i][0], cx + 12, cy + 10, 700, 13, SPACE_12);
-            text(g, ellipsize(g, perks[i][1], 400, 11, cardW - 24), cx + 12, cy + 34, 400, 11, SPACE_10);
+
+        text(g, "Lunar client text colour", x, colorY + 112, 280, 14, SPACE_12);
+        text(g, "Changes the Lunar name text shown beside the icon.", x, colorY + 128, 320, 11, SPACE_10);
+        for (int i = 0; i < colors.length; i++) {
+            float bx = x + i * 43;
+            float by = colorY + 150;
+            box(g, bx, by, 34, 28, 7, colors[i]);
+            if (lunarTextColor == i) outline(g, bx + 1, by + 1, 32, 26, 6, 2, SPACE_12);
+            hit(bx, by, 34, 28, "textColor:" + i);
         }
+        text(g, "Colours are saved and applied to the in-game nametag and Right Shift preview.",
+                x, colorY + 190, 560, 11, SPACE_10);
     }
 
     private void empty(String title, String sub) {
