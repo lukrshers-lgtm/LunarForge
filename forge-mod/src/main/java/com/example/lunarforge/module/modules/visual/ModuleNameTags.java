@@ -51,19 +51,6 @@ import org.lwjgl.opengl.GL11;
  * from Leader-Lite's custom 18px font (0.0075 -> 0.0135).
  */
 public final class ModuleNameTags extends Module {
-    private static ModuleNameTags instance;
-    private final com.example.lunarforge.module.setting.ColorSetting lunarIconColor =
-            color("lunarIconColor", 0xFFFF79B7).noChroma();
-    private final com.example.lunarforge.module.setting.ColorSetting lunarTextColor =
-            color("lunarTextColor", 0xFFFFFFFF).noChroma();
-
-    public static int lunarIconColor() {
-        return instance == null ? 0xFFFF79B7 : instance.lunarIconColor.argb();
-    }
-
-    public static int lunarTextColor() {
-        return instance == null ? 0xFFFFFFFF : instance.lunarTextColor.argb();
-    }
 
     public enum DistanceMode implements ChoiceSetting.Option {
         NONE("none"), DEFAULT("default"), VAPE("vape");
@@ -102,13 +89,11 @@ public final class ModuleNameTags extends Module {
 
     public ModuleNameTags() {
         super("NAME_TAGS", false);
-        instance = this;
     }
 
     @Override protected void layout(Page page) {
         page.section("generalOptions", s -> s.add(players, self, bots, bosses, mobs, creepers, endermen, blazes, animals));
         page.section("nametagOptions", s -> s.add(scale, autoScale, backgroundOpacity, shadow, distanceMode, healthMode, armor, effects));
-        page.section("lunarBranding", s -> s.add(lunarIconColor, lunarTextColor));
     }
 
     private boolean isBot(EntityPlayer player) {
