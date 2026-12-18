@@ -1,0 +1,50 @@
+package com.example.lunarforge.cosmetics;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.util.Properties;
+import net.minecraft.client.Minecraft;
+
+/** Local presentation settings for the Lunar+ nametag preview. */
+public final class LunarPlusSettings {
+    private static final int[] COLORS = {
+        0xFF48D17A, 0xFF36C5E8, 0xFF5578F5, 0xFFB16BEB,
+        0xFFFF79B7, 0xFFFFA34D, 0xFFFFD34D, 0xFFE9EDF5
+    };
+    private static int colorIndex;
+    private static boolean loaded;
+
+    private LunarPlusSettings() {}
+
+    private static File file() {
+        return new File(Minecraft.getMinecraft().mcDataDir, "config/lunarforge/lunarplus.properties");
+    }
+
+    private static synchronized void load() {
+        if (loaded) return;
+        loaded = true;
+        File f = file();
+        if (!f.isFile()) return;
+        Properties p = new Properties();
+        try (FileInputStream in = new FileInputStream(f)) {
+            p.load(in);
+            colorIndex = Math.max(0, Math.min(COLORS.length - 1, Integer.parseInt(p.getProperty("nametagColor", "0"))));
+        } catch (Exception ignored) { colorIndex = 0; }
+    }
+
+    public static synchronized int colorIndex() { load(); return colorIndex; }
+    public static synchronized int color() { load(); return COLORS[colorIndex]; }
+    public static synchronized void setColorIndex(int index) {
+        load();
+        colorIndex = Math.max(0, Math.min(COLORS.length - 1, index));
+        File f = file();
+        File parent = f.getParentFile();
+        if (parent != null) parent.mkdirs();
+        Properties p = new Properties();
+        p.setProperty("nametagColor", Integer.toString(colorIndex));
+        try (FileOutputStream out = new FileOutputStream(f)) {
+            p.store(out, "Lunar Forge local Lunar+ display settings");
+        } catch (Exception ignored) {}
+    }
+}
