@@ -55,7 +55,7 @@ public final class OwnNametagLogo {
         float plusX = left + size + 1.0F;
 
         // One compact translucent plate covers the name, logo, and optional plus.
-        float plateLeft = LunarPlusSettings.showNametagIcon() ? plusX - 2.0F : left - 2.0F;
+        float plateLeft = left - 2.0F;
         drawBackground(plateLeft, -2.0F, halfWidth + 2.0F,
                 mc.fontRendererObj.FONT_HEIGHT + 2.0F);
 
