@@ -68,7 +68,9 @@ public final class OwnNametagLogo {
         wr.pos(left, top, 0.0D).tex(0.0D, 0.0D).endVertex();
         tess.draw();
 
-        mc.fontRendererObj.drawStringWithShadow("+", plusX, -1.0F, LunarPlusSettings.color());
+        if (LunarPlusSettings.showNametagIcon()) {
+            mc.fontRendererObj.drawStringWithShadow("+", plusX, -1.0F, LunarPlusSettings.color());
+        }
 
         GlStateManager.enableLighting();
         GlStateManager.depthMask(true);
