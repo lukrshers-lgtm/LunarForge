@@ -52,7 +52,7 @@ public final class OwnNametagLogo {
         float top = -1.0F;
         // The nametag is mirrored by the vanilla billboard transform; move outward
         // from the name so the plus cannot overlap the logo or player name.
-        float plusX = left - 8.0F;
+        float plusX = left + size + 1.0F;
 
         // One compact translucent plate covers the name, logo, and optional plus.
         float plateLeft = LunarPlusSettings.showNametagIcon() ? plusX - 2.0F : left - 2.0F;
@@ -63,6 +63,8 @@ public final class OwnNametagLogo {
         mc.fontRendererObj.drawStringWithShadow(label, -halfWidth, 0.0F, 0xFFFFFFFF);
 
         mc.getTextureManager().bindTexture(LOGO);
+        int logoTint = LunarPlusSettings.logoColor();
+        GlStateManager.color(((logoTint >> 16) & 255) / 255.0F, ((logoTint >> 8) & 255) / 255.0F, (logoTint & 255) / 255.0F, 1.0F);
         Tessellator tess = Tessellator.getInstance();
         WorldRenderer wr = tess.getWorldRenderer();
         wr.begin(7, DefaultVertexFormats.POSITION_TEX);
@@ -71,6 +73,7 @@ public final class OwnNametagLogo {
         wr.pos(left + size, top, 0.0D).tex(1.0D, 0.0D).endVertex();
         wr.pos(left, top, 0.0D).tex(0.0D, 0.0D).endVertex();
         tess.draw();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 
         if (LunarPlusSettings.showNametagIcon()) {
             // Lunar+ uses the recognizable green plus beside the Lunar mark.
