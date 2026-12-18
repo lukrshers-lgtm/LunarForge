@@ -13,6 +13,7 @@ public final class LunarPlusSettings {
         0xFFFF79B7, 0xFFFFA34D, 0xFFFFD34D, 0xFFE9EDF5
     };
     private static int colorIndex;
+    private static boolean showNametagIcon;
     private static boolean loaded;
 
     private LunarPlusSettings() {}
@@ -30,19 +31,33 @@ public final class LunarPlusSettings {
         try (FileInputStream in = new FileInputStream(f)) {
             p.load(in);
             colorIndex = Math.max(0, Math.min(COLORS.length - 1, Integer.parseInt(p.getProperty("nametagColor", "0"))));
+            showNametagIcon = Boolean.parseBoolean(p.getProperty("showNametagIcon", "false"));
         } catch (Exception ignored) { colorIndex = 0; }
     }
 
     public static synchronized int colorIndex() { load(); return colorIndex; }
     public static synchronized int color() { load(); return COLORS[colorIndex]; }
+    public static synchronized boolean showNametagIcon() { load(); return showNametagIcon; }
+
     public static synchronized void setColorIndex(int index) {
         load();
         colorIndex = Math.max(0, Math.min(COLORS.length - 1, index));
+        save();
+    }
+
+    public static synchronized void setShowNametagIcon(boolean enabled) {
+        load();
+        showNametagIcon = enabled;
+        save();
+    }
+
+    private static void save() {
         File f = file();
         File parent = f.getParentFile();
         if (parent != null) parent.mkdirs();
         Properties p = new Properties();
         p.setProperty("nametagColor", Integer.toString(colorIndex));
+        p.setProperty("showNametagIcon", Boolean.toString(showNametagIcon));
         try (FileOutputStream out = new FileOutputStream(f)) {
             p.store(out, "Lunar Forge local Lunar+ display settings");
         } catch (Exception ignored) {}
