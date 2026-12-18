@@ -1,5 +1,7 @@
 package com.example.lunarforge.gui.ui;
 
+import com.example.lunarforge.cosmetics.LunarPlusSettings;
+
 import java.awt.*;
 import java.awt.geom.*;
 import java.awt.image.BufferedImage;
@@ -82,7 +84,10 @@ public final class UiRenderer implements MenuCanvas {
         rect(0, 32.5f, 492, .5f, 0x20FFFFFF);
         fill(0, 283, 105, 19, 7, 0x20000000, false, true, true, false);
         fill(0, 42, 105, 233, 8, 0x20000000, false, true, false, true);
-        image("logo/logo-branding-light-430x66.png", 9, 8, 107.5f, 16.5f, 1);
+        // Render the Right Shift menu branding as separate elements so the
+        // Lunar+ locker colours affect the actual logo and "Lunar Client" text.
+        tinted("icons/assets/logo-22x22.png", 9, 7, 18, 18, LunarPlusSettings.logoColor());
+        text("Lunar Client", light, 8, 30, 11, LunarPlusSettings.textColor());
         String[] tabs = {"MODS", "SETTINGS"};
         float total = 0;
         for (String s : tabs) total += width(spaced(lang(s)), bold, 7) + 16 + 8;
