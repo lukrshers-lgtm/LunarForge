@@ -55,11 +55,13 @@ public final class PerformanceSettings {
         UiModel model = com.example.lunarforge.module.ModuleManager.model();
         if (model == null || !model.flag("performance", "hideFoliage", false) || state == null) return false;
         net.minecraft.block.Block block = state.getBlock();
-        return block == net.minecraft.init.Blocks.leaves || block == net.minecraft.init.Blocks.leaves2
-            || block == net.minecraft.init.Blocks.tallgrass || block == net.minecraft.init.Blocks.double_plant
-            || block == net.minecraft.init.Blocks.yellow_flower || block == net.minecraft.init.Blocks.red_flower
-            || block == net.minecraft.init.Blocks.vine || block == net.minecraft.init.Blocks.deadbush
-            || block == net.minecraft.init.Blocks.reeds || block == net.minecraft.init.Blocks.sapling
+        // Hide ground vegetation only. Tree leaves, saplings, and vines stay visible.
+        return block == net.minecraft.init.Blocks.tallgrass
+            || block == net.minecraft.init.Blocks.double_plant
+            || block == net.minecraft.init.Blocks.yellow_flower
+            || block == net.minecraft.init.Blocks.red_flower
+            || block == net.minecraft.init.Blocks.deadbush
+            || block == net.minecraft.init.Blocks.reeds
             || block == net.minecraft.init.Blocks.waterlily;
     }
     public static boolean hideEnchantmentGlint() {
