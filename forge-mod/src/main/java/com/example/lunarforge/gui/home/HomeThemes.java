@@ -34,8 +34,8 @@ final class HomeThemes {
     static final List<Theme> THEMES = Collections.unmodifiableList(Arrays.asList(
         new Theme("christmas", "Christmas", "backgrounds/christmas/panorama", new Month[]{Month.DECEMBER}, null, false),
         new Theme("anniversary", "Anniversary", "backgrounds/spring/panorama", NONE, new int[]{4, 6}, false),
-        new Theme("spring", "Spring", "backgrounds/spring/panorama", new Month[]{Month.MARCH, Month.APRIL, Month.MAY, Month.JUNE}, null, true),
-        new Theme("japan", "Japan", "backgrounds/japan/panorama", new Month[]{Month.JULY}, null, true),
+        new Theme("spring", "Spring", "backgrounds/spring/panorama", new Month[]{Month.MARCH, Month.APRIL, Month.MAY, Month.JUNE}, null, false),
+        new Theme("japan", "Japan", "backgrounds/japan/panorama", new Month[]{Month.JULY}, null, false),
         new Theme("summer", "Summer", "backgrounds/spring/panorama", new Month[]{Month.JULY, Month.AUGUST, Month.SEPTEMBER}, null, false),
         new Theme("vanilla", "Vanilla", "minecraft:textures/gui/title/background/panorama", NONE, null, true),
         new Theme("classic", "Classic", "backgrounds/classic/panorama", NONE, null, true)));
