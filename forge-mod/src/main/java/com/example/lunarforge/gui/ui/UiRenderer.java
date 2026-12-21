@@ -905,6 +905,10 @@ public final class UiRenderer implements MenuCanvas {
             if (matches("Emote Wheel")) valueRow("Emote Wheel", model.captureKey && model.captureTarget.equals("emote") ? "Press a key..." : model.store.get("emoteKeyName", "B"), "rebindEmote", left, y, full, "Click to change the emote wheel key");
         } else {
             section("Performance", y); y += 12;
+            if (matches("Fullbright")) {
+                toggleRow("Fullbright", "lighting", "fullBright", true, left, y, full);
+                y += 14;
+            }
             valueRow("Video Settings", "Open", "videoSettings", left, y, full, "Open Minecraft video settings");
         }
         model.scroller.content = 0; model.scroller.height = 235; model.scroller.clamp();
