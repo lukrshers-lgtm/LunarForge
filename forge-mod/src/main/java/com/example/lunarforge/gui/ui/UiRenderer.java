@@ -906,6 +906,10 @@ public final class UiRenderer implements MenuCanvas {
             toggleRow("Hide Placed Skulls", "performance", "hidePlacedSkulls", false, left, y, full); y += 14;
             toggleRow("Show Stuck Arrows", "performance", "showStuckArrows", true, left, y, full); y += 14;
             toggleRow("Particle Physics", "performance", "particlePhysics", true, left, y, full); y += 14;
+            section("Advanced Rendering", y); y += 12;
+            toggleRow("Turbo Nametags", "performance", "turboNametags", false, left, y, full); y += 14;
+            toggleRow("Render Regions", "performance", "renderRegions", false, left, y, full); y += 14;
+            toggleRow("HUD Caching", "performance", "hudCaching", false, left, y, full); y += 14;
             model.scroller.content = Math.max(0, y + model.scroller.offset - 62.5f);
             model.scroller.height = 235;
             model.scroller.clamp();
