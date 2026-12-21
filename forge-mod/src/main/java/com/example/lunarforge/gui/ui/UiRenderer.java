@@ -887,6 +887,9 @@ public final class UiRenderer implements MenuCanvas {
         } else if (model.settingsTab.equals("CONTROLS")) {
             controls();
         } else {
+            Shape perfClip = g.getClip();
+            g.clip(new Rectangle2D.Float(110, 62.5f, 380, 235));
+            y -= model.scroller.offset;
             section("General Options", y); y += 12;
             toggleRow("Hide Foliage", "performance", "hideFoliage", false, left, y, full); y += 14;
             enumRow("Hide End Portals", perfEnum("hideEndPortals", new String[]{"Never", "All"}), "perfEnum:hideEndPortals", left, y, full); y += 14;
@@ -902,9 +905,16 @@ public final class UiRenderer implements MenuCanvas {
             toggleRow("Show Ground Arrows", "performance", "showGroundArrows", true, left, y, full); y += 14;
             toggleRow("Hide Placed Skulls", "performance", "hidePlacedSkulls", false, left, y, full); y += 14;
             toggleRow("Show Stuck Arrows", "performance", "showStuckArrows", true, left, y, full); y += 14;
-            toggleRow("Particle Physics", "performance", "particlePhysics", true, left, y, full);
+            toggleRow("Particle Physics", "performance", "particlePhysics", true, left, y, full); y += 14;
+            model.scroller.content = Math.max(0, y + model.scroller.offset - 62.5f);
+            model.scroller.height = 235;
+            model.scroller.clamp();
+            scrollTop = 62.5f; scrollHeight = 235;
+            contentHeight = model.scroller.content;
+            maxScroll = Math.max(0, contentHeight - 235);
+            g.setClip(perfClip);
+            scrollbar(481);
         }
-        model.scroller.content = 0; model.scroller.height = 235; model.scroller.clamp();
     }
 
     private void generalSettings() {
