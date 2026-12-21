@@ -178,8 +178,7 @@ public final class ModuleNameTags extends Module {
             GlStateManager.pushMatrix();
             GlStateManager.translate(c[0], c[1] + entity.getEyeHeight() + (entity.isSneaking() ? 0.225 : 0.4), c[2]);
             GlStateManager.rotate(mc.getRenderManager().playerViewY * -1.0F, 0.0F, 1.0F, 0.0F);
-            float view = mc.gameSettings.thirdPersonView == 2 ? -1.0F : 1.0F;
-            GlStateManager.rotate(mc.getRenderManager().playerViewX, view, 0.0F, 0.0F);
+            // Keep nametags upright and independent of camera pitch. Yaw-facing rotation above remains.
             double worldScale = Math.pow(
                     Math.min(Math.max(autoScale.on() ? distance : 0.0, 6.0), 128.0), 0.75) * 0.0135;
             GlStateManager.scale(-worldScale * scale.value(), -worldScale * scale.value(), 1.0);
