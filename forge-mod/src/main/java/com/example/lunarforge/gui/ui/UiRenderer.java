@@ -1129,7 +1129,7 @@ public final class UiRenderer implements MenuCanvas {
         if (key.equals("hide foliage")) return "Hides ground plants such as tall grass, flowers, dead bushes, reeds, and lily pads. Tree leaves, saplings, and vines remain visible.";
         if (key.equals("hide end portals")) return "Controls whether End Portal surfaces are hidden. Never keeps them visible; All hides every End Portal surface.";
         if (key.equals("show enchantment glint") || key.equals("enchantment glint")) return "All displays the animated enchantment shine on enchanted items. Off removes that shine.";
-        if (key.equals("lazy chunk loading") || key.equals("chunk update budget")) return "Controls how much of the available frame-time deadline is given to chunk updates. Off disables the limit; High uses half the remaining time, Medium uses the normal deadline, and Low or Lowest use 75% of the remaining time.";
+        if (key.equals("lazy chunk loading") || key.equals("chunk update budget")) return "Controls the chunk-update time budget. Off and Medium leave the normal deadline; High uses half the remaining time, while Low and Lowest use 75% of the remaining time.";
         if (key.equals("limit unfocused fps")) return "When Minecraft is not the active window, caps its frame rate at the Max Unfocused FPS value.";
         if (key.equals("max unfocused fps")) return "Sets the frame-rate cap used while Minecraft is not the active window. A lower cap can reduce background CPU and GPU use.";
         if (key.equals("max main menu fps")) return "Sets the frame-rate cap while the Minecraft or LunarForge main menu is open.";
