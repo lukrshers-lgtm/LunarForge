@@ -916,7 +916,6 @@ public final class UiRenderer implements MenuCanvas {
             Shape perfClip = g.getClip();
             g.clip(new Rectangle2D.Float(110, 62.5f, 380, 235));
             y -= model.scroller.offset;
-            enumRow("FPS Boost", perfEnum("fpsBoost", new String[]{"Off", "Balanced", "Maximum"}), "perfEnum:fpsBoost", left, y, full); y += 14;
             section("General Options", y); y += 12;
             toggleRow("Hide Foliage", "performance", "hideFoliage", false, left, y, full); y += 14;
             enumRow("Hide End Portals", perfEnum("hideEndPortals", new String[]{"Never", "All"}), "perfEnum:hideEndPortals", left, y, full); y += 14;
@@ -1088,7 +1087,7 @@ public final class UiRenderer implements MenuCanvas {
     }
 
     private String perfEnum(String key, String[] values) {
-        String fallback = key.equals("lazyChunkLoading") ? "High" : key.equals("fpsBoost") ? "Off" : (key.equals("entities") || key.equals("tileEntities") ? "Medium" : values[0]);
+        String fallback = key.equals("lazyChunkLoading") ? "High" : (key.equals("entities") || key.equals("tileEntities") ? "Medium" : values[0]);
         String value = model.value("performance", key, fallback);
         if ("Low".equalsIgnoreCase(value)) value = "Lowest";
         return java.util.Arrays.asList(values).contains(value) ? value : values[0];
@@ -1114,7 +1113,6 @@ public final class UiRenderer implements MenuCanvas {
         if (key.contains("sort")) return "Changes the order of mod cards in the Mods tab. The selected order is used whenever the list is displayed.";
         if (key.contains("search")) return "When enabled, the Mods search can match settings inside modules as well as module names.";
         if (key.equals("fullbright")) return "Raises Minecraft's in-game brightness so caves and other dark areas are easier to see.";
-        if (key.equals("fps boost")) return "Off keeps your video settings. Balanced reduces costly effects and caps render distance at 12 chunks; Maximum uses lighter effects and caps it at 8 chunks. Your previous video settings are restored when turned Off.";
         if (key.equals("video settings")) return "Opens Minecraft's video options, including graphics quality, render distance, particles, and smooth lighting.";
 
         if (key.equals("mod toggle notification")) return "Shows a notification when you enable or disable a mod.";
