@@ -18,7 +18,7 @@ import org.apache.logging.log4j.Logger;
 public final class LunarForgeMod {
     public static final String MOD_ID = "lunarforge";
     public static final String MOD_NAME = "Lunar Forge";
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "1.0.0";
 
     private Logger logger;
     private java.io.File configFile;
