@@ -120,7 +120,8 @@ public final class CosmeticLayers {
     }
 
     static Cosmetic find(EntityPlayer player, CosmeticType type) {
-        for (Cosmetic c : worn(player)) if (c.type == type && !c.geckolib && c.renderable()) return c;
+        for (Cosmetic c : worn(player))
+            if (c.type == type && visibleByGeneralSetting(c) && !c.geckolib && c.renderable()) return c;
         return null;
     }
 
