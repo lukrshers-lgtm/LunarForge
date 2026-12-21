@@ -46,6 +46,18 @@ public final class PerformanceSettings {
         long remaining = deadline - now;
         return remaining <= 0L ? deadline : now + (long)(remaining * fraction);
     }
+    public static boolean allowNametagRegion(net.minecraft.entity.Entity entity) {
+        if (!renderRegions() || entity == null) return true;
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
+        if (mc.thePlayer == null) return true;
+        int dx = Math.abs((entity.chunkCoordX >> 4) - (mc.thePlayer.chunkCoordX >> 4));
+        int dz = Math.abs((entity.chunkCoordZ >> 4) - (mc.thePlayer.chunkCoordZ >> 4));
+        UiModel model = com.example.lunarforge.module.ModuleManager.model();
+        String level = model == null ? "Medium" : model.value("performance", "entities", "Medium");
+        int radius = "High".equalsIgnoreCase(level) ? 8 : ("Medium".equalsIgnoreCase(level) ? 4 : 2);
+        return dx <= radius && dz <= radius;
+    }
+
     public static boolean allowEntityRender(net.minecraft.entity.Entity entity) {
         UiModel model = com.example.lunarforge.module.ModuleManager.model();
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
