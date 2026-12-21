@@ -60,7 +60,7 @@ public final class ModuleWeatherChanger extends Module {
 
     public static boolean clear() {
         ModuleWeatherChanger m = active();
-        return m != null && m.weatherMode.get() == Type.CLEAR;
+        return com.example.lunarforge.gui.ui.PerformanceSettings.option("hideRain") || (m != null && m.weatherMode.get() == Type.CLEAR);
     }
 
     public static float renderStrength(float natural) {
