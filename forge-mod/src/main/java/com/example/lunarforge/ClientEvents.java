@@ -51,6 +51,15 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public void onKeyInput(InputEvent.KeyInputEvent event) {
+        if (Keyboard.getEventKeyState()) {
+            com.example.lunarforge.gui.ui.UiModel ui = com.example.lunarforge.module.ModuleManager.model();
+            if (ui != null) {
+                try {
+                    int cycleKey = Integer.parseInt(ui.store.get("generalKey.cycleProfiles", "0"));
+                    if (cycleKey > 0 && Keyboard.getEventKey() == cycleKey) ui.cycleProfile();
+                } catch (NumberFormatException ignored) { }
+            }
+        }
         if (openMenu.isPressed()) {
             Minecraft mc = Minecraft.getMinecraft();
             if (mc.theWorld != null && mc.currentScreen == null) mc.displayGuiScreen(new LunarMovementScreen(features, openMenu));
