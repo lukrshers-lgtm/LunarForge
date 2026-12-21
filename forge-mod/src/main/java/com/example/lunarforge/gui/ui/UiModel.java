@@ -227,9 +227,9 @@ public final class UiModel {
         if (action.equals("close")) { closeRequested = true; return; }
         if (action.equals("search")) { searchFocused = true; return; }
         searchFocused = false;
-        if (action.startsWith("tab:")) { tab = action.substring(4); selected = ""; resetSearch(); }
+        if (action.startsWith("tab:")) { tab = action.substring(4); selected = ""; resetSearch(); scroller.reset(); }
         else if (action.startsWith("category:")) { category = action.substring(9); scroller.reset(); }
-        else if (action.startsWith("settings:")) { settingsTab = action.substring(9); resetSearch(); }
+        else if (action.startsWith("settings:")) { settingsTab = action.substring(9); resetSearch(); scroller.reset(); }
         else if (action.startsWith("toggle:")) toggleModule(action.substring(7));
         else if (action.startsWith("options:")) { openOptions(action.substring(8)); resetSearch(); }
         else if (action.startsWith("favorite:")) {
@@ -241,18 +241,29 @@ public final class UiModel {
         else if (action.startsWith("generalToggle:")) {
             String[] p=action.split(":",3);
             boolean enabled = !Boolean.parseBoolean(store.get("general."+p[1],p[2]));
-            store.put("general."+p[1],""+enabled);
+            if (p[1].equals("searchOptions")) store.put("searchOptions", "" + enabled);
+            else store.put("general."+p[1],""+enabled);
             // The nametag logo reads LunarPlusSettings directly, so keep the
             // General-tab switch and the renderer's persisted setting in sync.
             if (p[1].equals("showNametagIcon"))
                 com.example.lunarforge.cosmetics.LunarPlusSettings.setShowNametagIcon(enabled);
         }
         else if (action.startsWith("generalEnum:")) {
-            String[] p=action.split(":",3); String[] values=p[2].split("\\|");
-            String current=store.get("general."+p[1],values[0]); int i=0;
-            for(int n=0;n<values.length;n++) if(values[n].equals(current)) i=n;
-            i=action.endsWith(":prev")?(i+values.length-1)%values.length:(i+1)%values.length;
-            store.put("general."+p[1],values[i]);
+            boolean previous = action.endsWith(":prev");
+            String body = action.substring("generalEnum:".length());
+            if (previous) body = body.substring(0, body.length() - ":prev".length());
+            int separator = body.indexOf(':');
+            if (separator > 0) {
+                String key = body.substring(0, separator);
+                String[] values = body.substring(separator + 1).split("\\|");
+                if (values.length > 0) {
+                    String current = store.get("general." + key, values[0]);
+                    int index = 0;
+                    for (int n = 0; n < values.length; n++) if (values[n].equals(current)) index = n;
+                    index = previous ? (index + values.length - 1) % values.length : (index + 1) % values.length;
+                    store.put("general." + key, values[index]);
+                }
+            }
         }
         else if (action.startsWith("generalRebind:")) { captureKey=true; captureTarget="general:"+action.substring(14); }
         else if (action.equals("generalColor:brandingColor")) {
@@ -456,6 +467,19 @@ public final class UiModel {
         recent.add(argb);
         store.put("recentColors", String.join("|", recent));
     }
+    public void cycleProfile() {
+        if (profiles.isEmpty()) return;
+        int current = profiles.indexOf(profile());
+        String next = profiles.get((current + 1 + profiles.size()) % profiles.size());
+        store.put("activeProfile", next);
+        store.save();
+        scroller.reset();
+        selected = "";
+        resetSearch();
+        revision++;
+        notify("Switched to profile: " + displayName(next));
+    }
+
     public void resetSearch() { search = ""; scroller.reset(); searchFocused = false; }
     public void setSearch(String text) { search = text; scroller.reset(); revision++; }
 }
