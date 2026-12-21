@@ -61,7 +61,7 @@ public final class ModuleFog extends Module {
         float base = living && ((EntityLivingBase)event.entity).isPotionActive(Potion.waterBreathing)
             ? 0.01f
             : 0.1f - (float)EnchantmentHelper.getRespiration(event.entity) * 0.03f;
-        event.density = base * (scale * 2.0f);
+        event.density = base * scale;
         GlStateManager.setFog(2048);
         event.setCanceled(true);
     }
