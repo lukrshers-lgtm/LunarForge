@@ -66,13 +66,57 @@ public final class CosmeticLayers {
                                             float ageInTicks, float netHeadYaw, float headPitch, float scale) {
             if (p.isInvisible()) return;
             for (Cosmetic c : worn(p)) {
-                if (!c.renderable()) continue;
+                if (!visibleByGeneralSetting(c) || !c.renderable()) continue;
                 if (c.geckolib) GeckoCosmetics.render(p, render.getMainModel(), c, partialTicks);
                 else if (c.type != CosmeticType.CLOAK && c.type != CosmeticType.WINGS) ObjCosmetics.render(p, render.getMainModel(), c);
             }
         }
 
         @Override public boolean shouldCombineTextures() { return false; }
+    }
+
+    private static boolean visibleByGeneralSetting(Cosmetic c) {
+        String key;
+        switch (c.type) {
+            case CLOAK: key = "showCloaks"; break;
+            case HAT: key = "showHats"; break;
+            case BANDANNA: key = "showBandannas"; break;
+            case GLASSES: key = "showGlasses"; break;
+            case MASK: key = "showMasks"; break;
+            case PET: key = "showPets"; break;
+            case COMPANION: key = "showCompanions"; break;
+            case BACKPACK: key = "showBackpacks"; break;
+            case BODYWEAR: key = "showBodywear"; break;
+            case NECKWEAR: key = "showNeckwear"; break;
+            case WINGS: key = "showWings"; break;
+            case BELTS: key = "showBelts"; break;
+            case SHOES: key = "showShoes"; break;
+            case WRISTWEAR: key = "showWristwear"; break;
+            case SHIELDS: key = "showShields"; break;
+            case AURAS: key = "showAuras"; break;
+            case SUITS: key = "showSuits"; break;
+            case SWORD: key = "showSwords"; break;
+            case PICKAXE: key = "showPickaxes"; break;
+            case AXE: key = "showAxes"; break;
+            case SHOVEL: key = "showShovels"; break;
+            case HOE: key = "showHoes"; break;
+            case HAND: key = "showEmptyHandItems"; break;
+            default: key = null;
+        }
+        if (key == null) return true;
+        if (c.type == CosmeticType.HAT || c.type == CosmeticType.BANDANNA || c.type == CosmeticType.GLASSES || c.type == CosmeticType.MASK) {
+            if (!com.example.lunarforge.gui.ui.UiModel.generalFlag("showHeadwearAll", true)) return false;
+        }
+        if (c.type == CosmeticType.BACKPACK || c.type == CosmeticType.BODYWEAR || c.type == CosmeticType.NECKWEAR ||
+            c.type == CosmeticType.WINGS || c.type == CosmeticType.BELTS || c.type == CosmeticType.SHOES ||
+            c.type == CosmeticType.WRISTWEAR || c.type == CosmeticType.SHIELDS || c.type == CosmeticType.AURAS || c.type == CosmeticType.SUITS) {
+            if (!com.example.lunarforge.gui.ui.UiModel.generalFlag("showBodywearAll", true)) return false;
+        }
+        if (c.type == CosmeticType.SWORD || c.type == CosmeticType.PICKAXE || c.type == CosmeticType.AXE ||
+            c.type == CosmeticType.SHOVEL || c.type == CosmeticType.HOE || c.type == CosmeticType.HAND) {
+            if (!com.example.lunarforge.gui.ui.UiModel.generalFlag("showItems", true)) return false;
+        }
+        return com.example.lunarforge.gui.ui.UiModel.generalFlag(key, true);
     }
 
     static Cosmetic find(EntityPlayer player, CosmeticType type) {
