@@ -11,6 +11,10 @@ import net.minecraft.client.gui.GuiMainMenu;
 public final class PerformanceSettings {
     private static int originalLimit = -1;
     private static int lastAppliedLimit = -1;
+    private static boolean capturedVideoSettings;
+    private static boolean originalFancyGraphics, originalAmbientOcclusion, originalVsync, originalVbo, originalViewBobbing;
+    private static int originalClouds, originalParticles, originalMipmaps, originalRenderDistance;
+    private static float originalEntityDistance;
 
     private PerformanceSettings() {}
 
@@ -105,6 +109,32 @@ public final class PerformanceSettings {
         if (mc == null || mc.gameSettings == null) return;
         UiModel model = com.example.lunarforge.module.ModuleManager.model();
         if (model == null) return;
+
+        if (!capturedVideoSettings) {
+            originalFancyGraphics = mc.gameSettings.fancyGraphics;
+            originalAmbientOcclusion = mc.gameSettings.ambientOcclusion;
+            originalVsync = mc.gameSettings.enableVsync;
+            originalVbo = mc.gameSettings.useVbo;
+            originalViewBobbing = mc.gameSettings.viewBobbing;
+            originalClouds = mc.gameSettings.clouds;
+            originalParticles = mc.gameSettings.particleSetting;
+            originalMipmaps = mc.gameSettings.mipmapLevels;
+            originalRenderDistance = mc.gameSettings.renderDistanceChunks;
+            originalEntityDistance = mc.gameSettings.entityDistanceScaling;
+            capturedVideoSettings = true;
+        }
+
+        mc.gameSettings.fancyGraphics = model.flag("performance", "fastGraphics", false) ? false : originalFancyGraphics;
+        mc.gameSettings.clouds = model.flag("performance", "disableClouds", false) ? 0 : originalClouds;
+        mc.gameSettings.particleSetting = model.flag("performance", "minimalParticles", false) ? 2 : originalParticles;
+        mc.gameSettings.ambientOcclusion = model.flag("performance", "disableSmoothLighting", false) ? false : originalAmbientOcclusion;
+        mc.gameSettings.mipmapLevels = model.flag("performance", "disableMipmaps", false) ? 0 : originalMipmaps;
+        mc.gameSettings.enableVsync = model.flag("performance", "disableVsync", false) ? false : originalVsync;
+        mc.gameSettings.useVbo = model.flag("performance", "forceVbo", false) ? true : originalVbo;
+        mc.gameSettings.entityDistanceScaling = model.flag("performance", "reduceEntityDistance", false) ? 0.5F : originalEntityDistance;
+        mc.gameSettings.viewBobbing = model.flag("performance", "disableViewBobbing", false) ? false : originalViewBobbing;
+        mc.gameSettings.renderDistanceChunks = model.flag("performance", "capRenderDistance", false)
+            ? Math.min(8, originalRenderDistance) : originalRenderDistance;
 
         boolean shadows = model.flag("performance", "shadow", true);
         mc.gameSettings.entityShadows = shadows;
