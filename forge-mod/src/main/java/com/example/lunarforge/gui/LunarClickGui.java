@@ -222,6 +222,11 @@ public final class LunarClickGui extends GuiScreen {
                 KeyBinding wheel = emoteKey();
                 if (wheel != null) { wheel.setKeyCode(key); KeyBinding.resetKeyBindingArrayAndHash(); mc.gameSettings.saveOptions(); }
                 model.store.put("emoteKeyName", Keyboard.getKeyName(key)); model.store.save();
+            } else if (key != Keyboard.KEY_ESCAPE && key != Keyboard.KEY_NONE && model.captureTarget.startsWith("control:")) {
+                String id = model.captureTarget.substring(8);
+                model.store.put("controlKey." + id, "" + key);
+                model.store.put("controlKeyName." + id, Keyboard.getKeyName(key));
+                model.store.save();
             } else if (key != Keyboard.KEY_ESCAPE && key != Keyboard.KEY_NONE) {
                 openKey.setKeyCode(key); KeyBinding.resetKeyBindingArrayAndHash(); mc.gameSettings.saveOptions();
                 model.store.put("menuKeyName", Keyboard.getKeyName(key)); model.store.put("menuKey", "" + key); model.store.save();
