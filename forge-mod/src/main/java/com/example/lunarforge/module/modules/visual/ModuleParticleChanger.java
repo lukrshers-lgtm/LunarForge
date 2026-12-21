@@ -289,6 +289,7 @@ public final class ModuleParticleChanger extends Module {
 
     public static boolean hideDigging() {
         ModuleParticleChanger m = instance;
+        if (com.example.lunarforge.gui.ui.PerformanceSettings.option("hideBlockBreakParticles")) return true;
         return m != null && m.isEnabled() && m.hideBlockBreakParticles.on();
     }
 
@@ -301,6 +302,7 @@ public final class ModuleParticleChanger extends Module {
                               float a, float b, float c, float d, float e) {
         ModuleParticleChanger m = instance;
         ParticleTag tag = (ParticleTag)fx;
+        if (com.example.lunarforge.gui.ui.PerformanceSettings.option("hideParticles")) return;
         Style style = m == null ? null : m.byLegacyId.get(tag.lunarforge$type());
         if (m != null && m.hideAll() || style != null && style.hidden()) return;
         if (style == null || !style.active() || firework(fx)) {
