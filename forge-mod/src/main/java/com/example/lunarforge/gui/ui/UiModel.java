@@ -217,6 +217,8 @@ public final class UiModel {
         else set(id, "enabled", "" + !enabled(m));
         touch(id);
         store.save();
+        if (Boolean.parseBoolean(store.get("general.modToggleNotification", "true")))
+            com.example.lunarforge.gui.LunarNotifications.info((enabled(m) ? "Enabled " : "Disabled ") + m.name);
     }
 
     private void touch(String id) { store.put("modified." + id, "" + System.currentTimeMillis()); }
@@ -247,6 +249,8 @@ public final class UiModel {
             // General-tab switch and the renderer's persisted setting in sync.
             if (p[1].equals("showNametagIcon"))
                 com.example.lunarforge.cosmetics.LunarPlusSettings.setShowNametagIcon(enabled);
+            if (p[1].equals("streamerMode") && Boolean.parseBoolean(store.get("general.streamerModeNotification", "true")))
+                com.example.lunarforge.gui.LunarNotifications.info("Streamer Mode " + (enabled ? "enabled" : "disabled"));
         }
         else if (action.startsWith("generalEnum:")) {
             boolean previous = action.endsWith(":prev");
