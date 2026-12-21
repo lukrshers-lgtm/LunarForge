@@ -196,8 +196,11 @@ public final class ModuleNameTags extends Module {
 
                     double dx = entity.posX - viewEntity.posX;
                     double dz = entity.posZ - viewEntity.posZ;
-                    double dy = (entity.posY + entity.getEyeHeight()
-                            + (entity.isSneaking() ? 0.225D : 0.4D)) - (viewEntity.posY + viewEntity.getEyeHeight());
+                    // Anchor the vertical screen position to the target's world height, not the
+                    // camera player's Y position. This prevents the tag sliding when the
+                    // camera/player moves up or down; yaw-based horizontal tracking is unchanged.
+                    double dy = entity.posY + entity.getEyeHeight()
+                            + (entity.isSneaking() ? 0.225D : 0.4D);
                     double depth = dx * forwardX + dz * forwardZ;
                     if (depth <= 0.25D) continue;
                     double side = dx * rightX + dz * rightZ;
