@@ -20,6 +20,11 @@ public final class FeatureManager implements UiStore {
     private final List<ClientFeature> features = new ArrayList<ClientFeature>();
     private final Configuration config;
     private final UiModel model;
+    private final java.util.Map<String, CachedHudText> hudTextCache = new java.util.HashMap<String, CachedHudText>();
+    private static final class CachedHudText {
+        final String value; final long time;
+        CachedHudText(String value, long time) { this.value = value; this.time = time; }
+    }
     public FeatureManager(java.io.File file) {
         config = new Configuration(file); config.load();
         if (!config.hasKey("ui", "profiles")) {
@@ -67,8 +72,19 @@ public final class FeatureManager implements UiStore {
     private static boolean preview() { return Minecraft.getMinecraft().currentScreen instanceof LunarMovementScreen; }
     public void toggle(String id) { model.toggleModule(id); }
     public String label(ClientFeature feature) {
+        String id = feature.getId();
+        long now = System.currentTimeMillis();
+        boolean caching = model.flag("performance", "hudCaching", false);
+        if (caching) {
+            CachedHudText cached = hudTextCache.get(id);
+            if (cached != null && now - cached.time < 50L) return cached.value;
+        }
         String text = feature.getText();
-        if (feature.getId().equals("coordinates") && !model.flag("coordinates", "labels", true)) text = text.replace("XYZ: ", "");
+        if (id.equals("coordinates") && !model.flag("coordinates", "labels", true)) text = text.replace("XYZ: ", "");
+        if (caching) {
+            if (hudTextCache.size() > 128) hudTextCache.clear();
+            hudTextCache.put(id, new CachedHudText(text, now));
+        } else hudTextCache.remove(id);
         return text;
     }
 
