@@ -71,6 +71,7 @@ public final class UiRenderer implements MenuCanvas {
             else if (model.tab.equals("WAYPOINTS")) waypoints();
             else settings();
         }
+        drawSettingsTooltip();
 
         g.dispose(); g = null;
         return image;
@@ -897,7 +898,7 @@ public final class UiRenderer implements MenuCanvas {
                 text(fit(byOptions, light, 9, full - 38), light, 9, left + 36, y + 1.5f, 0xFFC1C0BE);
                 boolean on = Boolean.parseBoolean(model.store.get("searchOptions", "true"));
                 labeledSwitch(left, y, on, "searchOptions", hover(left, y, full, 14));
-                hit(left, y, full, 14, "searchOptions", "");
+                hit(left, y, full, 14, "searchOptions", "When enabled, option searches can include matching settings across the menu.");
             }
         } else if (model.settingsTab.equals("CONTROLS")) {
             section("Keybinds", y); y += 12;
@@ -914,6 +915,40 @@ public final class UiRenderer implements MenuCanvas {
         model.scroller.content = 0; model.scroller.height = 235; model.scroller.clamp();
     }
 
+
+    private String settingsTooltip(String label) {
+        String key = label.toLowerCase(Locale.ROOT);
+        if (key.equals("hide hud in debug")) return "Hides the HUD while Minecraft's debug screen is open.";
+        if (key.equals("dim menu background")) return "Darkens the world behind the LunarForge menu to make the interface easier to read.";
+        if (key.equals("menu layout")) return "Choose how mod cards are displayed: Large shows full cards with details; Compact uses smaller rows to fit more mods.";
+        if (key.contains("sort")) return "Changes the order used to display mods in the Mods tab.";
+        if (key.contains("search")) return "Controls whether option search can find matching settings throughout the menu.";
+        if (key.equals("fullbright")) return "Raises in-game brightness so dark areas are easier to see. This changes visibility, not your monitor brightness.";
+        if (key.equals("video settings")) return "Opens Minecraft's video settings for render distance, graphics, particles, and other display options.";
+        return "Change this LunarForge setting.";
+    }
+
+    private void drawSettingsTooltip() {
+        if (suppressHover || !model.tab.equals("SETTINGS") || !model.selected.isEmpty()
+                || !(model.settingsTab.equals("GENERAL") || model.settingsTab.equals("PERFORMANCE"))) return;
+        Hit hovered = hitAt(mx, my);
+        if (hovered == null || hovered.tooltip == null || hovered.tooltip.isEmpty()) return;
+
+        List<String> lines = wrap(hovered.tooltip, light, 6.5f, 184);
+        float width = 0;
+        for (String line : lines) width = Math.max(width, width(line, light, 6.5f));
+        float boxW = Math.min(198, width + 12);
+        float boxH = lines.size() * 9 + 9;
+        float x = mx + 10, y = my + 10;
+        if (x + boxW > WIDTH - 3) x = mx - boxW - 8;
+        if (y + boxH > HEIGHT - 3) y = my - boxH - 8;
+        x = Math.max(3, Math.min(WIDTH - boxW - 3, x));
+        y = Math.max(3, Math.min(HEIGHT - boxH - 3, y));
+        fill(x, y, boxW, boxH, 4, 0xF0181818);
+        ring(x, y, boxW, boxH, 4, 0x805F5F5F);
+        for (int i = 0; i < lines.size(); i++) text(lines.get(i), light, 6.5f, x + 6, y + 5 + i * 9, 0xFFE4E4E4);
+    }
+
     private void section(String title, float y) {
         text(title.toUpperCase(Locale.ROOT), bold, 6, 118, y + 3, 0xFFC1C0BE);
     }
@@ -921,11 +956,12 @@ public final class UiRenderer implements MenuCanvas {
     private void toggleRow(String label, String id, String option, boolean fallback, float x, float y, float w) {
         text(fit(label, light, 9, w - 38), light, 9, x + 36, y + 1.5f, 0xFFC1C0BE);
         labeledSwitch(x, y, model.flag(id, option, fallback), id + "." + option, hover(x, y, w, 14));
-        hit(x, y, w, 14, "bool:" + id + ":" + option + ":" + fallback, "");
+        hit(x, y, w, 14, "bool:" + id + ":" + option + ":" + fallback, settingsTooltip(label));
     }
 
     private void enumRow(String label, String value, String action, float x, float y, float w) {
         text(label, light, 9, x, y + 1.5f, 0xFFC1C0BE);
+        hit(x, y, w, 14, action, settingsTooltip(label));
         arrow("icons/settings/arrow-left-18x18.png", x + w - 115, y, action + ":prev");
         arrow("icons/settings/arrow-right-18x18.png", x + w - 30, y, action);
         centered(value, medium, 6.5f, x + w - 64, y + 2.5f, 0xAFC1C0BE);
