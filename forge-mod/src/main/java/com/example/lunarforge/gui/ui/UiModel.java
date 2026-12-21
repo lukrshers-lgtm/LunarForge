@@ -6,6 +6,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public final class UiModel {
+    private static volatile UiModel current;
+    public static boolean generalFlag(String key, boolean fallback) {
+        UiModel model = current;
+        return model == null ? fallback : Boolean.parseBoolean(model.store.get("general." + key, "" + fallback));
+    }
+
     public final UiStore store;
     public String tab = "MODS", category = "ALL", settingsTab = "GENERAL", selected = "";
     public String search = "", input = "", toast = "";
@@ -53,6 +59,7 @@ public final class UiModel {
 
     public UiModel(UiStore store) {
         this.store = store;
+        current = this;
         String[] names = store.get("profiles", DEFAULT_PROFILE).split("\\|", -1);
         for (String name : names) if (!name.trim().isEmpty() && !profiles.contains(name)) profiles.add(name);
         if (!profiles.contains(DEFAULT_PROFILE)) profiles.add(0, DEFAULT_PROFILE);
