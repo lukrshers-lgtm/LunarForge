@@ -26,6 +26,11 @@ public final class PerformanceSettings {
         UiModel model = com.example.lunarforge.module.ModuleManager.model();
         return model != null && model.flag("performance", "hudCaching", false);
     }
+    public static boolean option(String key) {
+        UiModel model = com.example.lunarforge.module.ModuleManager.model();
+        return model != null && model.flag("performance", key, false);
+    }
+
     public static boolean hidePlacedSkulls() {
         UiModel model = com.example.lunarforge.module.ModuleManager.model();
         return model != null && model.flag("performance", "hidePlacedSkulls", false);
@@ -62,6 +67,10 @@ public final class PerformanceSettings {
         UiModel model = com.example.lunarforge.module.ModuleManager.model();
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
         if (model == null || mc.thePlayer == null || entity == null || entity instanceof net.minecraft.entity.player.EntityPlayer) return true;
+        if (option("hideDroppedItems") && entity instanceof net.minecraft.entity.item.EntityItem) return false;
+        if (option("hideXpOrbs") && entity instanceof net.minecraft.entity.item.EntityXPOrb) return false;
+        if (option("hideLightning") && entity instanceof net.minecraft.entity.effect.EntityLightningBolt) return false;
+        if (option("hideItemFrames") && entity instanceof net.minecraft.entity.item.EntityItemFrame) return false;
         String level = model.value("performance", "entities", "Medium");
         double limit = ("Lowest".equalsIgnoreCase(level) || "Low".equalsIgnoreCase(level)) ? 32.0D : "High".equalsIgnoreCase(level) ? 128.0D : 64.0D;
         if (entity.getDistanceSqToEntity(mc.thePlayer) > limit * limit) return false;
