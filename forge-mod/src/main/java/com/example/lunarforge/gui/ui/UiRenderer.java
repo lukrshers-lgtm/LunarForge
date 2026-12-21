@@ -897,9 +897,7 @@ public final class UiRenderer implements MenuCanvas {
                 hit(left, y, full, 14, "searchOptions", "");
             }
         } else if (model.settingsTab.equals("CONTROLS")) {
-            section("Keybinds", y); y += 12;
-            if (matches("Mod Menu")) { valueRow("Mod Menu", model.captureKey && model.captureTarget.equals("menu") ? "Press a key..." : model.store.get("menuKeyName", "RSHIFT"), "rebind", left, y, full, "Click to change the menu key"); y += 14; }
-            if (matches("Emote Wheel")) valueRow("Emote Wheel", model.captureKey && model.captureTarget.equals("emote") ? "Press a key..." : model.store.get("emoteKeyName", "B"), "rebindEmote", left, y, full, "Click to change the emote wheel key");
+            controls();
         } else {
             section("General Options", y); y += 12;
             toggleRow("Hide Foliage", "performance", "hideFoliage", false, left, y, full); y += 14;
@@ -919,6 +917,56 @@ public final class UiRenderer implements MenuCanvas {
             toggleRow("Particle Physics", "performance", "particlePhysics", true, left, y, full);
         }
         model.scroller.content = 0; model.scroller.height = 235; model.scroller.clamp();
+    }
+
+    private void controls() {
+        final float left = 125, full = 347;
+        float y = 69.5f;
+        List<String[]> groups = new ArrayList<String[]>();
+        groups.add(new String[]{"KEYBINDS",
+            "Mod Menu|menu|RSHIFT", "Drop Stack|dropStack|LCONTROL", "Friend Menu|friendMenu|NONE",
+            "Toggle All Nametags|toggleNametags|NONE", "Waypoint Menu|waypointMenu|M",
+            "Create Waypoint|createWaypoint|NONE", "Quick-Create Waypoint|quickCreateWaypoint|NONE"});
+        groups.add(new String[]{"EMOTE KEYS",
+            "Emote Wheel|emote|B", "Join Emote|joinEmote|H",
+            "Emote Key One|emote1|NONE", "Emote Key Two|emote2|NONE", "Emote Key Three|emote3|NONE",
+            "Emote Key Four|emote4|NONE", "Emote Key Five|emote5|NONE", "Emote Key Six|emote6|NONE",
+            "Emote Key Seven|emote7|NONE", "Emote Key Eight|emote8|NONE"});
+        groups.add(new String[]{"SPRAY KEYS",
+            "Spray Wheel|spray|Y", "Spray Key One|spray1|NONE", "Spray Key Two|spray2|NONE",
+            "Spray Key Three|spray3|NONE", "Spray Key Four|spray4|NONE", "Spray Key Five|spray5|NONE",
+            "Spray Key Six|spray6|NONE", "Spray Key Seven|spray7|NONE", "Spray Key Eight|spray8|NONE",
+            "Remove Spray Keybind|removeSpray|NONE"});
+        float total = 0;
+        for (String[] group : groups) total += 12 + (group.length - 1) * 14;
+        total += 14;
+        model.scroller.content = total; model.scroller.height = 235; model.scroller.clamp();
+        scrollTop = 62.5f; scrollHeight = 235; contentHeight = total; maxScroll = Math.max(0, total - 235);
+        Shape oldClip = g.getClip();
+        g.clip(new Rectangle2D.Float(110, 62.5f, 380, 235));
+        y -= model.scroller.offset;
+        for (String[] group : groups) {
+            if (matches(group[0])) { section(group[0], y); y += 12; }
+            for (int i = 1; i < group.length; i++) {
+                String[] item = group[i].split("\\|", 3);
+                if (matches(item[0])) {
+                    String id = item[1], fallback = item[2];
+                    String value = model.captureKey && model.captureTarget.equals("control:" + id)
+                        ? "Press a key..." : model.store.get("controlKeyName." + id, fallback);
+                    valueRow(item[0], value, id.equals("menu") ? "rebind" : id.equals("emote") ? "rebindEmote" : "rebindControl:" + id,
+                        left, y, full, "Click to change " + item[0] + " key");
+                }
+                y += 14;
+            }
+        }
+        if (matches("Always Snap Sprays")) {
+            boolean on = Boolean.parseBoolean(model.store.get("alwaysSnapSprays", "true"));
+            text("Always Snap Sprays", light, 9, left + 36, y + 1.5f, 0xFFC1C0BE);
+            labeledSwitch(left, y, on, "alwaysSnapSprays", hover(left, y, full, 14));
+            hit(left, y, full, 14, "alwaysSnapSprays", "Toggle Always Snap Sprays");
+        }
+        g.setClip(oldClip);
+        scrollbar(481);
     }
 
     private String perfEnum(String key, String[] values) {
