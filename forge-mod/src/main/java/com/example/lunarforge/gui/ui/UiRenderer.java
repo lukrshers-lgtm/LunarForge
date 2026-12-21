@@ -901,11 +901,12 @@ public final class UiRenderer implements MenuCanvas {
             Shape perfClip = g.getClip();
             g.clip(new Rectangle2D.Float(110, 62.5f, 380, 235));
             y -= model.scroller.offset;
+            enumRow("FPS Boost", perfEnum("fpsBoost", new String[]{"Off", "Balanced", "Maximum"}), "perfEnum:fpsBoost", left, y, full); y += 14;
             section("General Options", y); y += 12;
             toggleRow("Hide Foliage", "performance", "hideFoliage", false, left, y, full); y += 14;
             enumRow("Hide End Portals", perfEnum("hideEndPortals", new String[]{"Never", "All"}), "perfEnum:hideEndPortals", left, y, full); y += 14;
             enumRow("Show Enchantment Glint", perfEnum("enchantmentGlint", new String[]{"All", "Off"}), "perfEnum:enchantmentGlint", left, y, full); y += 14;
-            enumRow("Lazy Chunk Loading", perfEnum("lazyChunkLoading", new String[]{"Off", "Lowest", "High"}), "perfEnum:lazyChunkLoading", left, y, full); y += 14;
+            enumRow("Lazy Chunk Loading", perfEnum("lazyChunkLoading", new String[]{"Off", "Lowest", "Medium", "High"}), "perfEnum:lazyChunkLoading", left, y, full); y += 14;
             toggleRow("Limit Unfocused FPS", "performance", "limitUnfocusedFps", true, left, y, full); y += 14;
             perfSliderRow("Max Unfocused FPS", "maxUnfocusedFps", 10, 240, 30, left, y, full); y += 14;
             perfSliderRow("Max Main Menu FPS", "maxMainMenuFps", 10, 240, 120, left, y, full); y += 17;
@@ -1072,7 +1073,7 @@ public final class UiRenderer implements MenuCanvas {
     }
 
     private String perfEnum(String key, String[] values) {
-        String fallback = key.equals("lazyChunkLoading") ? "High" : (key.equals("entities") || key.equals("tileEntities") ? "Medium" : values[0]);
+        String fallback = key.equals("lazyChunkLoading") ? "High" : key.equals("fpsBoost") ? "Off" : (key.equals("entities") || key.equals("tileEntities") ? "Medium" : values[0]);
         String value = model.value("performance", key, fallback);
         if ("Low".equalsIgnoreCase(value)) value = "Lowest";
         return java.util.Arrays.asList(values).contains(value) ? value : values[0];
