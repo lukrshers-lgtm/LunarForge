@@ -68,6 +68,7 @@ public final class UiRenderer implements MenuCanvas {
             panel();
             if (!model.selected.isEmpty()) options();
             else if (model.tab.equals("MODS")) mods();
+            else if (model.tab.equals("WAYPOINTS")) waypoints();
             else settings();
         }
 
@@ -83,7 +84,7 @@ public final class UiRenderer implements MenuCanvas {
         fill(0, 283, 105, 19, 7, 0x20000000, false, true, true, false);
         fill(0, 42, 105, 233, 8, 0x20000000, false, true, false, true);
         image("logo/logo-branding-light-430x66.png", 9, 8, 107.5f, 16.5f, 1);
-        String[] tabs = {"MODS", "SETTINGS"};
+        String[] tabs = {"MODS", "SETTINGS", "WAYPOINTS"};
         float total = 0;
         for (String s : tabs) total += width(spaced(lang(s)), bold, 7) + 16 + 8;
         float x = WIDTH / 2f - (total - 8) / 2;
@@ -866,6 +867,13 @@ public final class UiRenderer implements MenuCanvas {
         }
         if (!line.isEmpty()) lines.add(line);
         return lines;
+    }
+
+    private void waypoints() {
+        section("Waypoints", 69.5f);
+        String message = "You do not have any waypoints set for this world.";
+        text(fit(message, light, 9, 347), light, 9, 125, 91, 0xFFC1C0BE);
+        model.scroller.content = 0; model.scroller.height = 235; model.scroller.clamp();
     }
 
     private void settings() {
