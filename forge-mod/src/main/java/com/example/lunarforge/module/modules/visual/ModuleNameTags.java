@@ -168,8 +168,7 @@ public final class ModuleNameTags extends Module {
         }
 
         for (EntityLivingBase entity : entities) {
-            if (com.example.lunarforge.gui.ui.PerformanceSettings.renderRegions()
-                    && !com.example.lunarforge.gui.ui.PerformanceSettings.allowEntityRender(entity)) continue;
+            if (!com.example.lunarforge.gui.ui.PerformanceSettings.allowNametagRegion(entity)) continue;
             if (!entity.ignoreFrustumCheck && !EspRenderUtil.isInViewFrustum(entity.getEntityBoundingBox(), 10.0)) continue;
             String teamName = stripName(entity);
             if (StringUtils.isBlank(net.minecraft.util.EnumChatFormatting.getTextWithoutFormattingCodes(teamName))) continue;
