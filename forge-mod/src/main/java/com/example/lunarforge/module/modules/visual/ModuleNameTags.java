@@ -68,6 +68,9 @@ public final class ModuleNameTags extends Module {
 
     private static final DecimalFormat HEALTH_FORMAT =
             new DecimalFormat("0.0", DecimalFormatSymbols.getInstance(Locale.US));
+    private static final List<EntityLivingBase> TURBO_CANDIDATES = new ArrayList<EntityLivingBase>();
+    private static long turboCandidatesAt;
+    private static net.minecraft.world.World turboWorld;
 
     private final NumberSetting scale = decimal("scale", 1.0f, 0.5f, 2.0f).label(() -> "Scale");
     private final BoolSetting autoScale = bool("autoScale", true).label(() -> "Auto Scale");
@@ -137,22 +140,36 @@ public final class ModuleNameTags extends Module {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.theWorld == null || mc.getRenderViewEntity() == null) return;
 
+        boolean turbo = com.example.lunarforge.gui.ui.PerformanceSettings.turboNametags();
         List<EntityLivingBase> entities = new ArrayList<EntityLivingBase>();
-        for (Object o : mc.theWorld.loadedEntityList) {
-            if (o instanceof EntityLivingBase && shouldRenderTags((EntityLivingBase) o)) {
-                entities.add((EntityLivingBase) o);
+        long now = System.currentTimeMillis();
+        if (turbo && turboWorld == mc.theWorld && now - turboCandidatesAt < 100L) {
+            for (EntityLivingBase entity : TURBO_CANDIDATES)
+                if (entity != null && !entity.isDead && shouldRenderTags(entity)) entities.add(entity);
+        } else {
+            for (Object o : mc.theWorld.loadedEntityList)
+                if (o instanceof EntityLivingBase && shouldRenderTags((EntityLivingBase) o)) entities.add((EntityLivingBase) o);
+            if (turbo) {
+                TURBO_CANDIDATES.clear(); TURBO_CANDIDATES.addAll(entities);
+                turboCandidatesAt = now; turboWorld = mc.theWorld;
+            } else {
+                TURBO_CANDIDATES.clear(); turboWorld = null;
             }
         }
         if (entities.isEmpty()) return;
-        final Minecraft finalMc = mc;
-        Collections.sort(entities, new Comparator<EntityLivingBase>() {
-            @Override public int compare(EntityLivingBase a, EntityLivingBase b) {
-                return Float.compare(finalMc.getRenderViewEntity().getDistanceToEntity(b),
-                        finalMc.getRenderViewEntity().getDistanceToEntity(a));
-            }
-        });
+        if (!turbo) {
+            final Minecraft finalMc = mc;
+            Collections.sort(entities, new Comparator<EntityLivingBase>() {
+                @Override public int compare(EntityLivingBase a, EntityLivingBase b) {
+                    return Float.compare(finalMc.getRenderViewEntity().getDistanceToEntity(b),
+                            finalMc.getRenderViewEntity().getDistanceToEntity(a));
+                }
+            });
+        }
 
         for (EntityLivingBase entity : entities) {
+            if (com.example.lunarforge.gui.ui.PerformanceSettings.renderRegions()
+                    && !com.example.lunarforge.gui.ui.PerformanceSettings.allowEntityRender(entity)) continue;
             if (!entity.ignoreFrustumCheck && !EspRenderUtil.isInViewFrustum(entity.getEntityBoundingBox(), 10.0)) continue;
             String teamName = stripName(entity);
             if (StringUtils.isBlank(net.minecraft.util.EnumChatFormatting.getTextWithoutFormattingCodes(teamName))) continue;
