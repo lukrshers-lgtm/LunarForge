@@ -70,6 +70,7 @@ public final class UiRenderer implements MenuCanvas {
             panel();
             if (!model.selected.isEmpty()) options();
             else if (model.tab.equals("MODS")) mods();
+            else if (model.tab.equals("WAYPOINTS")) waypoints();
             else settings();
         }
         drawSettingsTooltip();
@@ -89,7 +90,7 @@ public final class UiRenderer implements MenuCanvas {
         // Lunar+ locker colours affect the actual logo and "Lunar Client" text.
         tinted("icons/assets/logo-22x22.png", 9, 7, 18, 18, LunarPlusSettings.logoColor());
         text("Lunar Client", light, 8, 30, 11, LunarPlusSettings.textColor());
-        String[] tabs = {"MODS", "SETTINGS"};
+        String[] tabs = {"MODS", "SETTINGS", "WAYPOINTS"};
         float total = 0;
         for (String s : tabs) total += width(spaced(lang(s)), bold, 7) + 16 + 8;
         float x = WIDTH / 2f - (total - 8) / 2;
@@ -872,6 +873,17 @@ public final class UiRenderer implements MenuCanvas {
         }
         if (!line.isEmpty()) lines.add(line);
         return lines;
+    }
+
+    private void waypoints() {
+        float left = 110;
+        section("Waypoints", 69.5f);
+        float panelX = left, panelY = 91.5f, panelW = 377, panelH = 184;
+        fill(panelX, panelY, panelW, panelH, 5, 0x18000000);
+        ring(panelX, panelY, panelW, panelH, 5, 0x18FFFFFF);
+        String title = "No waypoints yet";
+        centered(title, bold, 9, panelX + panelW / 2f, panelY + 76, 0xDFFFFFFF);
+        centered("Your saved world locations will appear here.", light, 6.5f, panelX + panelW / 2f, panelY + 91, 0x80FFFFFF);
     }
 
     private void settings() {
