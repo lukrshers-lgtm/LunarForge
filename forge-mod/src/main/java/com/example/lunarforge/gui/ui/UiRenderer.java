@@ -1074,21 +1074,85 @@ public final class UiRenderer implements MenuCanvas {
         centered("" + Math.round(value), bold, 5, x + w - 8, y + 2.5f, 0xAFC1C0BE);
         float sliderX = x + 132;
         float sliderWidth = Math.max(24, w - 160);
-        miniSlider(sliderX, y, sliderWidth, 14, (value - min) / (max - min),
-            "slider:performance:" + key + ":" + min + ":" + max + ":int:10");
+        String action = "slider:performance:" + key + ":" + min + ":" + max + ":int:10";
+        miniSlider(sliderX, y, sliderWidth, 14, (value - min) / (max - min), action);
+        hit(sliderX, y, sliderWidth, 14, action + ":14", settingsTooltip(label));
     }
 
 
     private String settingsTooltip(String label) {
         String key = label.toLowerCase(Locale.ROOT);
-        if (key.equals("hide hud in debug")) return "Hides the HUD while Minecraft's debug screen is open.";
-        if (key.equals("dim menu background")) return "Darkens the world behind the LunarForge menu to make the interface easier to read.";
-        if (key.equals("menu layout")) return "Choose how mod cards are displayed: Large shows full cards with details; Compact uses smaller rows to fit more mods.";
-        if (key.contains("sort")) return "Changes the order used to display mods in the Mods tab.";
-        if (key.contains("search")) return "Controls whether option search can find matching settings throughout the menu.";
-        if (key.equals("fullbright")) return "Raises in-game brightness so dark areas are easier to see. This changes visibility, not your monitor brightness.";
-        if (key.equals("video settings")) return "Opens Minecraft's video settings for render distance, graphics, particles, and other display options.";
-        return "Change this LunarForge setting.";
+        if (key.equals("hide hud in debug")) return "Hides the LunarForge HUD modules while the F3 debug overlay is visible.";
+        if (key.equals("dim menu background")) return "Adds a dark tint behind the menu so its text and buttons are easier to see.";
+        if (key.equals("menu layout")) return "Large displays full mod cards with details. Compact uses shorter rows so more mods fit on screen.";
+        if (key.contains("sort")) return "Changes the order of mod cards in the Mods tab. The selected order is used whenever the list is displayed.";
+        if (key.contains("search")) return "When enabled, the Mods search can match settings inside modules as well as module names.";
+        if (key.equals("fullbright")) return "Raises Minecraft's in-game brightness so caves and other dark areas are easier to see.";
+        if (key.equals("video settings")) return "Opens Minecraft's video options, including graphics quality, render distance, particles, and smooth lighting.";
+
+        if (key.equals("mod toggle notification")) return "Shows a notification when you enable or disable a mod.";
+        if (key.equals("streamer mode notification")) return "Shows a notification when Streamer Mode is switched on or off.";
+        if (key.equals("server notifications")) return "Allows LunarForge notifications related to the current server.";
+        if (key.equals("high polling rate warning")) return "Displays a warning when a high mouse polling rate may cause performance or input issues.";
+        if (key.equals("reduced debug info warning")) return "Warns you when reduced debug information is enabled, because some debug details may be unavailable.";
+        if (key.equals("full bright lighting warning")) return "Displays a warning when Fullbright lighting is active.";
+        if (key.equals("lighting mod auto-disable notice")) return "Notifies you when the Lighting mod is automatically disabled to avoid a conflict.";
+        if (key.equals("transparent background")) return "Makes supported resource-pack screens use a transparent background instead of an opaque panel.";
+        if (key.equals("pack previews")) return "Shows preview images for resource packs in the resource-pack selection screen.";
+        if (key.equals("search mods by options")) return "Lets the Mods search find modules by the names of their settings, not just their module names.";
+        if (key.equals("disable mod sorting")) return "Disables the automatic sorting of modules in the Mods list.";
+        if (key.equals("cycle mod profiles key")) return "Changes the key used to switch to the next saved mod profile.";
+        if (key.equals("cosmetic particles")) return "Allows cosmetic particle effects to be displayed.";
+        if (key.equals("show tab icon") || key.equals("show nametag icon")) return "Shows the cosmetic icon beside the player's name in the player list or above their head.";
+        if (key.equals("show tab badge") || key.equals("show nametag badge")) return "Shows the player's cosmetic badge in the player list or above their head.";
+        if (key.equals("show cloth cloaks") || key.equals("show cloaks")) return "Displays supported cloth-style or equipped cloaks on players.";
+        if (key.equals("scale hat with headwear")) return "Scales the hat layer to fit equipped headwear.";
+        if (key.equals("scale hat over skin layer")) return "Keeps the hat cosmetic visible over the player's outer skin layer.";
+        if (key.equals("hide locked cosmetics")) return "Hides cosmetics that are locked or not available to the current profile.";
+        if (key.equals("show headwear (all)") || key.equals("show bodywear (all)")) return "Enables display of every supported cosmetic in this category.";
+        if (key.startsWith("show ")) return "Controls whether this cosmetic category is rendered on players.";
+        if (key.equals("emotes")) return "Enables the emote system and its emote animations.";
+        if (key.equals("emote particles")) return "Enables particle effects that accompany emotes.";
+        if (key.equals("paired emote ring")) return "Displays the interaction ring used to start paired emotes.";
+        if (key.equals("group emote ring")) return "Displays the interaction ring used to start group emotes.";
+        if (key.equals("use simplified emote model")) return "Uses a simpler player model while rendering emotes.";
+        if (key.equals("jams")) return "Enables the Jams feature.";
+        if (key.equals("sprays")) return "Enables spray cosmetics.";
+        if (key.equals("sprays render mode")) return "Chooses who can see sprays: Everyone, Friends, or only your own sprays.";
+        if (key.equals("ui transparency")) return "Enables transparent styling for supported interface elements.";
+        if (key.equals("momentum scrolling")) return "Adds a short glide after scrolling, instead of stopping immediately.";
+        if (key.equals("show accessibility cursors")) return "Displays the extra cursor indicators used by accessibility features.";
+        if (key.equals("streamer mode")) return "Hides or masks supported identifying information in the interface while streaming.";
+        if (key.equals("scrolling speed")) return "Sets how quickly the menu content moves when you scroll.";
+        if (key.equals("analytics")) return "Controls whether anonymous usage analytics are sent.";
+
+        if (key.equals("hide foliage")) return "Hides ground plants such as tall grass, flowers, dead bushes, reeds, and lily pads. Tree leaves, saplings, and vines remain visible.";
+        if (key.equals("hide end portals")) return "Controls whether End Portal surfaces are hidden. Never keeps them visible; All hides every End Portal surface.";
+        if (key.equals("show enchantment glint") || key.equals("enchantment glint")) return "All displays the animated enchantment shine on enchanted items. Off removes that shine.";
+        if (key.equals("lazy chunk loading") || key.equals("chunk update budget")) return "Controls how much of the available frame-time deadline is given to chunk updates. Off disables the limit; High uses half the remaining time, Medium uses the normal deadline, and Low or Lowest use 75% of the remaining time.";
+        if (key.equals("limit unfocused fps")) return "When Minecraft is not the active window, caps its frame rate at the Max Unfocused FPS value.";
+        if (key.equals("max unfocused fps")) return "Sets the frame-rate cap used while Minecraft is not the active window. A lower cap can reduce background CPU and GPU use.";
+        if (key.equals("max main menu fps")) return "Sets the frame-rate cap while the Minecraft or LunarForge main menu is open.";
+        if (key.equals("shadow")) return "Enables or disables entity shadows. Turning shadows off can reduce rendering work.";
+        if (key.equals("entities")) return "Sets the maximum distance for rendering non-player entities: Lowest = 32 blocks, Medium = 64 blocks, High = 128 blocks. Player entities are not affected.";
+        if (key.equals("tile entities")) return "Sets the maximum distance for rendering tile entities such as chests and signs: Low = 16 blocks, Medium = 32 blocks, High = 64 blocks.";
+        if (key.equals("show ground arrows")) return "Allows arrows embedded in the ground to render.";
+        if (key.equals("hide placed skulls")) return "Hides placed skull tile entities to reduce the number of rendered objects.";
+        if (key.equals("show stuck arrows")) return "Allows arrows stuck in entities to render.";
+        if (key.equals("particle physics")) return "Enables the custom particle-physics behavior.";
+        if (key.equals("turbo nametags")) return "Uses the optimized nametag rendering path.";
+        if (key.equals("render regions")) return "Restricts eligible non-player entity and nametag rendering to nearby chunk regions. The Entities level controls the region radius.";
+        if (key.equals("hud caching")) return "Caches HUD rendering where supported to avoid rebuilding the same interface elements every frame.";
+        if (key.equals("hide all particles")) return "Prevents all particle effects from rendering.";
+        if (key.equals("hide block break particles")) return "Hides the block-breaking particle effects.";
+        if (key.equals("hide rain and snow")) return "Hides rain and snow rendering.";
+        if (key.equals("hide lightning")) return "Hides lightning effects.";
+        if (key.equals("hide dropped items")) return "Hides dropped item entities in the world.";
+        if (key.equals("hide xp orbs")) return "Hides experience orb entities in the world.";
+        if (key.equals("hide item frames")) return "Hides item-frame entities in the world.";
+        if (key.equals("end portal rendering")) return "Never keeps End Portal surfaces visible. All hides End Portal surfaces.";
+        if (key.equals("sorting options")) return "Changes the order used to display mod cards in the Mods tab.";
+        return "No description is available for this setting yet.";
     }
 
     private void drawSettingsTooltip() {
