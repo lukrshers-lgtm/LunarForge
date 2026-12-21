@@ -881,9 +881,7 @@ public final class UiRenderer implements MenuCanvas {
         float panelX = left, panelY = 91.5f, panelW = 377, panelH = 184;
         fill(panelX, panelY, panelW, panelH, 5, 0x18000000);
         ring(panelX, panelY, panelW, panelH, 5, 0x18FFFFFF);
-        String title = "No waypoints yet";
-        centered(title, bold, 9, panelX + panelW / 2f, panelY + 76, 0xDFFFFFFF);
-        centered("Your saved world locations will appear here.", light, 6.5f, panelX + panelW / 2f, panelY + 91, 0x80FFFFFF);
+        centered("You do not have any waypoints set for this world.", light, 6.5f, panelX + panelW / 2f, panelY + 84, 0xFFFFFFFF);
     }
 
     private void settings() {
