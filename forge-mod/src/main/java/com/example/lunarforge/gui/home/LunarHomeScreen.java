@@ -228,8 +228,14 @@ public final class LunarHomeScreen extends GuiScreen {
     private boolean overRaw(float x, float y, float w, float h) { return mouseCssX >= x && mouseCssY >= y && mouseCssX < x + w && mouseCssY < y + h; }
     private float fade(String key, boolean on) { Fade f = fades.get(key); if (f == null) { f = new Fade(); fades.put(key, f); } return f.value(on); }
 
+    private String accountDisplayName() {
+        com.example.lunarforge.gui.ui.UiModel ui = com.example.lunarforge.module.ModuleManager.model();
+        return ui != null && Boolean.parseBoolean(ui.store.get("general.streamerMode", "false"))
+            ? "Player" : mc.getSession().getUsername();
+    }
+
     private void drawAccount() {
-        String name = mc.getSession().getUsername();
+        String name = accountDisplayName();
         boolean legacy = picker.legacyButtons();
         float nameW = legacy ? gfx.legacyTextWidth(name, 14) : gfx.textWidth(name, false, 16);
         float w = accountW = Math.max(140, nameW + 92), x = 20, y = 20;
@@ -253,7 +259,7 @@ public final class LunarHomeScreen extends GuiScreen {
     }
 
     private void layoutAccountPopover() {
-        float nameW = gfx.textWidth(mc.getSession().getUsername(), false, 18);
+        float nameW = gfx.textWidth(accountDisplayName(), false, 18);
 
         popW = Math.max(200, 89 + 16 + 18 + 4 + nameW + 32); popH = 89 + 32; popX = 20;
         popY = 68 - 10 * (1 - accountFade.value(accountOpen));
@@ -274,7 +280,7 @@ public final class LunarHomeScreen extends GuiScreen {
 
         float rowY = cy + 32.5f;
         gfx.draw(ICON_STATUS, cx + 105, rowY + 3, 18, 18, withAlpha(0xFFFFFFFF, t));
-        gfx.draw(gfx.text(mc.getSession().getUsername(), false, 18), cx + 127, rowY, withAlpha(SPACE_12, t));
+        gfx.draw(gfx.text(accountDisplayName(), false, 18), cx + 127, rowY, withAlpha(SPACE_12, t));
     }
 
     private void toggleAccountPopover() { if (accountOpen) closeAccountPopover(); else accountOpen = true; }
