@@ -241,8 +241,8 @@ public final class UiModel {
         else if (action.startsWith("generalToggle:")) {
             String[] p=action.split(":",3);
             boolean enabled = !Boolean.parseBoolean(store.get("general."+p[1],p[2]));
+            store.put("general."+p[1], "" + enabled);
             if (p[1].equals("searchOptions")) store.put("searchOptions", "" + enabled);
-            else store.put("general."+p[1],""+enabled);
             // The nametag logo reads LunarPlusSettings directly, so keep the
             // General-tab switch and the renderer's persisted setting in sync.
             if (p[1].equals("showNametagIcon"))
