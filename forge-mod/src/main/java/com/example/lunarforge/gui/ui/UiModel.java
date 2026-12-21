@@ -317,7 +317,6 @@ public final class UiModel {
             if (parts[1].equals("hideEndPortals")) values = new String[]{"Never", "All"};
             else if (parts[1].equals("enchantmentGlint")) values = new String[]{"All", "Off"};
             else if (parts[1].equals("lazyChunkLoading")) values = new String[]{"Off", "Lowest", "Medium", "High"};
-            else if (parts[1].equals("fpsBoost")) values = new String[]{"Off", "Balanced", "Maximum"};
             else if (parts[1].equals("entities") || parts[1].equals("tileEntities")) values = new String[]{"Low", "Medium", "High"};
             else values = new String[0];
             if (values.length > 0) {
