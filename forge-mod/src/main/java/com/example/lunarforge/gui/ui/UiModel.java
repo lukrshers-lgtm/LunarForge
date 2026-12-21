@@ -317,6 +317,8 @@ public final class UiModel {
         else if (action.equals("searchOptions")) store.put("searchOptions", "" + !Boolean.parseBoolean(store.get("searchOptions", "true")));
         else if (action.equals("rebind")) { captureKey = true; captureTarget = "menu"; }
         else if (action.equals("rebindEmote")) { captureKey = true; captureTarget = "emote"; }
+        else if (action.startsWith("rebindControl:")) { captureKey = true; captureTarget = "control:" + action.substring(14); }
+        else if (action.equals("alwaysSnapSprays")) store.put("alwaysSnapSprays", "" + !Boolean.parseBoolean(store.get("alwaysSnapSprays", "true")));
         else if (action.equals("resetModule")) resetModule(selected);
         else if (action.equals("resetPosition")) {
             List<String> ids = new ArrayList<String>(Collections.singletonList(selected));
