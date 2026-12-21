@@ -971,7 +971,12 @@ public final class UiRenderer implements MenuCanvas {
         rect(x, y, 13, 13, 0x06033F33);
         int alpha = 128 + (int)(fade("arrow:" + action, hover(x, y, 13, 13)) * 127);
         tinted(path, x + 2.25f, y + 2.25f, 9, 9, alpha << 24 | 0x00FFFF);
-        hit(x, y, 13, 13, action, "");
+        String tooltip = "";
+        if (model.tab.equals("SETTINGS") && model.settingsTab.equals("GENERAL")) {
+            if (action.startsWith("compact")) tooltip = settingsTooltip("Menu Layout");
+            else if (action.startsWith("sort")) tooltip = settingsTooltip("Sorting Options");
+        }
+        hit(x, y, 13, 13, action, tooltip);
     }
 
     private void valueRow(String label, String value, String action, float x, float y, float w, String tooltip) {
