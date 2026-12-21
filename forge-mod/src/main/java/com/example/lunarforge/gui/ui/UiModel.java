@@ -240,7 +240,12 @@ public final class UiModel {
         else if (action.equals("sort")) { store.put("sortingOptions", SORTS[(sort() + 1) % SORTS.length]); scroller.reset(); }
         else if (action.startsWith("generalToggle:")) {
             String[] p=action.split(":",3);
-            store.put("general."+p[1],""+!Boolean.parseBoolean(store.get("general."+p[1],p[2])));
+            boolean enabled = !Boolean.parseBoolean(store.get("general."+p[1],p[2]));
+            store.put("general."+p[1],""+enabled);
+            // The nametag logo reads LunarPlusSettings directly, so keep the
+            // General-tab switch and the renderer's persisted setting in sync.
+            if (p[1].equals("showNametagIcon"))
+                com.example.lunarforge.cosmetics.LunarPlusSettings.setShowNametagIcon(enabled);
         }
         else if (action.startsWith("generalEnum:")) {
             String[] p=action.split(":",3); String[] values=p[2].split("\\|");
