@@ -53,7 +53,7 @@ public final class TabLogos {
     }
 
     static Logo get(UUID id) {
-        if (id == null) return null;
+        if (id == null || !com.example.lunarforge.gui.ui.UiModel.generalFlag("showTabIcon", false)) return null;
         Logo self = own;
         if (self != null && id.equals(Minecraft.getMinecraft().getSession().getProfile().getId())) return self;
         Logo logo = LOGOS.get(id);
@@ -203,7 +203,8 @@ public final class TabLogos {
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
         quad(texture, x, y, ICON, logo.color);
-        if (logo.plusColor != 0) quad(PLUS, x + 5, y + 1.5f, 3, logo.plusColor);
+        if (logo.plusColor != 0 && com.example.lunarforge.gui.ui.UiModel.generalFlag("showTabBadge", false))
+            quad(PLUS, x + 5, y + 1.5f, 3, logo.plusColor);
         GlStateManager.color(1, 1, 1, 1);
     }
 
