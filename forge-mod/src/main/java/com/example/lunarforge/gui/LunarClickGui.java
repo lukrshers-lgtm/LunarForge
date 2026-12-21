@@ -218,7 +218,12 @@ public final class LunarClickGui extends GuiScreen {
     @Override protected void keyTyped(char character, int key) throws IOException {
         if (model.captureKey) {
             model.captureKey = false;
-            if (key != Keyboard.KEY_ESCAPE && key != Keyboard.KEY_NONE && model.captureTarget.equals("emote")) {
+            if (key != Keyboard.KEY_ESCAPE && key != Keyboard.KEY_NONE && model.captureTarget.startsWith("general:")) {
+                String id=model.captureTarget.substring(7);
+                model.store.put("generalKey."+id,""+key);
+                model.store.put("generalKeyName."+id,Keyboard.getKeyName(key));
+                model.store.save();
+            } else if (key != Keyboard.KEY_ESCAPE && key != Keyboard.KEY_NONE && model.captureTarget.equals("emote")) {
                 KeyBinding wheel = emoteKey();
                 if (wheel != null) { wheel.setKeyCode(key); KeyBinding.resetKeyBindingArrayAndHash(); mc.gameSettings.saveOptions(); }
                 model.store.put("emoteKeyName", Keyboard.getKeyName(key)); model.store.save();
