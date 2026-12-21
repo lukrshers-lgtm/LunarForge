@@ -105,18 +105,18 @@ public final class CosmeticLayers {
         }
         if (key == null) return true;
         if (c.type == CosmeticType.HAT || c.type == CosmeticType.BANDANNA || c.type == CosmeticType.GLASSES || c.type == CosmeticType.MASK) {
-            if (!com.example.lunarforge.gui.ui.UiModel.generalFlag("showHeadwearAll", true)) return false;
+            if (!com.example.lunarforge.gui.ui.UiModel.generalFlag("showHeadwearAll", false)) return false;
         }
         if (c.type == CosmeticType.BACKPACK || c.type == CosmeticType.BODYWEAR || c.type == CosmeticType.NECKWEAR ||
             c.type == CosmeticType.WINGS || c.type == CosmeticType.BELTS || c.type == CosmeticType.SHOES ||
             c.type == CosmeticType.WRISTWEAR || c.type == CosmeticType.SHIELDS || c.type == CosmeticType.AURAS || c.type == CosmeticType.SUITS) {
-            if (!com.example.lunarforge.gui.ui.UiModel.generalFlag("showBodywearAll", true)) return false;
+            if (!com.example.lunarforge.gui.ui.UiModel.generalFlag("showBodywearAll", false)) return false;
         }
         if (c.type == CosmeticType.SWORD || c.type == CosmeticType.PICKAXE || c.type == CosmeticType.AXE ||
             c.type == CosmeticType.SHOVEL || c.type == CosmeticType.HOE || c.type == CosmeticType.HAND) {
-            if (!com.example.lunarforge.gui.ui.UiModel.generalFlag("showItems", true)) return false;
+            if (!com.example.lunarforge.gui.ui.UiModel.generalFlag("showItems", false)) return false;
         }
-        return com.example.lunarforge.gui.ui.UiModel.generalFlag(key, true);
+        return com.example.lunarforge.gui.ui.UiModel.generalFlag(key, false);
     }
 
     static Cosmetic find(EntityPlayer player, CosmeticType type) {
