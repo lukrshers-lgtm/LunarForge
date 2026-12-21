@@ -985,7 +985,7 @@ public final class UiRenderer implements MenuCanvas {
         if(matches("Sprays Render Mode")){ enumRow("Sprays Render Mode",model.store.get("general.spraysRenderMode","Everyone"),"generalEnum:spraysRenderMode:Everyone|Friends|Self",left,y,width); y+=14; }
         y=generalGroup("INTERFACE",new String[][]{
             {"UI Transparency","uiTransparency","true"},{"Momentum scrolling","momentumScrolling","false"},
-            {"Show Accessibility Cursors","showAccessibilityCursors","false"},{"Streamer Mode","streamerMode","true"}},left,right,width,y);
+            {"Show Accessibility Cursors","showAccessibilityCursors","false"},{"Streamer Mode","streamerMode","false"}},left,right,width,y);
         if(matches("Scrolling speed")){ float v=100; try{v=Float.parseFloat(model.store.get("general.scrollingSpeed","100"));}catch(Exception ignored){} perfSliderRow("Scrolling speed","scrollingSpeed",10,200,v,left,y,width); y+=14; }
         y=generalGroup("PRIVACY",new String[][]{{"Analytics","analytics","true"}},left,right,width,y);
         if(matches("GLOBAL COLOR")||matches("Branding Color")||matches("Text Color")){
