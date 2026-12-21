@@ -193,7 +193,13 @@ public final class LunarClickGui extends GuiScreen {
         if (wheel != 0) {
             float x = viewport.x(Mouse.getEventX() * width / mc.displayWidth);
             float y = viewport.y(height - Mouse.getEventY() * height / mc.displayHeight - 1);
-            if (overPage(x, y) && model.scroller.wheel(wheel)) model.revision++;
+            if (overPage(x, y) && model.scroller.content > model.scroller.height) {
+                float speed = Math.max(1f, Math.min(2.5f, Float.parseFloat(model.store.get("general.scrollingSpeed", "100")) / 100f));
+                model.scroller.offset -= (wheel / 120f) * 42f * speed;
+                model.scroller.velocity = 0;
+                model.scroller.clamp();
+                model.revision++;
+            }
         }
     }
 
