@@ -910,6 +910,16 @@ public final class UiRenderer implements MenuCanvas {
             toggleRow("Turbo Nametags", "performance", "turboNametags", false, left, y, full); y += 14;
             toggleRow("Render Regions", "performance", "renderRegions", false, left, y, full); y += 14;
             toggleRow("HUD Caching", "performance", "hudCaching", false, left, y, full); y += 14;
+            toggleRow("Fast Graphics", "performance", "fastGraphics", false, left, y, full); y += 14;
+            toggleRow("Disable Clouds", "performance", "disableClouds", false, left, y, full); y += 14;
+            toggleRow("Minimal Particles", "performance", "minimalParticles", false, left, y, full); y += 14;
+            toggleRow("Disable Smooth Lighting", "performance", "disableSmoothLighting", false, left, y, full); y += 14;
+            toggleRow("Disable Mipmaps", "performance", "disableMipmaps", false, left, y, full); y += 14;
+            toggleRow("Disable VSync", "performance", "disableVsync", false, left, y, full); y += 14;
+            toggleRow("Force VBO", "performance", "forceVbo", false, left, y, full); y += 14;
+            toggleRow("Reduce Entity Distance", "performance", "reduceEntityDistance", false, left, y, full); y += 14;
+            toggleRow("Disable View Bobbing", "performance", "disableViewBobbing", false, left, y, full); y += 14;
+            toggleRow("Cap Render Distance to 8", "performance", "capRenderDistance", false, left, y, full); y += 14;
             model.scroller.content = Math.max(0, y + model.scroller.offset - 62.5f);
             model.scroller.height = 235;
             model.scroller.clamp();
