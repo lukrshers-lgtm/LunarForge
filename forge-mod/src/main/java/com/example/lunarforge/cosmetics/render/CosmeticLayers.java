@@ -104,18 +104,23 @@ public final class CosmeticLayers {
             default: key = null;
         }
         if (key == null) return true;
-        if (c.type == CosmeticType.HAT || c.type == CosmeticType.BANDANNA || c.type == CosmeticType.GLASSES || c.type == CosmeticType.MASK) {
-            if (!com.example.lunarforge.gui.ui.UiModel.generalFlag("showHeadwearAll", false)) return false;
-        }
-        if (c.type == CosmeticType.BACKPACK || c.type == CosmeticType.BODYWEAR || c.type == CosmeticType.NECKWEAR ||
-            c.type == CosmeticType.WINGS || c.type == CosmeticType.BELTS || c.type == CosmeticType.SHOES ||
-            c.type == CosmeticType.WRISTWEAR || c.type == CosmeticType.SHIELDS || c.type == CosmeticType.AURAS || c.type == CosmeticType.SUITS) {
-            if (!com.example.lunarforge.gui.ui.UiModel.generalFlag("showBodywearAll", false)) return false;
-        }
-        if (c.type == CosmeticType.SWORD || c.type == CosmeticType.PICKAXE || c.type == CosmeticType.AXE ||
-            c.type == CosmeticType.SHOVEL || c.type == CosmeticType.HOE || c.type == CosmeticType.HAND) {
-            if (!com.example.lunarforge.gui.ui.UiModel.generalFlag("showItems", false)) return false;
-        }
+        boolean headwear = c.type == CosmeticType.HAT || c.type == CosmeticType.BANDANNA
+            || c.type == CosmeticType.GLASSES || c.type == CosmeticType.MASK;
+        boolean bodywear = c.type == CosmeticType.BACKPACK || c.type == CosmeticType.BODYWEAR
+            || c.type == CosmeticType.NECKWEAR || c.type == CosmeticType.WINGS
+            || c.type == CosmeticType.BELTS || c.type == CosmeticType.SHOES
+            || c.type == CosmeticType.WRISTWEAR || c.type == CosmeticType.SHIELDS
+            || c.type == CosmeticType.AURAS || c.type == CosmeticType.SUITS;
+        boolean item = c.type == CosmeticType.SWORD || c.type == CosmeticType.PICKAXE
+            || c.type == CosmeticType.AXE || c.type == CosmeticType.SHOVEL
+            || c.type == CosmeticType.HOE || c.type == CosmeticType.HAND;
+
+        // "Show All" is a master override, not a prerequisite for every
+        // individual category switch. Individual switches remain useful
+        // when the master override is off.
+        if (headwear && com.example.lunarforge.gui.ui.UiModel.generalFlag("showHeadwearAll", false)) return true;
+        if (bodywear && com.example.lunarforge.gui.ui.UiModel.generalFlag("showBodywearAll", false)) return true;
+        if (item && com.example.lunarforge.gui.ui.UiModel.generalFlag("showItems", false)) return true;
         return com.example.lunarforge.gui.ui.UiModel.generalFlag(key, false);
     }
 
