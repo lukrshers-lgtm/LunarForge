@@ -167,80 +167,111 @@ public final class ModuleNameTags extends Module {
             });
         }
 
-        for (EntityLivingBase entity : entities) {
-            if (!com.example.lunarforge.gui.ui.PerformanceSettings.allowNametagRegion(entity)) continue;
-            if (!entity.ignoreFrustumCheck && !EspRenderUtil.isInViewFrustum(entity.getEntityBoundingBox(), 10.0)) continue;
-            String teamName = stripName(entity);
-            if (StringUtils.isBlank(net.minecraft.util.EnumChatFormatting.getTextWithoutFormattingCodes(teamName))) continue;
+        final float partialTicks = event.partialTicks;
+        final Entity viewEntity = mc.getRenderViewEntity();
+        final net.minecraft.client.gui.ScaledResolution resolution =
+                new net.minecraft.client.gui.ScaledResolution(mc);
+        final float screenWidth = resolution.getScaledWidth();
+        final float screenHeight = resolution.getScaledHeight();
+        final float fov = Math.max(30.0F, Math.min(110.0F, mc.gameSettings.fovSetting));
+        final double focalLength = (screenWidth * 0.5D) / Math.tan(Math.toRadians(fov * 0.5D));
+        final float yaw = viewEntity.rotationYaw;
+        final double yawRadians = Math.toRadians(yaw);
+        final double rightX = Math.cos(yawRadians);
+        final double rightZ = Math.sin(yawRadians);
+        final double forwardX = -Math.sin(yawRadians);
+        final double forwardZ = Math.cos(yawRadians);
 
-            double[] c = EspRenderUtil.cameraRelative(entity, event);
-            double distance = mc.getRenderViewEntity().getDistanceToEntity(entity);
-            GlStateManager.pushMatrix();
-            GlStateManager.translate(c[0], c[1] + entity.getEyeHeight() + (entity.isSneaking() ? 0.225 : 0.4), c[2]);
-            GlStateManager.rotate(mc.getRenderManager().playerViewY * -1.0F, 0.0F, 1.0F, 0.0F);
-            // Keep nametags upright and independent of camera pitch. Yaw-facing rotation above remains.
-            double worldScale = Math.pow(
-                    Math.min(Math.max(autoScale.on() ? distance : 0.0, 6.0), 128.0), 0.75) * 0.0135;
-            GlStateManager.scale(-worldScale * scale.value(), -worldScale * scale.value(), 1.0);
+        EspRenderUtil.withOverlay(new Runnable() {
+            @Override public void run() {
+                GlStateManager.pushMatrix();
+                GlStateManager.enableTexture2D();
+                GlStateManager.enableBlend();
+                GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                GlStateManager.disableDepth();
+                for (EntityLivingBase entity : entities) {
+                    if (!com.example.lunarforge.gui.ui.PerformanceSettings.allowNametagRegion(entity)) continue;
+                    String teamName = stripName(entity);
+                    if (StringUtils.isBlank(net.minecraft.util.EnumChatFormatting.getTextWithoutFormattingCodes(teamName))) continue;
 
-            String distanceText = "";
-            DistanceMode distanceMode = this.distanceMode.get();
-            if (distanceMode == DistanceMode.DEFAULT) {
-                distanceText = String.format("&7%dm&r ", (int) distance);
-            } else if (distanceMode == DistanceMode.VAPE) {
-                distanceText = String.format("&a[&f%d&a]&r ", (int) distance);
-            }
+                    double dx = entity.posX - viewEntity.posX;
+                    double dz = entity.posZ - viewEntity.posZ;
+                    double dy = (entity.posY + entity.getEyeHeight()
+                            + (entity.isSneaking() ? 0.225D : 0.4D)) - (viewEntity.posY + viewEntity.getEyeHeight());
+                    double depth = dx * forwardX + dz * forwardZ;
+                    if (depth <= 0.25D) continue;
+                    double side = dx * rightX + dz * rightZ;
+                    float screenX = (float) (screenWidth * 0.5D + side * focalLength / depth);
+                    // Deliberately omit camera pitch: vertical placement is stable while looking up/down.
+                    float screenY = (float) (screenHeight * 0.5D - dy * focalLength / depth);
+                    if (screenX < -256.0F || screenX > screenWidth + 256.0F
+                            || screenY < -256.0F || screenY > screenHeight + 256.0F) continue;
 
-            float health = entity.getHealth();
-            float absorption = entity.getAbsorptionAmount();
-            float max = entity.getMaxHealth();
-            float percent = Math.min(Math.max((health + absorption) / max, 0.0F), 1.0F);
-            String healText = "";
-            HealthMode healthMode = this.healthMode.get();
-            if (healthMode == HealthMode.HP) {
-                healText = String.format(" %d%s", (int) health,
-                        absorption > 0.0F ? String.format(" &6%d&r", (int) absorption) : "&r");
-            } else if (healthMode == HealthMode.HEARTS) {
-                healText = String.format(" %s%s", HEALTH_FORMAT.format(health / 2.0),
-                        absorption > 0.0F ? String.format(" &6%s&r", HEALTH_FORMAT.format(absorption / 2.0)) : "&r");
-            } else if (healthMode == HealthMode.TAB && entity instanceof EntityPlayer) {
-                net.minecraft.scoreboard.Scoreboard scoreboard = mc.theWorld.getScoreboard();
-                if (scoreboard != null) {
-                    ScoreObjective objective = scoreboard.getObjectiveInDisplaySlot(2);
-                    if (objective != null) {
-                        Score score = scoreboard.getValueFromObjective(entity.getName(), objective);
-                        healText = String.format(" &e%d&r", score.getScorePoints());
+                    double distance = viewEntity.getDistanceToEntity(entity);
+                    float tagScale = (float) (Math.pow(Math.min(Math.max(autoScale.on() ? distance : 6.0D, 6.0D), 128.0D), 0.75D)
+                            * 0.0135D * scale.value() * 100.0D);
+                    tagScale = Math.max(0.65F, Math.min(tagScale, 2.5F));
+
+                    String distanceText = "";
+                    DistanceMode distanceMode = ModuleNameTags.this.distanceMode.get();
+                    if (distanceMode == DistanceMode.DEFAULT) {
+                        distanceText = String.format("&7%dm&r ", (int) distance);
+                    } else if (distanceMode == DistanceMode.VAPE) {
+                        distanceText = String.format("&a[&f%d&a]&r ", (int) distance);
                     }
+
+                    float health = entity.getHealth();
+                    float absorption = entity.getAbsorptionAmount();
+                    float max = entity.getMaxHealth();
+                    float percent = max <= 0.0F ? 0.0F : Math.min(Math.max((health + absorption) / max, 0.0F), 1.0F);
+                    String healText = "";
+                    HealthMode healthMode = ModuleNameTags.this.healthMode.get();
+                    if (healthMode == HealthMode.HP) {
+                        healText = String.format(" %d%s", (int) health,
+                                absorption > 0.0F ? String.format(" &6%d&r", (int) absorption) : "&r");
+                    } else if (healthMode == HealthMode.HEARTS) {
+                        healText = String.format(" %s%s", HEALTH_FORMAT.format(health / 2.0),
+                                absorption > 0.0F ? String.format(" &6%s&r", HEALTH_FORMAT.format(absorption / 2.0)) : "&r");
+                    } else if (healthMode == HealthMode.TAB && entity instanceof EntityPlayer) {
+                        net.minecraft.scoreboard.Scoreboard scoreboard = mc.theWorld.getScoreboard();
+                        if (scoreboard != null) {
+                            ScoreObjective objective = scoreboard.getObjectiveInDisplaySlot(2);
+                            if (objective != null) {
+                                Score score = scoreboard.getValueFromObjective(entity.getName(), objective);
+                                healText = String.format(" &e%d&r", score.getScorePoints());
+                            }
+                        }
+                    }
+
+                    String text = String.format("%s&f%s&r%s", distanceText, teamName, healText).replace('&', '\u00A7');
+                    int width = mc.fontRendererObj.getStringWidth(text);
+                    int fontHeight = mc.fontRendererObj.FONT_HEIGHT;
+                    float drawX = screenX - width * tagScale * 0.5F;
+                    float drawY = screenY - fontHeight * tagScale;
+
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translate(drawX, drawY, 0.0F);
+                    GlStateManager.scale(tagScale, tagScale, 1.0F);
+                    if (backgroundOpacity.intValue() > 0) {
+                        int alpha = (int) (backgroundOpacity.intValue() / 100.0F * 255.0F) & 0xFF;
+                        int bg = !entity.isSneaking() && !entity.isInvisible()
+                                ? alpha << 24 : alpha << 24 | 0x540054;
+                        EspRenderUtil.enableRenderState();
+                        EspRenderUtil.drawRect(-1.0F, -1.0F, width + (shadow.on() ? 1.0F : 0.0F),
+                                shadow.on() ? fontHeight : fontHeight + 1.0F, bg);
+                        EspRenderUtil.disableRenderState();
+                    }
+                    mc.fontRendererObj.drawString(text, 0.0F, 0.0F, EspRenderUtil.healthBlend(percent), shadow.on());
+                    if (entity instanceof EntityPlayer) {
+                        drawArmorAndEffects(mc, (EntityPlayer) entity, fontHeight);
+                    }
+                    GlStateManager.popMatrix();
                 }
+                GlStateManager.enableDepth();
+                GlStateManager.disableBlend();
+                GlStateManager.popMatrix();
             }
-
-            String text = String.format("%s&f%s&r%s", distanceText, teamName, healText).replace('&', '\u00A7');
-            int width = mc.fontRendererObj.getStringWidth(text);
-            int fontHeight = mc.fontRendererObj.FONT_HEIGHT;
-
-            if (backgroundOpacity.intValue() > 0) {
-                int alpha = (int) (backgroundOpacity.intValue() / 100.0F * 255.0F) & 0xFF;
-                int bg = !entity.isSneaking() && !entity.isInvisible()
-                        ? alpha << 24
-                        : alpha << 24 | 0x540054;
-                EspRenderUtil.enableRenderState();
-                EspRenderUtil.drawRect(-width / 2.0F - 1.0F, -fontHeight - 1.0F,
-                        width / 2.0F + (shadow.on() ? 1.0F : 0.0F), shadow.on() ? 0.0F : -1.0F, bg);
-                EspRenderUtil.disableRenderState();
-            }
-
-            GlStateManager.disableDepth();
-            GlStateManager.enableBlend();
-            mc.fontRendererObj.drawString(text, -width / 2.0F, -fontHeight,
-                    EspRenderUtil.healthBlend(percent), shadow.on());
-            GlStateManager.enableDepth();
-
-            if (entity instanceof EntityPlayer) {
-                drawArmorAndEffects(mc, (EntityPlayer) entity, fontHeight);
-            }
-            GlStateManager.resetColor();
-            GlStateManager.popMatrix();
-        }
+        });
     }
 
     /** Held item + armor slots above the tag, potion icons above those (Leader-Lite layout). */
