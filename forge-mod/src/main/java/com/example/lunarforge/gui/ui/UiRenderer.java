@@ -1114,6 +1114,7 @@ public final class UiRenderer implements MenuCanvas {
         if (key.contains("sort")) return "Changes the order of mod cards in the Mods tab. The selected order is used whenever the list is displayed.";
         if (key.contains("search")) return "When enabled, the Mods search can match settings inside modules as well as module names.";
         if (key.equals("fullbright")) return "Raises Minecraft's in-game brightness so caves and other dark areas are easier to see.";
+        if (key.equals("fps boost")) return "Off keeps your video settings. Balanced reduces costly effects and caps render distance at 12 chunks; Maximum uses lighter effects and caps it at 8 chunks. Your previous video settings are restored when turned Off.";
         if (key.equals("video settings")) return "Opens Minecraft's video options, including graphics quality, render distance, particles, and smooth lighting.";
 
         if (key.equals("mod toggle notification")) return "Shows a notification when you enable or disable a mod.";
