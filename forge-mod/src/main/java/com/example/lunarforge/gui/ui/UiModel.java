@@ -230,6 +230,19 @@ public final class UiModel {
         else if (action.equals("compact")) { store.put("compact", "" + !compact()); scroller.reset(); }
 
         else if (action.equals("sort")) { store.put("sortingOptions", SORTS[(sort() + 1) % SORTS.length]); scroller.reset(); }
+        else if (action.startsWith("generalToggle:")) {
+            String[] p=action.split(":",3);
+            store.put("general."+p[1],""+!Boolean.parseBoolean(store.get("general."+p[1],p[2])));
+        }
+        else if (action.startsWith("generalEnum:")) {
+            String[] p=action.split(":",3); String[] values=p[2].split("\\|");
+            String current=store.get("general."+p[1],values[0]); int i=0;
+            for(int n=0;n<values.length;n++) if(values[n].equals(current)) i=n;
+            i=action.endsWith(":prev")?(i+values.length-1)%values.length:(i+1)%values.length;
+            store.put("general."+p[1],values[i]);
+        }
+        else if (action.startsWith("generalRebind:")) { captureKey=true; captureTarget="general:"+action.substring(14); }
+        else if (action.startsWith("generalColor:")) notify("Color editing is not connected yet.");
         else if (action.equals("sort:prev")) { store.put("sortingOptions", SORTS[(sort() + SORTS.length - 1) % SORTS.length]); scroller.reset(); }
         else if (action.equals("compact:prev")) { store.put("compact", "" + !compact()); scroller.reset(); }
         else if (action.equals("back")) { selected = ""; resetSearch(); expanded.clear(); keybindPopup = ""; }
