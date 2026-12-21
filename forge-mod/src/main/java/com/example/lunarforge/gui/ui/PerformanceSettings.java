@@ -109,66 +109,13 @@ public final class PerformanceSettings {
         return model != null && "Off".equalsIgnoreCase(model.value("performance", "enchantmentGlint", "All"));
     }
 
-    private static boolean boostApplied;
-    private static boolean originalFancyGraphics, originalEntityShadows;
-    private static int originalAmbientOcclusion, originalClouds, originalParticleSetting, originalMipmapLevels, originalRenderDistance;
-    private static String lastBoostMode = "Off";
-
-    private static void applyFpsBoost(Minecraft mc, String requestedMode) {
-        String mode = requestedMode == null ? "Off" : requestedMode;
-        if (mode.equalsIgnoreCase(lastBoostMode)) return;
-
-        if (boostApplied) {
-            mc.gameSettings.fancyGraphics = originalFancyGraphics;
-            mc.gameSettings.ambientOcclusion = originalAmbientOcclusion;
-            mc.gameSettings.clouds = originalClouds;
-            mc.gameSettings.particleSetting = originalParticleSetting;
-            mc.gameSettings.mipmapLevels = originalMipmapLevels;
-            mc.gameSettings.renderDistanceChunks = originalRenderDistance;
-            mc.gameSettings.entityShadows = originalEntityShadows;
-            if (mc.theWorld != null && mc.renderGlobal != null) mc.renderGlobal.loadRenderers();
-            boostApplied = false;
-        }
-
-        if (!"Off".equalsIgnoreCase(mode)) {
-            originalFancyGraphics = mc.gameSettings.fancyGraphics;
-            originalAmbientOcclusion = mc.gameSettings.ambientOcclusion;
-            originalClouds = mc.gameSettings.clouds;
-            originalParticleSetting = mc.gameSettings.particleSetting;
-            originalMipmapLevels = mc.gameSettings.mipmapLevels;
-            originalRenderDistance = mc.gameSettings.renderDistanceChunks;
-            originalEntityShadows = mc.gameSettings.entityShadows;
-
-            mc.gameSettings.fancyGraphics = false;
-            mc.gameSettings.ambientOcclusion = 0;
-            mc.gameSettings.mipmapLevels = 0;
-            mc.gameSettings.entityShadows = false;
-            if ("Maximum".equalsIgnoreCase(mode)) {
-                mc.gameSettings.clouds = 0;
-                mc.gameSettings.particleSetting = 2;
-                mc.gameSettings.renderDistanceChunks = Math.min(originalRenderDistance, 8);
-            } else {
-                mc.gameSettings.clouds = 1;
-                mc.gameSettings.particleSetting = Math.max(1, originalParticleSetting);
-                mc.gameSettings.renderDistanceChunks = Math.min(originalRenderDistance, 12);
-            }
-            if (mc.theWorld != null && mc.renderGlobal != null
-                    && mc.gameSettings.renderDistanceChunks != originalRenderDistance) mc.renderGlobal.loadRenderers();
-            boostApplied = true;
-        }
-
-        lastBoostMode = mode;
-        mc.gameSettings.saveOptions();
-    }
-
     public static void apply() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null || mc.gameSettings == null) return;
         UiModel model = com.example.lunarforge.module.ModuleManager.model();
         if (model == null) return;
 
-        applyFpsBoost(mc, model.value("performance", "fpsBoost", "Off"));
-        boolean shadows = model.flag("performance", "shadow", true) && !boostApplied;
+        boolean shadows = model.flag("performance", "shadow", true);
         mc.gameSettings.entityShadows = shadows;
 
         int current = mc.gameSettings.limitFramerate;
