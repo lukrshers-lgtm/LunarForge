@@ -910,6 +910,13 @@ public final class UiRenderer implements MenuCanvas {
             toggleRow("Turbo Nametags", "performance", "turboNametags", false, left, y, full); y += 14;
             toggleRow("Render Regions", "performance", "renderRegions", false, left, y, full); y += 14;
             toggleRow("HUD Caching", "performance", "hudCaching", false, left, y, full); y += 14;
+            toggleRow("Hide All Particles", "performance", "hideParticles", false, left, y, full); y += 14;
+            toggleRow("Hide Block Break Particles", "performance", "hideBlockBreakParticles", false, left, y, full); y += 14;
+            toggleRow("Hide Rain and Snow", "performance", "hideRain", false, left, y, full); y += 14;
+            toggleRow("Hide Lightning", "performance", "hideLightning", false, left, y, full); y += 14;
+            toggleRow("Hide Dropped Items", "performance", "hideDroppedItems", false, left, y, full); y += 14;
+            toggleRow("Hide XP Orbs", "performance", "hideXpOrbs", false, left, y, full); y += 14;
+            toggleRow("Hide Item Frames", "performance", "hideItemFrames", false, left, y, full); y += 14;
             enumRow("End Portal Rendering", perfEnum("hideEndPortals", new String[]{"Never", "All"}), "perfEnum:hideEndPortals", left, y, full); y += 14;
             enumRow("Enchantment Glint", perfEnum("enchantmentGlint", new String[]{"All", "Off"}), "perfEnum:enchantmentGlint", left, y, full); y += 14;
             enumRow("Chunk Update Budget", perfEnum("lazyChunkLoading", new String[]{"High", "Medium", "Low", "Lowest"}), "perfEnum:lazyChunkLoading", left, y, full); y += 14;
