@@ -22,7 +22,7 @@ public final class EmoteRenderer {
     public void render(RenderPlayerEvent.Pre event) {
         AbstractClientPlayer p = (AbstractClientPlayer)event.entityPlayer;
         Emotes.Emote e = Emotes.playing(p);
-        if (e == null || !Emotes.ready()) return;
+        if (e == null || !com.example.lunarforge.gui.ui.UiModel.generalFlag("emotes", false) || !Emotes.ready()) return;
         boolean preview = p instanceof Mannequin;
         float frame = Emotes.frame(p, event.partialRenderTick, preview);
         if (frame < 0) { Emotes.finish(p); return; }
@@ -58,7 +58,8 @@ public final class EmoteRenderer {
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
 
-        boolean schemeRendered = EmoteParticles.render(e, body, action, event.x, event.y, event.z, frame);
+        boolean schemeRendered = com.example.lunarforge.gui.ui.UiModel.generalFlag("emoteParticles", false)
+            && EmoteParticles.render(e, body, action, event.x, event.y, event.z, frame);
         // Keep a visible fallback only while the official CDN particle scheme is unavailable.
         if ("make_it_rain".equals(e.particleEffect) && !schemeRendered)
             drawMoneyRain(p, event.x, event.y, event.z, frame);
