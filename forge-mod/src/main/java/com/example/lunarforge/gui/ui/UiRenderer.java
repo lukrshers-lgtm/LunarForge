@@ -74,10 +74,25 @@ public final class UiRenderer implements MenuCanvas {
             else settings();
         }
         drawSettingsTooltip();
+        // Re-register the fixed navigation last so scrolled page hitboxes can
+        // never intercept clicks on MODS, SETTINGS, or WAYPOINTS.
+        addPinnedTabHits();
 
         g.dispose(); g = null;
         return image;
     }
+    private void addPinnedTabHits() {
+        String[] tabs = {"MODS", "SETTINGS", "WAYPOINTS"};
+        float total = 0;
+        for (String tab : tabs) total += width(spaced(lang(tab)), bold, 7) + 16 + 8;
+        float x = WIDTH / 2f - (total - 8) / 2;
+        for (String tab : tabs) {
+            float w = width(spaced(lang(tab)), bold, 7) + 16;
+            hit(x, 8, w, 16, "tab:" + tab, "");
+            x += w + 8;
+        }
+    }
+
     private void panel() {
         ring(-1, 0, 494, 303, 4, 0x601E1E1E);
         ring(0, 1, 492, 301, 3.25f, 0x401E1E1E);
