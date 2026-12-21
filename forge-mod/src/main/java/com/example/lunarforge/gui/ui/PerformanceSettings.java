@@ -14,6 +14,18 @@ public final class PerformanceSettings {
 
     private PerformanceSettings() {}
 
+    public static boolean turboNametags() {
+        UiModel model = com.example.lunarforge.module.ModuleManager.model();
+        return model != null && model.flag("performance", "turboNametags", false);
+    }
+    public static boolean renderRegions() {
+        UiModel model = com.example.lunarforge.module.ModuleManager.model();
+        return model != null && model.flag("performance", "renderRegions", false);
+    }
+    public static boolean hudCaching() {
+        UiModel model = com.example.lunarforge.module.ModuleManager.model();
+        return model != null && model.flag("performance", "hudCaching", false);
+    }
     public static boolean hidePlacedSkulls() {
         UiModel model = com.example.lunarforge.module.ModuleManager.model();
         return model != null && model.flag("performance", "hidePlacedSkulls", false);
@@ -40,7 +52,14 @@ public final class PerformanceSettings {
         if (model == null || mc.thePlayer == null || entity == null || entity instanceof net.minecraft.entity.player.EntityPlayer) return true;
         String level = model.value("performance", "entities", "Medium");
         double limit = ("Lowest".equalsIgnoreCase(level) || "Low".equalsIgnoreCase(level)) ? 32.0D : "High".equalsIgnoreCase(level) ? 128.0D : 64.0D;
-        return entity.getDistanceSqToEntity(mc.thePlayer) <= limit * limit;
+        if (entity.getDistanceSqToEntity(mc.thePlayer) > limit * limit) return false;
+        if (renderRegions()) {
+            int dx = Math.abs((entity.chunkCoordX >> 4) - (mc.thePlayer.chunkCoordX >> 4));
+            int dz = Math.abs((entity.chunkCoordZ >> 4) - (mc.thePlayer.chunkCoordZ >> 4));
+            int regionRadius = "High".equalsIgnoreCase(level) ? 8 : ("Medium".equalsIgnoreCase(level) ? 4 : 2);
+            if (dx > regionRadius || dz > regionRadius) return false;
+        }
+        return true;
     }
 
     public static boolean allowTileEntityRender(net.minecraft.tileentity.TileEntity tile) {
