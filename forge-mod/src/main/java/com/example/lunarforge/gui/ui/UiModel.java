@@ -135,6 +135,7 @@ public final class UiModel {
     public boolean compact() { return Boolean.parseBoolean(store.get("compact", "false")); }
 
     public int sort() {
+        if (Boolean.parseBoolean(store.get("general.disableModSorting", "false"))) return 2;
         String v = store.get("sortingOptions", "custom");
         for (int i = 0; i < SORTS.length; i++) if (SORTS[i].equals(v)) return i;
         return 2;
@@ -249,7 +250,17 @@ public final class UiModel {
             store.put("general."+p[1],values[i]);
         }
         else if (action.startsWith("generalRebind:")) { captureKey=true; captureTarget="general:"+action.substring(14); }
-        else if (action.startsWith("generalColor:")) notify("Color editing is not connected yet.");
+        else if (action.equals("generalColor:brandingColor")) {
+            com.example.lunarforge.cosmetics.LunarPlusSettings.setLogoColorIndex((com.example.lunarforge.cosmetics.LunarPlusSettings.logoColorIndex() + 1) % 8);
+            store.put("generalColor.brandingColor", String.format("#%08X", com.example.lunarforge.cosmetics.LunarPlusSettings.logoColor()));
+            store.save();
+        }
+        else if (action.equals("generalColor:textColor")) {
+            com.example.lunarforge.cosmetics.LunarPlusSettings.setTextColorIndex((com.example.lunarforge.cosmetics.LunarPlusSettings.textColorIndex() + 1) % 8);
+            store.put("generalColor.textColor", String.format("#%08X", com.example.lunarforge.cosmetics.LunarPlusSettings.textColor()));
+            store.save();
+        }
+        else if (action.startsWith("generalColor:")) notify("Unknown color setting.");
         else if (action.equals("sort:prev")) { store.put("sortingOptions", SORTS[(sort() + SORTS.length - 1) % SORTS.length]); scroller.reset(); }
         else if (action.equals("compact:prev")) { store.put("compact", "" + !compact()); scroller.reset(); }
         else if (action.equals("back")) { selected = ""; resetSearch(); expanded.clear(); keybindPopup = ""; }
