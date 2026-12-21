@@ -91,6 +91,15 @@ public final class ClientEvents {
         if (event.phase == net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END) { com.example.lunarforge.gui.ui.PerformanceSettings.apply(); com.example.lunarforge.gui.LunarNotifications.render(); }
     }
 
+    // Apply full-screen color grading after the world has rendered but before HUD elements.
+    @SubscribeEvent
+    public void onRenderOverlayPre(RenderGameOverlayEvent.Pre event) {
+        if (event.type != RenderGameOverlayEvent.ElementType.ALL) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.theWorld == null || mc.thePlayer == null || mc.currentScreen instanceof LunarMovementScreen) return;
+        com.example.lunarforge.module.modules.visual.ModuleColorSaturation.postProcess(mc.getFramebuffer());
+    }
+
     @SubscribeEvent
     public void onRenderText(RenderGameOverlayEvent.Text event) {
         if (Minecraft.getMinecraft().currentScreen instanceof LunarMovementScreen) return;
