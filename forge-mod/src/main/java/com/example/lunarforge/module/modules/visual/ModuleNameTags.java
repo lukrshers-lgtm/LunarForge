@@ -175,12 +175,19 @@ public final class ModuleNameTags extends Module {
         final float screenHeight = resolution.getScaledHeight();
         final float fov = Math.max(30.0F, Math.min(110.0F, mc.gameSettings.fovSetting));
         final double focalLength = (screenWidth * 0.5D) / Math.tan(Math.toRadians(fov * 0.5D));
-        final float yaw = viewEntity.rotationYaw;
-        final double yawRadians = Math.toRadians(yaw);
+        // Use RenderManager's active camera yaw (it is flipped for front-facing
+        // third person), while deliberately ignoring camera pitch. This keeps
+        // labels vertically stable when the player looks up/down and prevents
+        // the pitch from pushing every label beyond the screen edge.
+        final net.minecraft.client.renderer.entity.RenderManager renderManager = mc.getRenderManager();
+        final double yawRadians = Math.toRadians(renderManager.playerViewY);
         final double rightX = Math.cos(yawRadians);
         final double rightZ = Math.sin(yawRadians);
         final double forwardX = -Math.sin(yawRadians);
         final double forwardZ = Math.cos(yawRadians);
+        final double cameraX = renderManager.viewerPosX;
+        final double cameraZ = renderManager.viewerPosZ;
+        final double anchorY = EspRenderUtil.lerpDouble(viewEntity.posY, viewEntity.lastTickPosY, partialTicks);
 
         EspRenderUtil.withOverlay(new Runnable() {
             @Override public void run() {
@@ -194,15 +201,15 @@ public final class ModuleNameTags extends Module {
                     String teamName = stripName(entity);
                     if (StringUtils.isBlank(net.minecraft.util.EnumChatFormatting.getTextWithoutFormattingCodes(teamName))) continue;
 
-                    double dx = entity.posX - viewEntity.posX;
-                    double dz = entity.posZ - viewEntity.posZ;
-                    // Anchor the vertical screen position to the target's world height, not the
-                    // camera player's Y position. This prevents the tag sliding when the
-                    // camera/player moves up or down; yaw-based horizontal tracking is unchanged.
-                    // Use height relative to the camera entity. Absolute world Y makes
-                    // tags drift off-screen at higher/lower world elevations. Camera pitch is
-                    // intentionally excluded so looking up or down does not move the tag.
-                    double dy = entity.posY - viewEntity.posY + entity.getEyeHeight()
+                    double entityX = EspRenderUtil.lerpDouble(entity.posX, entity.lastTickPosX, partialTicks);
+                    double entityY = EspRenderUtil.lerpDouble(entity.posY, entity.lastTickPosY, partialTicks);
+                    double entityZ = EspRenderUtil.lerpDouble(entity.posZ, entity.lastTickPosZ, partialTicks);
+                    // Horizontal projection follows the active camera location and yaw,
+                    // including third-person-front mode. Vertical placement is anchored
+                    // to the player's interpolated world Y and intentionally ignores pitch.
+                    double dx = entityX - cameraX;
+                    double dz = entityZ - cameraZ;
+                    double dy = entityY - anchorY + entity.getEyeHeight()
                             + (entity.isSneaking() ? 0.225D : 0.4D);
                     double depth = dx * forwardX + dz * forwardZ;
                     if (depth <= 0.25D) continue;
