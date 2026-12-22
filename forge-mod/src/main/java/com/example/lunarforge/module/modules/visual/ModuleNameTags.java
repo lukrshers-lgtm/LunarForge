@@ -199,7 +199,10 @@ public final class ModuleNameTags extends Module {
                     // Anchor the vertical screen position to the target's world height, not the
                     // camera player's Y position. This prevents the tag sliding when the
                     // camera/player moves up or down; yaw-based horizontal tracking is unchanged.
-                    double dy = entity.posY + entity.getEyeHeight()
+                    // Use height relative to the camera entity. Absolute world Y makes
+                    // tags drift off-screen at higher/lower world elevations. Camera pitch is
+                    // intentionally excluded so looking up or down does not move the tag.
+                    double dy = entity.posY - viewEntity.posY + entity.getEyeHeight()
                             + (entity.isSneaking() ? 0.225D : 0.4D);
                     double depth = dx * forwardX + dz * forwardZ;
                     if (depth <= 0.25D) continue;
