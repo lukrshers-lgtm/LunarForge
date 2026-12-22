@@ -6,6 +6,7 @@ import com.example.lunarforge.module.render.PostShader;
 import com.example.lunarforge.module.setting.BoolSetting;
 import com.example.lunarforge.module.setting.NumberSetting;
 import net.minecraft.client.shader.Framebuffer;
+import org.apache.logging.log4j.LogManager;
 
 public final class ModuleColorSaturation extends Module {
     private static ModuleColorSaturation instance;
@@ -17,6 +18,7 @@ public final class ModuleColorSaturation extends Module {
     private final PostShader shader = new PostShader("color_saturation",
         new String[]{"float Hue", "float Brightness", "float Contrast", "float Saturation"});
     private Framebuffer scratch;
+    private boolean reportedStatus;
 
     public ModuleColorSaturation() {
         super("COLOR_SATURATION", false);
@@ -34,18 +36,31 @@ public final class ModuleColorSaturation extends Module {
 
     public static void postProcess(Framebuffer main) {
         final ModuleColorSaturation m = instance;
-        if (m == null || !m.isEnabled() || !PostShader.supported()) return;
+        if (m == null || !m.isEnabled()) return;
+        if (!PostShader.supported()) {
+            if (!m.reportedStatus) {
+                LogManager.getLogger("LunarForge").warn("Color Saturation is enabled, but framebuffer/shader support is unavailable.");
+                m.reportedStatus = true;
+            }
+            return;
+        }
         m.scratch = PostShader.match(m.scratch, main);
-        m.shader.applyInPlace(main, m.scratch, s -> {
+        boolean applied = m.shader.applyInPlace(main, m.scratch, s -> {
             s.set("Hue", m.uniform(m.hue));
             s.set("Saturation", m.uniform(m.saturation));
             s.set("Brightness", m.uniform(m.brightness));
             s.set("Contrast", m.uniform(m.contrast));
         });
+        if (!m.reportedStatus) {
+            LogManager.getLogger("LunarForge").info("Color Saturation render pass {} (saturation={}, grayscale={}).",
+                applied ? "applied" : "skipped", m.saturation.value(), m.grayscale.on());
+            m.reportedStatus = true;
+        }
     }
 
     @Override protected void onDisable() {
         shader.delete();
+        reportedStatus = false;
         if (scratch != null) { scratch.deleteFramebuffer(); scratch = null; }
     }
 }
