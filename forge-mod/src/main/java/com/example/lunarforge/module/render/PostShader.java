@@ -132,6 +132,16 @@ public final class PostShader {
         GL20.glUniform1i(location("DiffuseSampler"), 0);
         extraUnits = 0;
         if (pass != null) pass.uniforms(this);
+        // Render the fullscreen pass in normalized framebuffer coordinates. The
+        // caller may currently have the 3D world projection/model-view matrices
+        // active, so establish and restore our own 0..1 orthographic matrices.
+        GlStateManager.matrixMode(GL11.GL_PROJECTION);
+        GlStateManager.pushMatrix();
+        GlStateManager.loadIdentity();
+        GlStateManager.ortho(0, 1, 0, 1, -1, 1);
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
+        GlStateManager.pushMatrix();
+        GlStateManager.loadIdentity();
         Tessellator tess = Tessellator.getInstance();
         WorldRenderer wr = tess.getWorldRenderer();
         wr.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
@@ -140,6 +150,10 @@ public final class PostShader {
         wr.pos(1, 1, 0).endVertex();
         wr.pos(0, 1, 0).endVertex();
         tess.draw();
+        GlStateManager.popMatrix();
+        GlStateManager.matrixMode(GL11.GL_PROJECTION);
+        GlStateManager.popMatrix();
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
         GL20.glUseProgram(0);
         for (int i = 0; i < extraUnits; i++) {
             GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit + 2 + i);
