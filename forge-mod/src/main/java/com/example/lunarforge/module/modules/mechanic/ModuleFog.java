@@ -76,9 +76,8 @@ public final class ModuleFog extends Module {
         float start = event.fogMode == -1 ? 0.0f : far * 0.75f;
         GlStateManager.setFogStart(fogStart(f, start));
         GlStateManager.setFogEnd(fogEnd(f, far));
-        // Forge's RenderFogEvent is fired while vanilla is configuring fog.
-        // Cancel after applying our GL values so vanilla does not overwrite them.
-        event.setCanceled(true);
+        // RenderFogEvent is not cancelable in Forge 1.8.9; keep the GL values
+        // applied here without calling setCanceled(true).
     }
 
     private static float fogStart(float f, float start) {
