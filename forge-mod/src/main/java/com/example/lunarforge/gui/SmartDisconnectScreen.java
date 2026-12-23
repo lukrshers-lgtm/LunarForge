@@ -22,8 +22,15 @@ public final class SmartDisconnectScreen extends GuiScreen {
         this.pauseScreen = pauseScreen;
     }
 
-    private int left() { return (width - ART_WIDTH) / 2; }
-    private int top() { return (height - ART_HEIGHT) / 2; }
+    // The supplied PNG is 726x333. Scale it proportionally to fit smaller
+    // GUI resolutions without stretching or cropping the artwork.
+    private float scale() {
+        return Math.min(1.0F, Math.min((width * 0.86F) / ART_WIDTH, (height * 0.82F) / ART_HEIGHT));
+    }
+    private int drawWidth() { return Math.round(ART_WIDTH * scale()); }
+    private int drawHeight() { return Math.round(ART_HEIGHT * scale()); }
+    private int left() { return (width - drawWidth()) / 2; }
+    private int top() { return (height - drawHeight()) / 2; }
 
     @Override
     public void initGui() {
@@ -38,6 +45,8 @@ public final class SmartDisconnectScreen extends GuiScreen {
             byte[] png = Base64.getMimeDecoder().decode(new String(bytes.toByteArray(), "UTF-8").trim());
             BufferedImage image = ImageIO.read(new java.io.ByteArrayInputStream(png));
             if (image == null) throw new IllegalStateException("Smart Disconnect artwork is not a valid PNG");
+            if (image.getWidth() != ART_WIDTH || image.getHeight() != ART_HEIGHT)
+                throw new IllegalStateException("Unexpected Smart Disconnect artwork size: " + image.getWidth() + "x" + image.getHeight());
             texture = mc.getTextureManager().getDynamicTextureLocation("lunarforge_smart_disconnect", new DynamicTexture(image));
         } catch (Exception e) {
             throw new RuntimeException("Unable to load bundled Smart Disconnect artwork", e);
@@ -46,16 +55,20 @@ public final class SmartDisconnectScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        drawDefaultBackground();
+        // Do not draw the vanilla dimmed full-screen backdrop. The user's
+        // artwork is the only visual layer added by this screen.
         mc.getTextureManager().bindTexture(texture);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
         GL11.glColor4f(1F, 1F, 1F, 1F);
-        drawModalRectWithCustomSizedTexture(left(), top(), 0F, 0F, ART_WIDTH, ART_HEIGHT, ART_WIDTH, ART_HEIGHT);
+        drawModalRectWithCustomSizedTexture(left(), top(), 0F, 0F, drawWidth(), drawHeight(), ART_WIDTH, ART_HEIGHT);
     }
 
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws java.io.IOException {
         if (mouseButton != 0) return;
-        int x = mouseX - left(), y = mouseY - top();
+        float s = scale();
+        int x = Math.round((mouseX - left()) / s), y = Math.round((mouseY - top()) / s);
         if (x >= 65 && x <= 655 && y >= 184 && y <= 237) {
             continueDisconnect();
         } else if (x >= 65 && x <= 655 && y >= 248 && y <= 305) {
