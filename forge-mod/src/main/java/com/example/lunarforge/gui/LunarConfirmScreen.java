@@ -29,7 +29,6 @@ public final class LunarConfirmScreen extends GuiScreen {
     private float[] cancel() { return new float[]{width / 2.0f - 100.0f, height / 2.0f - 50.0f + 80.0f, 200.0f, 16.0f}; }
 
     @Override public void drawScreen(int mx, int my, float partialTicks) {
-        drawDefaultBackground();
         long now = System.currentTimeMillis();
         if (now - flip >= 2000L) { flip = now; red = !red; }
         float t = Math.min(1.0f, (now - flip) / 2000.0f);

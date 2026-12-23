@@ -47,8 +47,24 @@ public final class ClientEvents {
     public void onActionPerformed(GuiScreenEvent.ActionPerformedEvent.Pre event) {
         if (!features.get("general.smartDisconnect", "true").equalsIgnoreCase("true")) return;
         if (!(event.gui instanceof net.minecraft.client.gui.GuiIngameMenu) || event.button == null || event.button.id != 1) return;
+        final net.minecraft.client.gui.GuiScreen pauseMenu = (net.minecraft.client.gui.GuiScreen) event.gui;
         event.setCanceled(true);
-        Minecraft.getMinecraft().displayGuiScreen(new com.example.lunarforge.gui.SmartDisconnectScreen((net.minecraft.client.gui.GuiScreen) event.gui));
+        final Minecraft mc = Minecraft.getMinecraft();
+        mc.displayGuiScreen(new com.example.lunarforge.gui.LunarConfirmScreen("smartDisconnect", accepted -> {
+            if (!accepted) {
+                mc.displayGuiScreen(pauseMenu);
+                return;
+            }
+            try {
+                java.lang.reflect.Method action = pauseMenu.getClass().getDeclaredMethod(
+                    "actionPerformed", net.minecraft.client.gui.GuiButton.class);
+                action.setAccessible(true);
+                action.invoke(pauseMenu, new net.minecraft.client.gui.GuiButton(1, 0, 0, 0, 0, ""));
+            } catch (Exception e) {
+                mc.displayGuiScreen(pauseMenu);
+                throw new RuntimeException("Could not continue the vanilla disconnect action", e);
+            }
+        }));
     }
 
     @SubscribeEvent
