@@ -45,7 +45,7 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public void onActionPerformed(GuiScreenEvent.ActionPerformedEvent.Pre event) {
-        if (!features.get("general.smartDisconnect", "false").equalsIgnoreCase("true")) return;
+        if (!features.get("general.smartDisconnect", "true").equalsIgnoreCase("true")) return;
         if (!(event.gui instanceof net.minecraft.client.gui.GuiIngameMenu) || event.button == null || event.button.id != 1) return;
         event.setCanceled(true);
         Minecraft.getMinecraft().displayGuiScreen(new com.example.lunarforge.gui.SmartDisconnectScreen((net.minecraft.client.gui.GuiScreen) event.gui));
