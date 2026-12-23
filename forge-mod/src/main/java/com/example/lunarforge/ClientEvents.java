@@ -7,6 +7,7 @@ import com.example.lunarforge.splash.LunarSplash;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.client.event.GuiOpenEvent;
+import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -40,6 +41,14 @@ public final class ClientEvents {
         ClientRegistry.registerKeyBinding(emoteWheel);
         ClientRegistry.registerKeyBinding(stopEmote);
         KeyBinding.resetKeyBindingArrayAndHash();
+    }
+
+    @SubscribeEvent
+    public void onActionPerformed(GuiScreenEvent.ActionPerformedEvent.Pre event) {
+        if (!features.get("general.smartDisconnect", "false").equalsIgnoreCase("true")) return;
+        if (!(event.gui instanceof net.minecraft.client.gui.GuiIngameMenu) || event.button == null || event.button.id != 1) return;
+        event.setCanceled(true);
+        Minecraft.getMinecraft().displayGuiScreen(new com.example.lunarforge.gui.SmartDisconnectScreen((net.minecraft.client.gui.GuiScreen) event.gui));
     }
 
     @SubscribeEvent
