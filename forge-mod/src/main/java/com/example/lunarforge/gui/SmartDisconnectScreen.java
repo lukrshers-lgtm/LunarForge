@@ -3,12 +3,10 @@ package com.example.lunarforge.gui;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiYesNo;
 import net.minecraft.client.gui.GuiYesNoCallback;
-import net.minecraft.util.EnumChatFormatting;
 import org.lwjgl.input.Keyboard;
 
 /**
@@ -68,7 +66,7 @@ public final class SmartDisconnectScreen extends GuiScreen {
         drawRect(0, 0, width, height, 0x55000000);
 
         int panelWidth = 330;
-        int panelHeight = 142;
+        int panelHeight = 164;
         int left = width / 2 - panelWidth / 2;
         int top = height / 2 - panelHeight / 2;
 
@@ -89,7 +87,6 @@ public final class SmartDisconnectScreen extends GuiScreen {
         answered = true;
         boolean confirmed = button.id == 0;
         if (callback != null) callback.confirmClicked(confirmed, callbackId);
-        mc.displayGuiScreen(callback instanceof GuiScreen ? (GuiScreen) callback : null);
     }
 
     @Override
