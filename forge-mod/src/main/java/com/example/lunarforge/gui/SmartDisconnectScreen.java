@@ -35,7 +35,7 @@ public final class SmartDisconnectScreen extends GuiScreen {
             int read;
             while ((read = in.read(buffer)) != -1) bytes.write(buffer, 0, read);
             in.close();
-            byte[] png = Base64.getDecoder().decode(new String(bytes.toByteArray(), "UTF-8").trim());
+            byte[] png = Base64.getMimeDecoder().decode(new String(bytes.toByteArray(), "UTF-8").trim());
             BufferedImage image = ImageIO.read(new java.io.ByteArrayInputStream(png));
             if (image == null) throw new IllegalStateException("Smart Disconnect artwork is not a valid PNG");
             texture = mc.getTextureManager().getDynamicTextureLocation("lunarforge_smart_disconnect", new DynamicTexture(image));
