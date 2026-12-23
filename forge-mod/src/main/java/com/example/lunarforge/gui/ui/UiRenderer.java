@@ -998,6 +998,7 @@ public final class UiRenderer implements MenuCanvas {
             {"Use Simplified Emote Model","simplifiedEmoteModel","true"},{"Jams","jams","false"}},left,right,width,y);
         y=generalGroup("SPRAYS",new String[][]{{"Sprays","sprays","false"}},left,right,width,y);
         if(matches("Sprays Render Mode")){ enumRow("Sprays Render Mode",model.store.get("general.spraysRenderMode","Everyone"),"generalEnum:spraysRenderMode:Everyone|Friends|Self",left,y,width); y+=14; }
+        y=generalGroup("MISC",new String[][]{{"Smart Disconnect","smartDisconnect","false"}},left,right,width,y);
         y=generalGroup("INTERFACE",new String[][]{
             {"UI Transparency","uiTransparency","true"},{"Momentum scrolling","momentumScrolling","false"},
             {"Show Accessibility Cursors","showAccessibilityCursors","false"},{"Streamer Mode","streamerMode","false"}},left,right,width,y);
