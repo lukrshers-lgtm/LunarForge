@@ -45,7 +45,6 @@ public final class SmartDisconnectScreen extends GuiScreen {
             Method action = pauseScreen.getClass().getDeclaredMethod("actionPerformed", GuiButton.class);
             action.setAccessible(true);
             action.invoke(pauseScreen, new GuiButton(1, 0, 0, 0, 0, ""));
-            mc.displayGuiScreen(null);
         } catch (Exception e) {
             mc.displayGuiScreen(pauseScreen);
             throw new RuntimeException("Could not continue the vanilla disconnect action", e);
