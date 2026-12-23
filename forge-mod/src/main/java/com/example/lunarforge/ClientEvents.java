@@ -41,8 +41,12 @@ public final class ClientEvents {
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
         LunarSplash.finish();
-        if (event.gui instanceof net.minecraft.client.gui.GuiMainMenu)
+        if (event.gui instanceof net.minecraft.client.gui.GuiMainMenu) {
             event.gui = new com.example.lunarforge.gui.home.LunarHomeScreen(features, openMenu);
+        } else if (event.gui instanceof net.minecraft.client.gui.GuiYesNo
+                && SmartDisconnectScreen.isDisconnectConfirmation((net.minecraft.client.gui.GuiYesNo) event.gui)) {
+            event.gui = new SmartDisconnectScreen((net.minecraft.client.gui.GuiYesNo) event.gui);
+        }
     }
 
     @SubscribeEvent
