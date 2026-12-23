@@ -1,6 +1,18 @@
 package com.example.lunarforge.gui;
 
 import java.lang.reflect.Method;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.WorldRenderer;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.opengl.GL11;
@@ -14,6 +26,8 @@ public final class SmartDisconnectScreen extends GuiScreen {
     private static final int PANEL_WIDTH = 560;
     private static final int PANEL_HEIGHT = 250;
     private final GuiScreen pauseScreen;
+    private ResourceLocation smartDisconnectTexture;
+    private boolean textureAttempted;
 
     public SmartDisconnectScreen(GuiScreen pauseScreen) {
         this.pauseScreen = pauseScreen;
@@ -42,11 +56,14 @@ public final class SmartDisconnectScreen extends GuiScreen {
         int w = panelWidth();
         int h = panelHeight();
 
-        // Subtle layered border and dark glass-like panel.
-        drawRect(x - 2, y - 2, x + w + 2, y + h + 2, 0x553E4858);
-        drawRect(x, y, x + w, y + h, 0xE611151D);
-        drawRect(x, y, x + w, y + 3, 0xFF8B72D8);
-        drawRect(x + 1, y + 54, x + w - 1, y + 55, 0x553F4A5A);
+        // Draw the user's original RGBA PNG, fitted to this dialog only.
+        // Its alpha channel lets the game show through transparent pixels.
+        if (!drawUserAsset(x, y, w, h)) {
+            drawRect(x - 2, y - 2, x + w + 2, y + h + 2, 0x553E4858);
+            drawRect(x, y, x + w, y + h, 0xE611151D);
+            drawRect(x, y, x + w, y + 3, 0xFF8B72D8);
+            drawRect(x + 1, y + 54, x + w - 1, y + 55, 0x553F4A5A);
+        }
 
         // Crisp native Minecraft text, matching the supplied photo's copy.
         drawCenteredString(fontRendererObj, "Smart Disconnect Warning",
@@ -60,6 +77,46 @@ public final class SmartDisconnectScreen extends GuiScreen {
                 buttonWidth(), 36, "CANCEL", false);
 
         super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    private boolean drawUserAsset(int x, int y, int w, int h) {
+        if (!textureAttempted) {
+            textureAttempted = true;
+            try (InputStream stream = getClass().getResourceAsStream(
+                    "/assets/lunarforge/ui/smart_disconnect.png.b64")) {
+                if (stream == null) return false;
+                StringBuilder encoded = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) encoded.append(line.trim());
+                }
+                byte[] png = Base64.getMimeDecoder().decode(encoded.toString());
+                BufferedImage image = ImageIO.read(new java.io.ByteArrayInputStream(png));
+                if (image == null) return false;
+                smartDisconnectTexture = mc.getTextureManager().getDynamicTextureLocation(
+                        "lunarforge_smart_disconnect", new DynamicTexture(image));
+            } catch (Exception ignored) {
+                smartDisconnectTexture = null;
+            }
+        }
+        if (smartDisconnectTexture == null) return false;
+        mc.getTextureManager().bindTexture(smartDisconnectTexture);
+        GL11.glPushMatrix();
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        Tessellator tessellator = Tessellator.getInstance();
+        WorldRenderer renderer = tessellator.getWorldRenderer();
+        renderer.begin(7, DefaultVertexFormats.POSITION_TEX);
+        renderer.pos(x, y + h, zLevel).tex(0.0D, 1.0D).endVertex();
+        renderer.pos(x + w, y + h, zLevel).tex(1.0D, 1.0D).endVertex();
+        renderer.pos(x + w, y, zLevel).tex(1.0D, 0.0D).endVertex();
+        renderer.pos(x, y, zLevel).tex(0.0D, 0.0D).endVertex();
+        tessellator.draw();
+        GL11.glDisable(GL11.GL_BLEND);
+        GL11.glPopMatrix();
+        return true;
     }
 
     private void drawActionButton(int mouseX, int mouseY, int x, int y,
