@@ -1,6 +1,7 @@
 package com.example.lunarforge.gui;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.world.EnumDifficulty;
@@ -10,95 +11,133 @@ import org.lwjgl.input.Keyboard;
 import java.io.IOException;
 
 /**
- * Lunar-styled Host World screen for Forge 1.8.9.
- * Uses Minecraft's integrated-server LAN hosting API; Lunar's private hosting
- * and friends services are not available in this standalone Forge mod.
+ * Forge 1.8.9 implementation of Lunar's HostWorldScreen layout.
+ *
+ * Layout follows the reference screen: 256x272 popup, 30px side inset,
+ * two-column option rows, section labels, header close control, footer
+ * actions, and the original host-world option ordering. The hosting backend
+ * is Minecraft's integrated-server LAN API rather than Lunar's private
+ * online hosting service.
  */
 public final class HostWorldScreen extends LcuiPopupScreen {
     private final LunarGfx gfx = new LunarGfx("host-world");
     private GameType gameType = GameType.SURVIVAL;
     private EnumDifficulty difficulty = EnumDifficulty.NORMAL;
     private boolean allowCheats;
-    private int maxPlayers = 8;
+    private int maxPlayers = 12;
     private String status = "Only players on your local network can join.";
 
-    private static final int TEXT = 0xFFF2F2F2;
-    private static final int MUTED = 0xFF9B9B9B;
-    private static final int PANEL = 0xE6101010;
-    private static final int ROW = 0x302B2B2B;
-    private static final int ROW_HOVER = 0x55444444;
-    private static final int ACCENT = 0xFF35C9F4;
+    private static final float W = 256.0F;
+    private static final float H = 272.0F;
+    private static final float SIDE_INSET = 30.0F;
 
-    public HostWorldScreen(net.minecraft.client.gui.GuiScreen parent) {
-        super(parent, 348.0F, 274.0F);
+    private static final int WHITE = 0xFFF5F5F5;
+    private static final int MUTED = 0xFF999999;
+    private static final int PANEL = 0xF20D0D0D;
+    private static final int OPTION = 0x30202020;
+    private static final int OPTION_HOVER = 0x55444444;
+    private static final int ACCENT = 0xFF35C9F4;
+    private static final int RED = 0xFFE14D4D;
+
+    public HostWorldScreen(GuiScreen parent) {
+        super(parent, W, H);
+        this.popupContentTop = 27.0F;
     }
 
     @Override
     public void initGui() {
+        super.initGui();
         gfx.setScale(new ScaledResolution(mc).getScaleFactor());
     }
 
-    private float panelX() { return popupX; }
-    private float panelY() { return popupY; }
-    private boolean inside(float x, float y, float w, float h, int mx, int my) {
-        return mx >= x && my >= y && mx < x + w && my < y + h;
+    private float x() { return popupX; }
+    private float y() { return popupY; }
+
+    private boolean hit(float rx, float ry, float rw, float rh, int mx, int my) {
+        return isInsidePopup(rx, ry, rw, rh, mx, my);
     }
 
-    private void label(String value, float x, float y, int color) {
-        gfx.text(value, LunarGfx.ROBOTO_MEDIUM, 14, x, y, color);
+    private void text(String value, float px, float py, float size, int color) {
+        gfx.text(value, LunarGfx.ROBOTO_MEDIUM, size, px, py, color);
     }
 
-    private void centered(String value, float cx, float y, String font, float size, int color) {
-        gfx.text(value, font, size, cx - gfx.textWidth(value, font, size) / 2.0f, y, color);
+    private void centered(String value, float cx, float py, String font, float size, int color) {
+        gfx.text(value, font, size, cx - gfx.textWidth(value, font, size) / 2.0F, py, color);
     }
 
-    private void option(float x, float y, float w, String value, boolean hover) {
-        gfx.roundRect(x, y, w, 24, 4, hover ? ROW_HOVER : ROW);
-        gfx.roundOutline(x, y, w, 24, 4, 1, 0x30252525);
-        centered(value, x + w / 2.0f, y + 6, LunarGfx.ROBOTO_MEDIUM, 13, TEXT);
+    private void section(String value, float py) {
+        text(value.toUpperCase(), x() + SIDE_INSET, py, 10.0F, MUTED);
+        LunarGfx.rect(x() + SIDE_INSET, py + 12.0F, x() + W - SIDE_INSET, py + 12.5F, 0x303FFFFFF);
     }
 
-    private void actionButton(float x, float y, float w, String value, boolean primary, boolean hover) {
-        int fill = primary ? (hover ? 0xFF54D8FA : ACCENT) : (hover ? 0x55444444 : 0x302B2B2B);
-        gfx.roundRect(x, y, w, 25, 4, fill);
-        gfx.roundOutline(x, y, w, 25, 4, 1, primary ? 0x8055D9F7 : 0x40252525);
-        centered(value, x + w / 2.0f, y + 7, LunarGfx.ROBOTO_MEDIUM, 13, primary ? 0xFF101010 : TEXT);
+    private void option(String name, String value, float px, float py, float pw, int mx, int my) {
+        text(name, px, py + 1.0F, 10.0F, MUTED);
+        boolean hover = hit(px, py + 13.0F, pw, 19.0F, mx, my);
+        gfx.roundRect(px, py + 13.0F, pw, 19.0F, 3.0F, hover ? OPTION_HOVER : OPTION);
+        centered(value, px + pw / 2.0F, py + 18.0F, LunarGfx.ROBOTO_MEDIUM, 10.5F, WHITE);
+    }
+
+    private void footerButton(String value, float px, float py, float pw, boolean primary, boolean hover) {
+        int fill = primary ? (hover ? 0xFF5AD9F7 : ACCENT) : (hover ? 0x55444444 : 0x30202020);
+        gfx.roundRect(px, py, pw, 18.0F, 3.0F, fill);
+        gfx.roundOutline(px, py, pw, 18.0F, 3.0F, 0.7F, primary ? 0x8055D9F7 : 0x40555555);
+        centered(value, px + pw / 2.0F, py + 5.0F, LunarGfx.ROBOTO_MEDIUM, 10.0F, primary ? 0xFF111111 : WHITE);
     }
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
-        float x = panelX(), y = panelY(), w = 348, h = 274;
-        gfx.roundRect(x - 3, y - 3, w + 6, h + 6, 7, 0x30000000);
-        gfx.roundOutline(x, y, w, h, 6, 1, 0x50383838);
-        gfx.roundRect(x, y, w, h, 6, PANEL);
 
-        // Lunar-style title bar and separator.
-        gfx.roundRect(x + 1, y + 1, w - 2, 34, 5, 0x25FFFFFF);
-        centered("HOST WORLD", width / 2.0f, y + 12, LunarGfx.RALEWAY_EXTRABOLD, 19, TEXT);
-        LunarGfx.rect(x + 14, y + 39, x + w - 14, y + 39.5f, 0x30FFFFFF);
+        float px = x(), py = y();
+        gfx.roundRect(px - 1.0F, py, W + 2.0F, H, 4.0F, 0x50000000);
+        gfx.roundRect(px, py, W, H, 4.0F, PANEL);
+        gfx.roundOutline(px, py, W, H, 4.0F, 0.8F, 0x50383838);
 
-        float left = x + 18, right = x + 176, rowW = 154;
-        String[] names = {"Game Mode", "Difficulty", "Allow Cheats", "Max Players"};
-        String[] values = {gameType.getName(), difficultyName(), allowCheats ? "Enabled" : "Disabled", String.valueOf(maxPlayers)};
-        for (int i = 0; i < names.length; i++) {
-            float ry = y + 52 + i * 34;
-            label(names[i], left, ry + 6, MUTED);
-            if (i < 3) {
-                option(right, ry, rowW, values[i], inside(right, ry, rowW, 24, mouseX, mouseY));
-            } else {
-                option(right, ry, 94, values[i] + " players", false);
-                actionButton(right + 98, ry, 26, "-", false, inside(right + 98, ry, 26, 24, mouseX, mouseY));
-                actionButton(right + 128, ry, 26, "+", false, inside(right + 128, ry, 26, 24, mouseX, mouseY));
-            }
-        }
+        // Header proportions and separators follow LcuiPopupScreen.
+        gfx.roundRect(px + 1.0F, py + 1.0F, W - 2.0F, 23.0F, 3.0F, 0x18000000);
+        centered("HOST WORLD", px + W / 2.0F, py + 7.0F,
+            LunarGfx.RALEWAY_EXTRABOLD, 13.0F, WHITE);
+        centered("×", px + W - 13.0F, py + 5.0F,
+            LunarGfx.ROBOTO_MEDIUM, 16.0F,
+            hit(px + W - 23.0F, py + 2.0F, 21.0F, 20.0F, mouseX, mouseY) ? WHITE : MUTED);
 
-        centered(status, width / 2.0f, y + 194, LunarGfx.ROBOTO_LIGHT, 11, status.startsWith("Could") || status.startsWith("Minecraft") ? 0xFFFF7777 : MUTED);
-        LunarGfx.rect(x + 14, y + 214, x + w - 14, y + 214.5f, 0x30FFFFFF);
-        actionButton(x + 18, y + 232, 146, "BACK", false, inside(x + 18, y + 232, 146, 25, mouseX, mouseY));
-        actionButton(x + 184, y + 232, 146, "START LAN WORLD", true, inside(x + 184, y + 232, 146, 25, mouseX, mouseY));
+        float colW = (W - SIDE_INSET * 2.0F - 8.0F) / 2.0F;
+        float left = px + SIDE_INSET;
+        float right = left + colW + 8.0F;
+
+        section("World Options", py + 31.0F);
+        option("Allow Cheats", allowCheats ? "On" : "Off", left, py + 48.0F, colW, mouseX, mouseY);
+        option("Game Mode", gameModeName(), right, py + 48.0F, colW, mouseX, mouseY);
+        option("Difficulty", difficultyName(), left, py + 85.0F, colW, mouseX, mouseY);
+        option("Max Players", String.valueOf(maxPlayers), right, py + 85.0F, colW, mouseX, mouseY);
+
+        section("Privacy Settings", py + 126.0F);
+        // Standalone Forge hosting uses Minecraft LAN sharing. Lunar's
+        // Friends/Invite-only visibility options require Lunar's online service.
+        option("World Privacy", "LAN Only", left, py + 143.0F, colW, mouseX, mouseY);
+        option("Network", "Local Network", right, py + 143.0F, colW, mouseX, mouseY);
+
+        centered(status, px + W / 2.0F, py + 198.0F, LunarGfx.ROBOTO_LIGHT, 8.5F,
+            status.startsWith("Could") || status.startsWith("Minecraft") ? RED : MUTED);
+
+        LunarGfx.rect(px + SIDE_INSET, py + 221.0F, px + W - SIDE_INSET, py + 221.5F, 0x303FFFFFF);
+        float buttonY = py + H - 22.0F;
+        float buttonW = colW + 3.0F;
+        footerButton("CLOSE", left, buttonY,
+            buttonW, false, hit(left, buttonY, buttonW, 18.0F, mouseX, mouseY));
+        footerButton("HOST WORLD", right, buttonY,
+            buttonW, true, hit(right, buttonY, buttonW, 18.0F, mouseX, mouseY));
 
         super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    private String gameModeName() {
+        switch (gameType) {
+            case CREATIVE: return "Creative";
+            case ADVENTURE: return "Adventure";
+            case SPECTATOR: return "Spectator";
+            default: return "Survival";
+        }
     }
 
     private String difficultyName() {
@@ -114,23 +153,29 @@ public final class HostWorldScreen extends LcuiPopupScreen {
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
         super.mouseClicked(mouseX, mouseY, mouseButton);
         if (mouseButton != 0) return;
-        float x = panelX(), y = panelY(), right = x + 176;
-        if (inside(x + 18, y + 232, 146, 25, mouseX, mouseY)) {
+
+        float px = x(), py = y();
+        float colW = (W - SIDE_INSET * 2.0F - 8.0F) / 2.0F;
+        float left = px + SIDE_INSET;
+        float right = left + colW + 8.0F;
+        float buttonY = py + H - 22.0F;
+        float buttonW = colW + 3.0F;
+
+        if (hit(px + W - 23.0F, py + 2.0F, 21.0F, 20.0F, mouseX, mouseY)
+            || hit(left, buttonY, buttonW, 18.0F, mouseX, mouseY)) {
             returnToParent();
-        } else if (inside(x + 184, y + 232, 146, 25, mouseX, mouseY)) {
+        } else if (hit(right, buttonY, buttonW, 18.0F, mouseX, mouseY)) {
             startHosting();
-        } else if (inside(right, y + 52, 154, 24, mouseX, mouseY)) {
+        } else if (hit(left, py + 61.0F, colW, 19.0F, mouseX, mouseY)) {
+            allowCheats = !allowCheats;
+        } else if (hit(right, py + 61.0F, colW, 19.0F, mouseX, mouseY)) {
             GameType[] modes = {GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE, GameType.SPECTATOR};
             gameType = modes[(indexOf(modes, gameType) + 1) % modes.length];
-        } else if (inside(right, y + 86, 154, 24, mouseX, mouseY)) {
+        } else if (hit(left, py + 98.0F, colW, 19.0F, mouseX, mouseY)) {
             EnumDifficulty[] values = {EnumDifficulty.PEACEFUL, EnumDifficulty.EASY, EnumDifficulty.NORMAL, EnumDifficulty.HARD};
             difficulty = values[(indexOf(values, difficulty) + 1) % values.length];
-        } else if (inside(right, y + 120, 154, 24, mouseX, mouseY)) {
-            allowCheats = !allowCheats;
-        } else if (inside(right + 98, y + 154, 26, 24, mouseX, mouseY)) {
-            maxPlayers = Math.max(2, maxPlayers - 1);
-        } else if (inside(right + 128, y + 154, 26, 24, mouseX, mouseY)) {
-            maxPlayers = Math.min(20, maxPlayers + 1);
+        } else if (hit(right, py + 98.0F, colW, 19.0F, mouseX, mouseY)) {
+            maxPlayers = maxPlayers >= 20 ? 2 : maxPlayers + 1;
         }
     }
 
@@ -175,5 +220,4 @@ public final class HostWorldScreen extends LcuiPopupScreen {
         gfx.release();
         super.onGuiClosed();
     }
-
 }
