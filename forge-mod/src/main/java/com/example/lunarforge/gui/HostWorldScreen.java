@@ -67,7 +67,7 @@ public final class HostWorldScreen extends LcuiPopupScreen {
 
     private void section(String value, float py) {
         text(value.toUpperCase(), x() + SIDE_INSET, py, 10.0F, MUTED);
-        LunarGfx.rect(x() + SIDE_INSET, py + 12.0F, x() + W - SIDE_INSET, py + 12.5F, 0x303FFFFFF);
+        LunarGfx.rect(x() + SIDE_INSET, py + 12.0F, x() + W - SIDE_INSET, py + 12.5F, 0x30FFFFFF);
     }
 
     private void option(String name, String value, float px, float py, float pw, int mx, int my) {
@@ -120,7 +120,7 @@ public final class HostWorldScreen extends LcuiPopupScreen {
         centered(status, px + W / 2.0F, py + 198.0F, LunarGfx.ROBOTO_LIGHT, 8.5F,
             status.startsWith("Could") || status.startsWith("Minecraft") ? RED : MUTED);
 
-        LunarGfx.rect(px + SIDE_INSET, py + 221.0F, px + W - SIDE_INSET, py + 221.5F, 0x303FFFFFF);
+        LunarGfx.rect(px + SIDE_INSET, py + 221.0F, px + W - SIDE_INSET, py + 221.5F, 0x30FFFFFF);
         float buttonY = py + H - 22.0F;
         float buttonW = colW + 3.0F;
         footerButton("CLOSE", left, buttonY,
