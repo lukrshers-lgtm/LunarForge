@@ -175,19 +175,20 @@ public final class ModuleNameTags extends Module {
         final float screenHeight = resolution.getScaledHeight();
         final float fov = Math.max(30.0F, Math.min(110.0F, mc.gameSettings.fovSetting));
         final double focalLength = (screenWidth * 0.5D) / Math.tan(Math.toRadians(fov * 0.5D));
-        // Use RenderManager's active camera yaw (it is flipped for front-facing
-        // third person), while deliberately ignoring camera pitch. This keeps
-        // labels vertically stable when the player looks up/down and prevents
-        // the pitch from pushing every label beyond the screen edge.
+        // Use the active camera basis, including its pitch. Third-person-front
+        // has a camera position/orientation distinct from the player body.
         final net.minecraft.client.renderer.entity.RenderManager renderManager = mc.getRenderManager();
         final double yawRadians = Math.toRadians(renderManager.playerViewY);
+        final double pitchRadians = Math.toRadians(renderManager.playerViewX);
         final double rightX = Math.cos(yawRadians);
         final double rightZ = Math.sin(yawRadians);
         final double forwardX = -Math.sin(yawRadians);
         final double forwardZ = Math.cos(yawRadians);
         final double cameraX = renderManager.viewerPosX;
+        final double cameraY = renderManager.viewerPosY;
         final double cameraZ = renderManager.viewerPosZ;
-        final double anchorY = EspRenderUtil.lerpDouble(viewEntity.posY, viewEntity.lastTickPosY, partialTicks);
+        final double cosPitch = Math.cos(pitchRadians);
+        final double sinPitch = Math.sin(pitchRadians);
 
         EspRenderUtil.withOverlay(new Runnable() {
             @Override public void run() {
@@ -204,19 +205,20 @@ public final class ModuleNameTags extends Module {
                     double entityX = EspRenderUtil.lerpDouble(entity.posX, entity.lastTickPosX, partialTicks);
                     double entityY = EspRenderUtil.lerpDouble(entity.posY, entity.lastTickPosY, partialTicks);
                     double entityZ = EspRenderUtil.lerpDouble(entity.posZ, entity.lastTickPosZ, partialTicks);
-                    // Horizontal projection follows the active camera location and yaw,
-                    // including third-person-front mode. Vertical placement is anchored
-                    // to the player's interpolated world Y and intentionally ignores pitch.
+                    // Project relative to the actual third-person camera, not the
+                    // player's body. Applying pitch to camera-space depth/up prevents
+                    // the nametag from drifting or flipping as view 2 looks vertically.
                     double dx = entityX - cameraX;
-                    double dz = entityZ - cameraZ;
-                    double dy = entityY - anchorY + entity.getEyeHeight()
+                    double dy = entityY - cameraY + entity.getEyeHeight()
                             + (entity.isSneaking() ? 0.225D : 0.4D);
-                    double depth = dx * forwardX + dz * forwardZ;
+                    double dz = entityZ - cameraZ;
+                    double horizontalDepth = dx * forwardX + dz * forwardZ;
+                    double depth = horizontalDepth * cosPitch + dy * sinPitch;
                     if (depth <= 0.25D) continue;
                     double side = dx * rightX + dz * rightZ;
+                    double cameraUp = dy * cosPitch - horizontalDepth * sinPitch;
                     float screenX = (float) (screenWidth * 0.5D + side * focalLength / depth);
-                    // Deliberately omit camera pitch: vertical placement is stable while looking up/down.
-                    float screenY = (float) (screenHeight * 0.5D - dy * focalLength / depth);
+                    float screenY = (float) (screenHeight * 0.5D - cameraUp * focalLength / depth);
                     if (screenX < -256.0F || screenX > screenWidth + 256.0F
                             || screenY < -256.0F || screenY > screenHeight + 256.0F) continue;
 
