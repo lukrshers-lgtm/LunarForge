@@ -44,7 +44,7 @@ final class LockerStyle {
     static BufferedImage icon(String path) {
         BufferedImage img = ICONS.get(path);
         if (img == null) {
-            try (InputStream in = LockerStyle.class.getResourceAsStream("/assets/lunarforge/ui/locker/" + path)) {
+            try (InputStream in = LockerStyle.class.getResourceAsStream("/assets/lunarforge/ui/" + (path.equals("santa.png") ? "" : "locker/") + path)) {
                 img = in == null ? null : ImageIO.read(in);
             } catch (Exception ignored) { }
             if (img == null) img = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
