@@ -139,21 +139,25 @@ public final class WaypointManager {
             float scale = 0.02666667F;
             GlStateManager.scale(-scale, -scale, scale);
             int distance = (int)Math.round(mc.thePlayer.getDistance(point.x, point.y, point.z));
-            String label = point.name + " " + EnumChatFormatting.GRAY + distance + "m";
+            String label = point.name + " [" + distance + "m]";
             int width = mc.fontRendererObj.getStringWidth(label);
             GlStateManager.disableLighting();
             GlStateManager.depthMask(false);
             GlStateManager.disableDepth();
-            float fade = Math.max(0.18F, Math.min(1.0F, 1.0F - distance / 250.0F));
-            int alpha = (int)(150.0F * fade);
-            int background = (alpha << 24) | 0x000B0D12;
-            int border = ((int)(190.0F * fade) << 24) | 0x0055AFFF;
-            net.minecraft.client.gui.Gui.drawRect(-width / 2 - 4, -3, width / 2 + 4, 11, background);
-            net.minecraft.client.gui.Gui.drawRect(-width / 2 - 4, -3, width / 2 + 4, -2, border);
-            net.minecraft.client.gui.Gui.drawRect(-width / 2 - 4, 10, width / 2 + 4, 11, border);
-            net.minecraft.client.gui.Gui.drawRect(-width / 2 - 4, -3, -width / 2 - 3, 11, border);
-            net.minecraft.client.gui.Gui.drawRect(width / 2 + 3, -3, width / 2 + 4, 11, border);
-            mc.fontRendererObj.drawString(label, -width / 2, 0, 0xFFFFFFFF, true);
+            // Port of Lunar's waypoint HUD label: a soft, distance-faded
+            // translucent box with optional half-pixel outline, not a custom blue panel.
+            float fade = Math.max(0.0F, Math.min(1.0F, distance / 10.0F - 0.4F));
+            int backgroundAlpha = (int)(0.4F * fade * 255.0F);
+            int textAlpha = (int)Math.max(4.0F, fade * 255.0F);
+            int background = (backgroundAlpha << 24);
+            int textColor = (textAlpha << 24) | 0x00FFFFFF;
+            int padding = 4;
+            int left = -width / 2 - padding;
+            int top = -padding;
+            int boxWidth = width + padding * 2;
+            int boxHeight = 8 + padding * 2;
+            net.minecraft.client.gui.Gui.drawRect(left, top, left + boxWidth, top + boxHeight, background);
+            mc.fontRendererObj.drawString(label, -width / 2, 0, textColor, false);
             GlStateManager.enableDepth();
             GlStateManager.depthMask(true);
             GlStateManager.enableLighting();
