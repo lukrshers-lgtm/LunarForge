@@ -26,6 +26,7 @@ public final class HostWorldScreen extends LcuiPopupScreen {
     private boolean allowCheats;
     private int maxPlayers = 12;
     private String status = "Only players on your local network can join.";
+    private TextLabelWidget statusWidget;
 
     private static final float W = 256.0F;
     private static final float H = 272.0F;
@@ -48,6 +49,19 @@ public final class HostWorldScreen extends LcuiPopupScreen {
     public void initGui() {
         super.initGui();
         gfx.setScale(new ScaledResolution(mc).getScaleFactor());
+        clearWidgets();
+        addWidget(new TextLabelWidget(gfx, "HOST WORLD", popupX, popupY + 7.0F, W, 18.0F,
+            LunarGfx.RALEWAY_EXTRABOLD, 13.0F, WHITE, TextLabelWidget.Alignment.CENTER));
+        addWidget(new TextLabelWidget(gfx, "WORLD OPTIONS", popupX + SIDE_INSET, popupY + 31.0F,
+            W - SIDE_INSET * 2.0F, 12.0F, LunarGfx.ROBOTO_MEDIUM, 10.0F, MUTED,
+            TextLabelWidget.Alignment.LEFT));
+        addWidget(new TextLabelWidget(gfx, "PRIVACY SETTINGS", popupX + SIDE_INSET, popupY + 126.0F,
+            W - SIDE_INSET * 2.0F, 12.0F, LunarGfx.ROBOTO_MEDIUM, 10.0F, MUTED,
+            TextLabelWidget.Alignment.LEFT));
+        statusWidget = new TextLabelWidget(gfx, status, popupX + 8.0F, popupY + 198.0F,
+            W - 16.0F, 12.0F, LunarGfx.ROBOTO_LIGHT, 8.5F, MUTED,
+            TextLabelWidget.Alignment.CENTER);
+        addWidget(statusWidget);
     }
 
     private float x() { return popupX; }
@@ -66,7 +80,6 @@ public final class HostWorldScreen extends LcuiPopupScreen {
     }
 
     private void section(String value, float py) {
-        text(value.toUpperCase(), x() + SIDE_INSET, py, 10.0F, MUTED);
         LunarGfx.rect(x() + SIDE_INSET, py + 12.0F, x() + W - SIDE_INSET, py + 12.5F, 0x30FFFFFF);
     }
 
