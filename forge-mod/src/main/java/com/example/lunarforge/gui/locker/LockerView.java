@@ -163,7 +163,8 @@ final class LockerView {
 
     private void sidebar() {
         icon(g, "logo.png", 16, 19.5f, 24, 24, 0, 1);
-        text(g, "Locker", 48, 16, 700, 24, SPACE_12);
+        if (com.example.lunarforge.gui.ui.UiModel.generalFlag("santaHat", false)) icon(g, "santa.png", 34, 9, 20, 20, 0, 1);
+        text(g, "Locker", 56, 16, 700, 24, SPACE_12);
 
         float top = 63, listH = h - 16 - top;
         Shape clip = g.getClip();
