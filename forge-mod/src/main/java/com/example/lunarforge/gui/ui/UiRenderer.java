@@ -891,56 +891,92 @@ public final class UiRenderer implements MenuCanvas {
     }
 
     private void waypoints() {
-        float panelX = 110, panelY = 89.5f, panelW = 377, panelH = 190;
-        int count = com.example.lunarforge.waypoint.WaypointManager.currentServerCount();
+        // Native Forge rendering of Lunar's Navigator layout. All imagery is
+        // loaded from LunarForge's existing Lunar-sourced resource tree.
+        final float x = 110, y = 42, w = 377, h = 245;
+        final float sideW = 91, mainX = x + sideW + 1, mainW = w - sideW - 1;
+        final int count = com.example.lunarforge.waypoint.WaypointManager.currentServerCount();
 
-        section("Waypoints", 69.5f);
-        text(count + (count == 1 ? " saved location" : " saved locations"), light, 6.5f, 118, 72.5f, 0xFF929292);
-        button(421, 66.5f, 66, 16, "ADD WAYPOINT", "waypointAdd", false, 1, "Save your current location as a waypoint");
+        fill(x, y, w, h, 5, 0xF214151C);
+        ring(x, y, w, h, 5, 0x20FFFFFF);
+        fill(x, y, w, 27, 5, 0xFF1C1F29, true, true, false, false);
+        rect(x, y + 27, w, .5f, 0x203D414C);
+        tinted("icons/features/waypoints-20x20.png", x + 10, y + 6, 14, 14, 0xDFFFFFFF);
+        text("Navigator", medium, 8, x + 30, y + 8, 0xFFF4F5F8);
+        text(String.valueOf(count), medium, 6, x + 85, y + 10, 0xFF858B99);
+        button(x + w - 76, y + 5, 68, 17, "ADD WAYPOINT", "waypointAdd", false, 1, "Save your current location");
 
-        fill(panelX, panelY, panelW, panelH, 5, 0x18000000);
-        ring(panelX, panelY, panelW, panelH, 5, 0x18FFFFFF);
+        // Original Navigator's left navigation rail: location scope and
+        // dimension entries. The current Forge bridge exposes this server's
+        // waypoint collection, so unavailable remote scopes are not fabricated.
+        fill(x, y + 28, sideW, h - 28, 0, 0x40101218, false, false, true, false);
+        rect(x + sideW, y + 28, .5f, h - 28, 0x203D414C);
+        text("LOCATIONS", bold, 5, x + 10, y + 42, 0xFF777F90);
+        fill(x + 6, y + 51, sideW - 12, 22, 3, 0x303C83C8);
+        tinted("icons/compass-modern.png", x + 11, y + 56, 12, 12, 0xFF76B9FF);
+        text("Current server", medium, 5.5f, x + 27, y + 59, 0xFFE4EAF4);
+        text("DIMENSIONS", bold, 5, x + 10, y + 86, 0xFF777F90);
+        tinted("icons/round-compass.png", x + 11, y + 98, 10, 10, 0xFF929BAA);
+        text("Current world", light, 5.5f, x + 26, y + 100, 0xFFB8BFCC);
+        text("GROUPS", bold, 5, x + 10, y + 127, 0xFF777F90);
+        text("Default", medium, 5.5f, x + 26, y + 141, 0xFFB8BFCC);
+        fill(x + 11, y + 139, 8, 8, 2, 0xFF55AFFF);
+
+        // Main Navigator pane: search/filter row and scrollable waypoint cards.
+        search(mainX + 9, y + 38, mainW - 18, 19);
+        tinted("icons/assets/magnifying-glass-12x12.png", mainX + 17, y + 44, 8, 8, 0xFF929BAA);
+        text("SORT", bold, 4.8f, mainX + mainW - 48, y + 44, 0xFF858B99);
+        iconButton(mainX + mainW - 23, y + 40, 14, 14, "icons/sort_icons/alphabetical.png", "sort", "Change waypoint sorting");
+
+        final float listX = mainX + 8, listY = y + 64, listW = mainW - 16, listH = h - 73;
+        fill(listX, listY, listW, listH, 3, 0x28101218);
+        ring(listX, listY, listW, listH, 3, 0x142FFFFFFF);
         if (count == 0) {
-            centered("No waypoints saved for this server yet.", light, 7, panelX + panelW / 2f, panelY + 78, 0xFFD0D0D0);
-            centered("Use ADD WAYPOINT to save your current location.", light, 6, panelX + panelW / 2f, panelY + 91, 0xFF888888);
+            tinted("icons/compass-modern.png", mainX + mainW / 2 - 13, listY + 43, 26, 26, 0xFF596273);
+            centered("No waypoints found", medium, 7, mainX + mainW / 2, listY + 80, 0xFFE0E3EA);
+            centered("Save a location to see it here.", light, 5.5f, mainX + mainW / 2, listY + 94, 0xFF858B99);
+            button(mainX + mainW / 2 - 39, listY + 111, 78, 17, "ADD WAYPOINT", "waypointAdd", false, 1, "Create a waypoint");
             model.scroller.offset = 0;
-            model.scroller.content = panelH;
-            model.scroller.height = panelH;
-            scrollTop = panelY; scrollHeight = panelH;
+            model.scroller.content = listH;
+            model.scroller.height = listH;
+            scrollTop = listY; scrollHeight = listH;
             return;
         }
 
-        float rowHeight = 33, content = count * rowHeight;
+        final float rowH = 35, content = count * rowH;
         model.scroller.content = content;
-        model.scroller.height = panelH - 8;
+        model.scroller.height = listH - 4;
         model.scroller.clamp();
-        scrollTop = panelY + 4;
-        scrollHeight = panelH - 8;
+        scrollTop = listY + 2;
+        scrollHeight = listH - 4;
         contentHeight = content;
         maxScroll = Math.max(0, content - scrollHeight);
-
         Shape oldClip = g.getClip();
-        g.clip(new Rectangle2D.Float(panelX + 2, panelY + 2, panelW - 8, panelH - 4));
+        g.clip(new Rectangle2D.Float(listX + 1, listY + 1, listW - 2, listH - 2));
         for (int i = 0; i < count; i++) {
-            float y = panelY + 4 + i * rowHeight - model.scroller.offset;
-            if (y + 29 < panelY || y > panelY + panelH) continue;
-            boolean over = hover(panelX + 5, y, panelW - 14, 29);
+            float rowY = listY + 2 + i * rowH - model.scroller.offset;
+            if (rowY + 32 < listY || rowY > listY + listH) continue;
+            boolean over = hover(listX + 3, rowY, listW - 6, 31);
             int accent = com.example.lunarforge.waypoint.WaypointManager.currentServerColor(i);
-            fill(panelX + 5, y, panelW - 14, 29, 4, fadeColor("waypointRow:" + i, over, 0x1EFFFFFF, 0x35FFFFFF));
-            ring(panelX + 5, y, panelW - 14, 29, 4, 0x14FFFFFF);
-            fill(panelX + 11, y + 9, 3, 11, 1, accent);
-            String name = com.example.lunarforge.waypoint.WaypointManager.currentServerName(i);
-            String position = com.example.lunarforge.waypoint.WaypointManager.currentServerPosition(i);
-            text(fit(name, medium, 7, 245), medium, 7, panelX + 21, y + 5, 0xFFE5E5E5);
-            text(position, light, 5.5f, panelX + 21, y + 17, 0xFF929292);
-
-            button(panelX + 275, y + 7, 34, 14, "EDIT", "waypointEdit:" + i, false, 1, "Edit this waypoint");
+            fill(listX + 3, rowY, listW - 6, 31, 3,
+                fadeColor("navigatorWaypoint:" + i, over, 0xFF20232D, 0xFF292F3B));
+            fill(listX + 3, rowY, 2, 31, 1, accent);
+            text(fit(com.example.lunarforge.waypoint.WaypointManager.currentServerName(i), medium, 6.2f, 142),
+                medium, 6.2f, listX + 11, rowY + 5, 0xFFF0F2F6);
+            text(com.example.lunarforge.waypoint.WaypointManager.currentServerPosition(i),
+                light, 4.7f, listX + 11, rowY + 18, 0xFF929BAA);
             boolean visible = com.example.lunarforge.waypoint.WaypointManager.currentServerVisible(i);
-            button(panelX + 312, y + 7, 34, 14, visible ? "HIDE" : "SHOW", "waypointVisible:" + i, visible, 0, visible ? "Hide this waypoint" : "Show this waypoint");
-            button(panelX + 349, y + 7, 24, 14, "DEL", "waypointDelete:" + i, false, 0, "Delete this waypoint");
+            tinted("icons/eye-24.png", listX + listW - 49, rowY + 9, 11, 11,
+                visible ? 0xFF9EABB9 : 0xFF555D69);
+            hitClip(listX + listW - 52, rowY + 4, 18, 23, "waypointVisible:" + i,
+                visible ? "Hide waypoint" : "Show waypoint");
+            iconButton(listX + listW - 30, rowY + 8, 13, 13,
+                "icons/pencil-24.png", "waypointEdit:" + i, "Edit waypoint");
+            hitClip(listX + listW - 15, rowY + 4, 13, 23, "waypointDelete:" + i, "Delete waypoint");
+            tinted("icons/cross.png", listX + listW - 13, rowY + 10, 8, 8, 0xFFB36D78);
         }
         g.setClip(oldClip);
-        scrollbar(481);
+        scrollbar(listX + listW - 4);
     }
 
     private void settings() {
