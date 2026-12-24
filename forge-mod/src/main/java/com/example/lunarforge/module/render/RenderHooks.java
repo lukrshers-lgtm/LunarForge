@@ -1,5 +1,6 @@
 package com.example.lunarforge.module.render;
 
+import com.example.lunarforge.module.modules.visual.ModuleColorSaturation;
 import com.example.lunarforge.module.modules.visual.ModuleMenuBlur;
 import com.example.lunarforge.module.modules.visual.ModuleMotionBlur;
 import net.minecraft.client.Minecraft;
@@ -12,6 +13,7 @@ public final class RenderHooks {
     public static void postProcess(float partialTicks) {
         if (!OpenGlHelper.isFramebufferEnabled()) return;
         Framebuffer main = Minecraft.getMinecraft().getFramebuffer();
+        ModuleColorSaturation.postProcess(main);
         ModuleMotionBlur.postProcess(main);
         ModuleMenuBlur.postProcess(main);
         main.bindFramebuffer(true);
