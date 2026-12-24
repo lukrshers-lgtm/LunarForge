@@ -48,7 +48,10 @@ public final class UiRenderer implements MenuCanvas {
         try (InputStream stream = resource("fonts/" + file)) { return Font.createFont(Font.TRUETYPE_FONT, stream); }
         catch (Exception e) { throw new IllegalStateException("Missing original Lunar font: " + file, e); }
     }
-    private InputStream resource(String path) { return UiRenderer.class.getResourceAsStream("/assets/lunarforge/ui/" + path); }
+    private InputStream resource(String path) {
+        String root = path.startsWith("textures/") ? "/assets/lunarforge/" : "/assets/lunarforge/ui/";
+        return UiRenderer.class.getResourceAsStream(root + path);
+    }
     public BufferedImage render(UiModel state, float mouseX, float mouseY, int rasterScale, boolean cursor) {
         this.rasterScale = rasterScale; model = state; mx = mouseX; my = mouseY; blink = cursor; hits.clear(); maxScroll = 0; contentHeight = 0; animating = false;
         shownWidgets.clear();
@@ -103,8 +106,8 @@ public final class UiRenderer implements MenuCanvas {
         fill(0, 42, 105, 233, 8, 0x20000000, false, true, false, true);
         // Render the Right Shift menu branding as separate elements so the
         // Lunar+ locker colours affect the actual logo and "Lunar Client" text.
-        tinted("icons/assets/logo-22x22.png", 9, 7, 18, 18, LunarPlusSettings.logoColor());
-        text("Lunar Client", light, 8, 30, 11, LunarPlusSettings.textColor());
+        tinted("textures/logo/logo-100x100.png", 8, 6, 20, 20, LunarPlusSettings.logoColor());
+        text("Lunar Client", light, 8, 31, 11, LunarPlusSettings.textColor());
         String[] tabs = {"MODS", "SETTINGS", "WAYPOINTS"};
         float total = 0;
         for (String s : tabs) total += width(spaced(lang(s)), bold, 7) + 16 + 8;
