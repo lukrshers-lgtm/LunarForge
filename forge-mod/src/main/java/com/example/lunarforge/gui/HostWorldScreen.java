@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraft.server.management.ServerConfigurationManager;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.WorldSettings;
 import org.lwjgl.input.Keyboard;
@@ -210,7 +211,7 @@ public final class HostWorldScreen extends LcuiPopupScreen {
             return;
         }
         try {
-            ReflectionHelper.setPrivateValue(server.getConfigurationManager().getClass(), server.getConfigurationManager(), Integer.valueOf(maxPlayers), "maxPlayers", "field_72405_c");
+            ReflectionHelper.setPrivateValue(ServerConfigurationManager.class, server.getConfigurationManager(), Integer.valueOf(maxPlayers), "maxPlayers", "field_72405_c");
             server.setDifficultyForAllWorlds(difficulty);
             String port = server.shareToLAN(gameType, allowCheats);
             if (port != null) {
