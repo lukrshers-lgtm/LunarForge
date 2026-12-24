@@ -49,33 +49,6 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onPauseMenuInit(GuiScreenEvent.InitGuiEvent.Post event) {
-        if (!(event.gui instanceof net.minecraft.client.gui.GuiIngameMenu)) return;
-        Minecraft mc = Minecraft.getMinecraft();
-        if (!mc.isSingleplayer() || mc.getIntegratedServer() == null) return;
-
-        event.buttonList.add(new net.minecraft.client.gui.GuiButton(
-            112,
-            event.gui.width / 2 - 100,
-            event.gui.height / 4 + 144,
-            200,
-            20,
-            "Host World"
-        ));
-    }
-
-    @SubscribeEvent
-    public void onHostWorldButton(GuiScreenEvent.ActionPerformedEvent.Pre event) {
-        if (!(event.gui instanceof net.minecraft.client.gui.GuiIngameMenu)
-            || event.button == null || event.button.id != 112) return;
-
-        event.setCanceled(true);
-        Minecraft.getMinecraft().displayGuiScreen(
-            new com.example.lunarforge.gui.HostWorldScreen((net.minecraft.client.gui.GuiScreen) event.gui)
-        );
-    }
-
-    @SubscribeEvent
     public void onActionPerformed(GuiScreenEvent.ActionPerformedEvent.Pre event) {
         if (!features.get("general.smartDisconnect", "true").equalsIgnoreCase("true")) return;
         if (!(event.gui instanceof net.minecraft.client.gui.GuiIngameMenu) || event.button == null || event.button.id != 1) return;
