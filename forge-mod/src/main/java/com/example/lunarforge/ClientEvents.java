@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.client.event.GuiScreenEvent;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
@@ -114,15 +113,6 @@ public final class ClientEvents {
     @SubscribeEvent
     public void onRenderTick(net.minecraftforge.fml.common.gameevent.TickEvent.RenderTickEvent event) {
         if (event.phase == net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END) { com.example.lunarforge.gui.ui.PerformanceSettings.apply(); com.example.lunarforge.gui.LunarNotifications.render(); }
-    }
-
-    // Apply full-screen color grading after the world has rendered but before HUD elements.
-    @SubscribeEvent
-    public void onRenderOverlayPre(RenderGameOverlayEvent.Pre event) {
-        if (event.type != RenderGameOverlayEvent.ElementType.ALL) return;
-        Minecraft mc = Minecraft.getMinecraft();
-        if (mc.theWorld == null || mc.thePlayer == null || mc.currentScreen instanceof LunarMovementScreen) return;
-        com.example.lunarforge.module.modules.visual.ModuleColorSaturation.postProcess(mc.getFramebuffer());
     }
 
     @SubscribeEvent
