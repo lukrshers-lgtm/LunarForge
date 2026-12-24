@@ -168,7 +168,7 @@ public final class EmoteWheelScreen extends GuiScreen {
         }
         icon(g, "wheel/logo.png", wx + R - 39, wy + R - 36.5f, 78, 73, 0, 1);
         if (com.example.lunarforge.gui.ui.UiModel.generalFlag("santaHat", false))
-            icon(g, "santa.png", wx + R + 24, wy + R - 50, 42, 42, 0, 1);
+            icon(g, "santa.png", wx + R - 65, wy + R - 50, 42, 42, 0, 1);
 
         if (hovered >= 0) {
             String name = slot(hovered).name;
