@@ -1,6 +1,5 @@
 package com.example.lunarforge.gui;
 
-import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 
 /**
@@ -14,7 +13,7 @@ import net.minecraft.client.gui.ScaledResolution;
  * Source reference:
  * com.moonsworth.lunar.client.ui.LcuiPopupScreen
  */
-public abstract class LcuiPopupScreen extends GuiScreen {
+public abstract class LcuiPopupScreen extends LcuiScreen {
     protected final GuiScreen parentScreen;
     protected final float popupWidth;
     protected final float popupHeight;
