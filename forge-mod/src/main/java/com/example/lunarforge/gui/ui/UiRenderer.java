@@ -929,7 +929,7 @@ public final class UiRenderer implements MenuCanvas {
 
         final float listX = mainX + 8, listY = y + 64, listW = mainW - 16, listH = h - 73;
         fill(listX, listY, listW, listH, 3, 0x28101218);
-        ring(listX, listY, listW, listH, 3, 0x142FFFFFFF);
+        ring(listX, listY, listW, listH, 3, 0x142F2F2F);
         if (count == 0) {
             tinted("icons/compass-modern.png", mainX + mainW / 2 - 13, listY + 43, 26, 26, 0xFF596273);
             centered("No waypoints found", medium, 7, mainX + mainW / 2, listY + 80, 0xFFE0E3EA);
