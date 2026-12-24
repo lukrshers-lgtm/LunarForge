@@ -1,5 +1,6 @@
 package com.example.lunarforge.gui;
 
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 
 /**
