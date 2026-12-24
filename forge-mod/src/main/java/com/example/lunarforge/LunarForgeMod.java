@@ -13,8 +13,7 @@ import org.apache.logging.log4j.Logger;
     name = LunarForgeMod.MOD_NAME,
     version = LunarForgeMod.VERSION,
     acceptedMinecraftVersions = "[1.8.9]",
-    clientSideOnly = true,
-    guiFactory = "com.example.lunarforge.gui.LunarForgeGuiFactory"
+    clientSideOnly = true
 )
 public final class LunarForgeMod {
     public static final String MOD_ID = "lunarforge";
