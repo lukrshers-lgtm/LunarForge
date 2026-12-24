@@ -1,6 +1,5 @@
 package com.example.lunarforge.gui;
 
-import java.lang.reflect.Method;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -158,16 +157,13 @@ public final class SmartDisconnectScreen extends GuiScreen {
     }
 
     private void continueDisconnect() {
-        try {
-            Method action = pauseScreen.getClass().getDeclaredMethod(
-                    "actionPerformed", GuiButton.class);
-            action.setAccessible(true);
-            action.invoke(pauseScreen, new GuiButton(1, 0, 0, 0, 0, ""));
-        } catch (Exception e) {
-            mc.displayGuiScreen(pauseScreen);
-            throw new RuntimeException(
-                    "Could not continue the vanilla disconnect action", e);
+        // This dialog already is the confirmation. Avoid reflection into the
+        // protected/obfuscated pause-menu method, which can crash in production.
+        if (mc.theWorld != null) {
+            mc.theWorld.sendQuittingDisconnectingPacket();
         }
+        mc.loadWorld(null);
+        mc.displayGuiScreen(new net.minecraft.client.gui.GuiMainMenu());
     }
 
     @Override
