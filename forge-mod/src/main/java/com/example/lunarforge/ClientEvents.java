@@ -60,15 +60,13 @@ public final class ClientEvents {
                 mc.displayGuiScreen(pauseMenu);
                 return;
             }
-            try {
-                java.lang.reflect.Method action = pauseMenu.getClass().getDeclaredMethod(
-                    "actionPerformed", net.minecraft.client.gui.GuiButton.class);
-                action.setAccessible(true);
-                action.invoke(pauseMenu, new net.minecraft.client.gui.GuiButton(1, 0, 0, 0, 0, ""));
-            } catch (Exception e) {
-                mc.displayGuiScreen(pauseMenu);
-                throw new RuntimeException("Could not continue the vanilla disconnect action", e);
+            // Confirmation is already complete; disconnect directly.
+            // Reflection into GuiIngameMenu is unsafe with obfuscated runtime names.
+            if (mc.theWorld != null) {
+                mc.theWorld.sendQuittingDisconnectingPacket();
             }
+            mc.loadWorld(null);
+            mc.displayGuiScreen(new net.minecraft.client.gui.GuiMainMenu());
         }));
     }
 
