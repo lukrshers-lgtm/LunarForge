@@ -309,7 +309,7 @@ public final class LunarHomeScreen extends GuiScreen {
         for (int i = 0; i < stars.length; i++)
             gfx.draw(LOGO[i + 1], logoX, logoY, 124, 124, ((int)(stars[i].opacity(seconds) * 255) << 24) | 0xFFFFFF);
         if (com.example.lunarforge.gui.ui.UiModel.generalFlag("santaHat", false))
-            gfx.draw(SANTA_HAT, logoX + 78, logoY - 8, 38, 38, 0xFFFFFFFF);
+            gfx.draw(SANTA_HAT, logoX + 128, logoY + 22, 46, 46, 0xFFFFFFFF);
         Runnable single = new Runnable() { public void run() { mc.displayGuiScreen(new GuiSelectWorld(LunarHomeScreen.this)); } };
         Runnable multi = new Runnable() { public void run() { mc.displayGuiScreen(new GuiMultiplayer(LunarHomeScreen.this)); } };
         if (picker.legacyButtons()) {
