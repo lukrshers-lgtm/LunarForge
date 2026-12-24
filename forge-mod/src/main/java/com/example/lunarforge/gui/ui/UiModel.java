@@ -229,7 +229,30 @@ public final class UiModel {
         if (action.equals("close")) { closeRequested = true; return; }
         if (action.equals("search")) { searchFocused = true; return; }
         searchFocused = false;
-        if (action.startsWith("tab:")) { tab = action.substring(4); selected = ""; resetSearch(); scroller.reset(); }
+        if (action.equals("waypointAdd")) {
+            if (net.minecraft.client.Minecraft.getMinecraft().thePlayer == null
+                    || net.minecraft.client.Minecraft.getMinecraft().theWorld == null) {
+                notify("Join a world before adding a waypoint.");
+            } else {
+                com.example.lunarforge.waypoint.WaypointManager.openCreateScreen(
+                    net.minecraft.client.Minecraft.getMinecraft().currentScreen);
+            }
+        }
+        else if (action.startsWith("waypointEdit:")) {
+            int index = Integer.parseInt(action.substring("waypointEdit:".length()));
+            com.example.lunarforge.waypoint.WaypointManager.openEditScreen(
+                index, net.minecraft.client.Minecraft.getMinecraft().currentScreen);
+        }
+        else if (action.startsWith("waypointDelete:")) {
+            int index = Integer.parseInt(action.substring("waypointDelete:".length()));
+            com.example.lunarforge.waypoint.WaypointManager.deleteCurrentServerWaypoint(index);
+            notify("Waypoint deleted.");
+        }
+        else if (action.startsWith("waypointVisible:")) {
+            int index = Integer.parseInt(action.substring("waypointVisible:".length()));
+            com.example.lunarforge.waypoint.WaypointManager.toggleCurrentServerWaypoint(index);
+        }
+        else if (action.startsWith("tab:")) { tab = action.substring(4); selected = ""; resetSearch(); scroller.reset(); }
         else if (action.startsWith("category:")) { category = action.substring(9); scroller.reset(); }
         else if (action.startsWith("settings:")) { settingsTab = action.substring(9); resetSearch(); scroller.reset(); }
         else if (action.startsWith("toggle:")) toggleModule(action.substring(7));
