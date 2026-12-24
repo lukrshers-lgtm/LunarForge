@@ -1,7 +1,6 @@
 package com.example.lunarforge.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.world.EnumDifficulty;
@@ -15,8 +14,7 @@ import java.io.IOException;
  * Uses Minecraft's integrated-server LAN hosting API; Lunar's private hosting
  * and friends services are not available in this standalone Forge mod.
  */
-public final class HostWorldScreen extends GuiScreen {
-    private final GuiScreen parent;
+public final class HostWorldScreen extends LcuiPopupScreen {
     private final LunarGfx gfx = new LunarGfx("host-world");
     private GameType gameType = GameType.SURVIVAL;
     private EnumDifficulty difficulty = EnumDifficulty.NORMAL;
@@ -31,8 +29,8 @@ public final class HostWorldScreen extends GuiScreen {
     private static final int ROW_HOVER = 0x55444444;
     private static final int ACCENT = 0xFF35C9F4;
 
-    public HostWorldScreen(GuiScreen parent) {
-        this.parent = parent;
+    public HostWorldScreen(net.minecraft.client.gui.GuiScreen parent) {
+        super(parent, 348.0F, 274.0F);
     }
 
     @Override
@@ -40,8 +38,8 @@ public final class HostWorldScreen extends GuiScreen {
         gfx.setScale(new ScaledResolution(mc).getScaleFactor());
     }
 
-    private float panelX() { return width / 2.0f - 174.0f; }
-    private float panelY() { return height / 2.0f - 137.0f; }
+    private float panelX() { return popupX; }
+    private float panelY() { return popupY; }
     private boolean inside(float x, float y, float w, float h, int mx, int my) {
         return mx >= x && my >= y && mx < x + w && my < y + h;
     }
@@ -118,7 +116,7 @@ public final class HostWorldScreen extends GuiScreen {
         if (mouseButton != 0) return;
         float x = panelX(), y = panelY(), right = x + 176;
         if (inside(x + 18, y + 232, 146, 25, mouseX, mouseY)) {
-            mc.displayGuiScreen(parent);
+            returnToParent();
         } else if (inside(x + 184, y + 232, 146, 25, mouseX, mouseY)) {
             startHosting();
         } else if (inside(right, y + 52, 154, 24, mouseX, mouseY)) {
@@ -168,7 +166,7 @@ public final class HostWorldScreen extends GuiScreen {
 
     @Override
     protected void keyTyped(char typedChar, int keyCode) throws IOException {
-        if (keyCode == Keyboard.KEY_ESCAPE) mc.displayGuiScreen(parent);
+        if (keyCode == Keyboard.KEY_ESCAPE) returnToParent();
         else super.keyTyped(typedChar, keyCode);
     }
 
@@ -178,8 +176,4 @@ public final class HostWorldScreen extends GuiScreen {
         super.onGuiClosed();
     }
 
-    @Override
-    public boolean doesGuiPauseGame() {
-        return true;
-    }
 }
