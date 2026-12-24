@@ -34,6 +34,7 @@ public final class LunarHomeScreen extends GuiScreen {
     private static final int TOOLTIP_BG = 0xFF0C0D12, TOOLTIP_SUB = 0xFF797B87, SHADOW = 0x420A0A0A;
     private static final int GHOST = 0x14CACBF5;
     private static final ResourceLocation[] LOGO = new ResourceLocation[9];
+    private static final ResourceLocation SANTA_HAT = home("santa.png");
     static { for (int i = 0; i < 9; i++) LOGO[i] = home("home/logo-layer-" + i + ".png"); }
     private static final ResourceLocation ICON_SINGLE = home("home/singleplayer.png"), ICON_MULTI = home("home/multiplayer.png"),
         ICON_STATUS = home("home/account-status.png"), ICON_CHEVRON = home("home/account-chevron.png"),
@@ -307,6 +308,8 @@ public final class LunarHomeScreen extends GuiScreen {
         gfx.draw(LOGO[0], logoX, logoY, 124, 124, 0xFFFFFFFF);
         for (int i = 0; i < stars.length; i++)
             gfx.draw(LOGO[i + 1], logoX, logoY, 124, 124, ((int)(stars[i].opacity(seconds) * 255) << 24) | 0xFFFFFF);
+        if (com.example.lunarforge.gui.ui.UiModel.generalFlag("santaHat", false))
+            gfx.draw(SANTA_HAT, logoX + 78, logoY - 8, 38, 38, 0xFFFFFFFF);
         Runnable single = new Runnable() { public void run() { mc.displayGuiScreen(new GuiSelectWorld(LunarHomeScreen.this)); } };
         Runnable multi = new Runnable() { public void run() { mc.displayGuiScreen(new GuiMultiplayer(LunarHomeScreen.this)); } };
         if (picker.legacyButtons()) {
