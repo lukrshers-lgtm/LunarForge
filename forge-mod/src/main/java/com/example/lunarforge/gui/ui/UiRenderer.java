@@ -1049,6 +1049,8 @@ public final class UiRenderer implements MenuCanvas {
             {"Transparent Background","transparentBackground","true"},{"Pack Previews","packPreviews","true"}},left,right,width,y);
         y=generalGroup("MOD OPTIONS",new String[][]{
             {"Search Mods by Options","searchOptions","true"},{"Disable Mod Sorting","disableModSorting","true"}},left,right,width,y);
+        y=generalGroup("INPUT",new String[][]{
+            {"Raw Mouse Input","rawMouseInput","false"}},left,right,width,y);
         if(matches("Sorting Options")){ enumRow("Sorting Options",UiModel.sortName(model.sort()),"sort",left,y,width); y+=14; }
         if(matches("Cycle Mod Profiles Key")){ valueRow("Cycle Mod Profiles Key",model.store.get("generalKeyName.cycleProfiles","NONE"),"generalRebind:cycleProfiles",left,y,width,"Change profile cycle key"); y+=14; }
         y=generalGroup("COSMETIC",new String[][]{
