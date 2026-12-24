@@ -28,6 +28,7 @@ public final class ClientEvents {
     private final KeyBinding emoteWheel = new KeyBinding("key.lunarforge.emote_wheel", Keyboard.KEY_B, KEY_CATEGORY);
     private final KeyBinding stopEmote = new KeyBinding("key.lunarforge.stop_emote", Keyboard.KEY_X, KEY_CATEGORY);
     private final KeyBinding addWaypoint = new KeyBinding("key.lunarforge.add_waypoint", Keyboard.KEY_N, KEY_CATEGORY);
+    private final KeyBinding waypointNavigator = new KeyBinding("key.lunarforge.waypoint_navigator", Keyboard.KEY_M, KEY_CATEGORY);
 
     public ClientEvents(FeatureManager features) {
         this.features = features;
@@ -42,6 +43,7 @@ public final class ClientEvents {
         ClientRegistry.registerKeyBinding(emoteWheel);
         ClientRegistry.registerKeyBinding(stopEmote);
         ClientRegistry.registerKeyBinding(addWaypoint);
+        ClientRegistry.registerKeyBinding(waypointNavigator);
         KeyBinding.resetKeyBindingArrayAndHash();
     }
 
@@ -93,6 +95,9 @@ public final class ClientEvents {
         }
         if (addWaypoint.isPressed()) {
             com.example.lunarforge.waypoint.WaypointManager.openCreateScreen();
+        }
+        if (waypointNavigator.isPressed()) {
+            com.example.lunarforge.waypoint.WaypointManager.openNavigatorScreen();
         }
         if (stopEmote.isPressed()) {
             Minecraft mc = Minecraft.getMinecraft();
