@@ -1,28 +1,35 @@
 package com.example.lunarforge.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.GameType;
-import net.minecraft.server.integrated.IntegratedServer;
+import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
 
 /**
- * Forge-native Host World screen.
- *
- * This is an independent 1.8.9 implementation of the host-world workflow.
- * Lunar's original screen depends on its private hosting service; this screen
- * uses Minecraft's supported integrated-server LAN hosting API instead.
+ * Lunar-styled Host World screen for Forge 1.8.9.
+ * Uses Minecraft's integrated-server LAN hosting API; Lunar's private hosting
+ * and friends services are not available in this standalone Forge mod.
  */
 public final class HostWorldScreen extends GuiScreen {
     private final GuiScreen parent;
+    private final LunarGfx gfx = new LunarGfx("host-world");
     private GameType gameType = GameType.SURVIVAL;
     private EnumDifficulty difficulty = EnumDifficulty.NORMAL;
     private boolean allowCheats;
     private int maxPlayers = 8;
-    private String status = "LAN hosting is visible to players on your local network.";
+    private String status = "Only players on your local network can join.";
+
+    private static final int TEXT = 0xFFF2F2F2;
+    private static final int MUTED = 0xFF9B9B9B;
+    private static final int PANEL = 0xE6101010;
+    private static final int ROW = 0x302B2B2B;
+    private static final int ROW_HOVER = 0x55444444;
+    private static final int ACCENT = 0xFF35C9F4;
 
     public HostWorldScreen(GuiScreen parent) {
         this.parent = parent;
@@ -30,51 +37,103 @@ public final class HostWorldScreen extends GuiScreen {
 
     @Override
     public void initGui() {
-        this.buttonList.clear();
-        int center = this.width / 2;
-        int top = this.height / 4;
+        gfx.setScale(new ScaledResolution(mc).getScaleFactor());
+    }
 
-        this.buttonList.add(new GuiButton(0, center - 100, top + 132, 200, 20, "Back"));
-        this.buttonList.add(new GuiButton(1, center - 100, top + 156, 200, 20, "Start LAN World"));
-        this.buttonList.add(new GuiButton(2, center - 100, top + 12, 200, 20, "Game Mode: " + gameType.getName()));
-        this.buttonList.add(new GuiButton(3, center - 100, top + 36, 200, 20, "Difficulty: " + difficulty.getDifficultyResourceKey()));
-        this.buttonList.add(new GuiButton(4, center - 100, top + 60, 200, 20, "Allow Cheats: " + (allowCheats ? "ON" : "OFF")));
-        this.buttonList.add(new GuiButton(5, center - 100, top + 84, 98, 20, "Slots: -"));
-        this.buttonList.add(new GuiButton(6, center + 2, top + 84, 98, 20, "Slots: +"));
+    private float panelX() { return width / 2.0f - 174.0f; }
+    private float panelY() { return height / 2.0f - 137.0f; }
+    private boolean inside(float x, float y, float w, float h, int mx, int my) {
+        return mx >= x && my >= y && mx < x + w && my < y + h;
+    }
+
+    private void label(String value, float x, float y, int color) {
+        gfx.text(value, LunarGfx.ROBOTO_MEDIUM, 14, x, y, color);
+    }
+
+    private void centered(String value, float cx, float y, String font, float size, int color) {
+        gfx.text(value, font, size, cx - gfx.textWidth(value, font, size) / 2.0f, y, color);
+    }
+
+    private void option(float x, float y, float w, String value, boolean hover) {
+        gfx.roundRect(x, y, w, 24, 4, hover ? ROW_HOVER : ROW);
+        gfx.roundOutline(x, y, w, 24, 4, 1, 0x30252525);
+        centered(value, x + w / 2.0f, y + 6, LunarGfx.ROBOTO_MEDIUM, 13, TEXT);
+    }
+
+    private void actionButton(float x, float y, float w, String value, boolean primary, boolean hover) {
+        int fill = primary ? (hover ? 0xFF54D8FA : ACCENT) : (hover ? 0x55444444 : 0x302B2B2B);
+        gfx.roundRect(x, y, w, 25, 4, fill);
+        gfx.roundOutline(x, y, w, 25, 4, 1, primary ? 0x8055D9F7 : 0x40252525);
+        centered(value, x + w / 2.0f, y + 7, LunarGfx.ROBOTO_MEDIUM, 13, primary ? 0xFF101010 : TEXT);
     }
 
     @Override
-    protected void actionPerformed(GuiButton button) throws IOException {
-        if (!button.enabled) return;
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        drawDefaultBackground();
+        float x = panelX(), y = panelY(), w = 348, h = 274;
+        gfx.roundRect(x - 3, y - 3, w + 6, h + 6, 7, 0x30000000);
+        gfx.roundOutline(x, y, w, h, 6, 1, 0x50383838);
+        gfx.roundRect(x, y, w, h, 6, PANEL);
 
-        switch (button.id) {
-            case 0:
-                this.mc.displayGuiScreen(parent);
-                return;
-            case 1:
-                startHosting();
-                return;
-            case 2:
-                GameType[] modes = {GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE, GameType.SPECTATOR};
-                gameType = modes[(indexOf(modes, gameType) + 1) % modes.length];
-                break;
-            case 3:
-                EnumDifficulty[] difficulties = {EnumDifficulty.PEACEFUL, EnumDifficulty.EASY, EnumDifficulty.NORMAL, EnumDifficulty.HARD};
-                difficulty = difficulties[(indexOf(difficulties, difficulty) + 1) % difficulties.length];
-                break;
-            case 4:
-                allowCheats = !allowCheats;
-                break;
-            case 5:
-                maxPlayers = Math.max(2, maxPlayers - 1);
-                break;
-            case 6:
-                maxPlayers = Math.min(20, maxPlayers + 1);
-                break;
-            default:
-                return;
+        // Lunar-style title bar and separator.
+        gfx.roundRect(x + 1, y + 1, w - 2, 34, 5, 0x251FFFFFFF);
+        centered("HOST WORLD", width / 2.0f, y + 12, LunarGfx.RALEWAY_EXTRABOLD, 19, TEXT);
+        LunarGfx.rect(x + 14, y + 39, x + w - 14, y + 39.5f, 0x30FFFFFF);
+
+        float left = x + 18, right = x + 176, rowW = 154;
+        String[] names = {"Game Mode", "Difficulty", "Allow Cheats", "Max Players"};
+        String[] values = {gameType.getName(), difficultyName(), allowCheats ? "Enabled" : "Disabled", String.valueOf(maxPlayers)};
+        for (int i = 0; i < names.length; i++) {
+            float ry = y + 52 + i * 34;
+            label(names[i], left, ry + 6, MUTED);
+            if (i < 3) {
+                option(right, ry, rowW, values[i], inside(right, ry, rowW, 24, mouseX, mouseY));
+            } else {
+                option(right, ry, 94, values[i] + " players", false);
+                actionButton(right + 98, ry, 26, "-", false, inside(right + 98, ry, 26, 24, mouseX, mouseY));
+                actionButton(right + 128, ry, 26, "+", false, inside(right + 128, ry, 26, 24, mouseX, mouseY));
+            }
         }
-        initGui();
+
+        centered(status, width / 2.0f, y + 194, LunarGfx.ROBOTO_LIGHT, 11, status.startsWith("Could") || status.startsWith("Minecraft") ? 0xFFFF7777 : MUTED);
+        LunarGfx.rect(x + 14, y + 214, x + w - 14, y + 214.5f, 0x30FFFFFF);
+        actionButton(x + 18, y + 232, 146, "BACK", false, inside(x + 18, y + 232, 146, 25, mouseX, mouseY));
+        actionButton(x + 184, y + 232, 146, "START LAN WORLD", true, inside(x + 184, y + 232, 146, 25, mouseX, mouseY));
+
+        super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    private String difficultyName() {
+        switch (difficulty) {
+            case PEACEFUL: return "Peaceful";
+            case EASY: return "Easy";
+            case HARD: return "Hard";
+            default: return "Normal";
+        }
+    }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+        if (mouseButton != 0) return;
+        float x = panelX(), y = panelY(), right = x + 176;
+        if (inside(x + 18, y + 232, 146, 25, mouseX, mouseY)) {
+            mc.displayGuiScreen(parent);
+        } else if (inside(x + 184, y + 232, 146, 25, mouseX, mouseY)) {
+            startHosting();
+        } else if (inside(right, y + 52, 154, 24, mouseX, mouseY)) {
+            GameType[] modes = {GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE, GameType.SPECTATOR};
+            gameType = modes[(indexOf(modes, gameType) + 1) % modes.length];
+        } else if (inside(right, y + 86, 154, 24, mouseX, mouseY)) {
+            EnumDifficulty[] values = {EnumDifficulty.PEACEFUL, EnumDifficulty.EASY, EnumDifficulty.NORMAL, EnumDifficulty.HARD};
+            difficulty = values[(indexOf(values, difficulty) + 1) % values.length];
+        } else if (inside(right, y + 120, 154, 24, mouseX, mouseY)) {
+            allowCheats = !allowCheats;
+        } else if (inside(right + 98, y + 154, 26, 24, mouseX, mouseY)) {
+            maxPlayers = Math.max(2, maxPlayers - 1);
+        } else if (inside(right + 128, y + 154, 26, 24, mouseX, mouseY)) {
+            maxPlayers = Math.min(20, maxPlayers + 1);
+        }
     }
 
     private static int indexOf(GameType[] values, GameType value) {
@@ -90,16 +149,15 @@ public final class HostWorldScreen extends GuiScreen {
     private void startHosting() {
         IntegratedServer server = Minecraft.getMinecraft().getIntegratedServer();
         if (server == null) {
-            status = "Host World is only available while playing a single-player world.";
+            status = "Host World is only available in singleplayer.";
             return;
         }
-
         try {
             server.getConfigurationManager().setMaxPlayers(maxPlayers);
             server.setDifficultyForAllWorlds(difficulty);
             String port = server.shareToLAN(gameType, allowCheats);
             if (port != null) {
-                Minecraft.getMinecraft().displayGuiScreen(null);
+                mc.displayGuiScreen(null);
             } else {
                 status = "Minecraft could not open this world to LAN.";
             }
@@ -109,24 +167,14 @@ public final class HostWorldScreen extends GuiScreen {
     }
 
     @Override
-    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        this.drawDefaultBackground();
-        drawCenteredString(this.fontRendererObj, "Host World", this.width / 2, this.height / 4 - 8, 0xFFFFFF);
-        drawCenteredString(this.fontRendererObj, "Choose the settings for your local LAN world.", this.width / 2, this.height / 4 - 24, 0xAAAAAA);
-        drawCenteredString(this.fontRendererObj, status, this.width / 2, this.height / 4 + 112, 0xBBBBBB);
-
-        for (GuiButton button : this.buttonList) {
-            if (button.id == 2) button.displayString = "Game Mode: " + gameType.getName();
-            if (button.id == 3) button.displayString = "Difficulty: " + difficulty.getDifficultyResourceKey();
-            if (button.id == 4) button.displayString = "Allow Cheats: " + (allowCheats ? "ON" : "OFF");
-            if (button.id == 5) button.displayString = "Slots: " + maxPlayers + " (-)";
-            if (button.id == 6) button.displayString = "Slots: " + maxPlayers + " (+)";
-        }
-        super.drawScreen(mouseX, mouseY, partialTicks);
+    protected void keyTyped(char typedChar, int keyCode) throws IOException {
+        if (keyCode == Keyboard.KEY_ESCAPE) mc.displayGuiScreen(parent);
+        else super.keyTyped(typedChar, keyCode);
     }
 
     @Override
     public void onGuiClosed() {
+        gfx.release();
         super.onGuiClosed();
     }
 
