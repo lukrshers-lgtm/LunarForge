@@ -107,7 +107,7 @@ public final class UiRenderer implements MenuCanvas {
         // Render the Right Shift menu branding as separate elements so the
         // Lunar+ locker colours affect the actual logo and "Lunar Client" text.
         tinted("textures/logo/logo-100x100.png", 8, 6, 20, 20, LunarPlusSettings.logoColor());
-        if (UiModel.generalFlag("santaHat", false)) image("santa.png", 22, 2, 14, 14, 1f);
+        if (UiModel.generalFlag("santaHat", false)) image("icons/santa.png", 22, 2, 14, 14, 1f);
         text("Lunar Client", light, 8, 31, 11, LunarPlusSettings.textColor());
         String[] tabs = {"MODS", "SETTINGS", "WAYPOINTS"};
         float total = 0;
