@@ -891,12 +891,56 @@ public final class UiRenderer implements MenuCanvas {
     }
 
     private void waypoints() {
-        float left = 110;
+        float panelX = 110, panelY = 89.5f, panelW = 377, panelH = 190;
+        int count = com.example.lunarforge.waypoint.WaypointManager.currentServerCount();
+
         section("Waypoints", 69.5f);
-        float panelX = left, panelY = 91.5f, panelW = 377, panelH = 184;
+        text(count + (count == 1 ? " saved location" : " saved locations"), light, 6.5f, 118, 72.5f, 0xFF929292);
+        button(421, 66.5f, 66, 16, "ADD WAYPOINT", "waypointAdd", false, 1, "Save your current location as a waypoint");
+
         fill(panelX, panelY, panelW, panelH, 5, 0x18000000);
         ring(panelX, panelY, panelW, panelH, 5, 0x18FFFFFF);
-        centered("You do not have any waypoints set for this world.", light, 6.5f, panelX + panelW / 2f, panelY + 84, 0xFFFFFFFF);
+        if (count == 0) {
+            centered("No waypoints saved for this server yet.", light, 7, panelX + panelW / 2f, panelY + 78, 0xFFD0D0D0);
+            centered("Use ADD WAYPOINT to save your current location.", light, 6, panelX + panelW / 2f, panelY + 91, 0xFF888888);
+            model.scroller.offset = 0;
+            model.scroller.content = panelH;
+            model.scroller.height = panelH;
+            scrollTop = panelY; scrollHeight = panelH;
+            return;
+        }
+
+        float rowHeight = 33, content = count * rowHeight;
+        model.scroller.content = content;
+        model.scroller.height = panelH - 8;
+        model.scroller.clamp();
+        scrollTop = panelY + 4;
+        scrollHeight = panelH - 8;
+        contentHeight = content;
+        maxScroll = Math.max(0, content - scrollHeight);
+
+        Shape oldClip = g.getClip();
+        g.clip(new Rectangle2D.Float(panelX + 2, panelY + 2, panelW - 8, panelH - 4));
+        for (int i = 0; i < count; i++) {
+            float y = panelY + 4 + i * rowHeight - model.scroller.offset;
+            if (y + 29 < panelY || y > panelY + panelH) continue;
+            boolean over = hover(panelX + 5, y, panelW - 14, 29);
+            int accent = com.example.lunarforge.waypoint.WaypointManager.currentServerColor(i);
+            fill(panelX + 5, y, panelW - 14, 29, 4, fadeColor("waypointRow:" + i, over, 0x1EFFFFFF, 0x35FFFFFF));
+            ring(panelX + 5, y, panelW - 14, 29, 4, 0x14FFFFFF);
+            fill(panelX + 11, y + 9, 3, 11, 1, accent);
+            String name = com.example.lunarforge.waypoint.WaypointManager.currentServerName(i);
+            String position = com.example.lunarforge.waypoint.WaypointManager.currentServerPosition(i);
+            text(fit(name, medium, 7, 245), medium, 7, panelX + 21, y + 5, 0xFFE5E5E5);
+            text(position, light, 5.5f, panelX + 21, y + 17, 0xFF929292);
+
+            button(panelX + 275, y + 7, 34, 14, "EDIT", "waypointEdit:" + i, false, 1, "Edit this waypoint");
+            boolean visible = com.example.lunarforge.waypoint.WaypointManager.currentServerVisible(i);
+            button(panelX + 312, y + 7, 34, 14, visible ? "HIDE" : "SHOW", "waypointVisible:" + i, visible, 0, visible ? "Hide this waypoint" : "Show this waypoint");
+            button(panelX + 349, y + 7, 24, 14, "DEL", "waypointDelete:" + i, false, 0, "Delete this waypoint");
+        }
+        g.setClip(oldClip);
+        scrollbar(481);
     }
 
     private void settings() {
