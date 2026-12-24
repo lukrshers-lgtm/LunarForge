@@ -924,9 +924,8 @@ public final class UiRenderer implements MenuCanvas {
 
         // Main Navigator pane: search/filter row and scrollable waypoint cards.
         search(mainX + 9, y + 38, mainW - 18, 19);
-        tinted("icons/assets/magnifying-glass-12x12.png", mainX + 17, y + 44, 8, 8, 0xFF929BAA);
         text("SORT", bold, 4.8f, mainX + mainW - 48, y + 44, 0xFF858B99);
-        iconButton(mainX + mainW - 23, y + 40, 14, 14, "icons/sort_icons/alphabetical.png", "sort", "Change waypoint sorting");
+        image("icons/sort_icons/alphabetical.png", mainX + mainW - 23, y + 40, 14, 14, 0.85f);
 
         final float listX = mainX + 8, listY = y + 64, listW = mainW - 16, listH = h - 73;
         fill(listX, listY, listW, listH, 3, 0x28101218);
