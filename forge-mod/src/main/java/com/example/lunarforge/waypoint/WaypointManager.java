@@ -44,10 +44,66 @@ public final class WaypointManager {
         load();
     }
 
-    public static void openCreateScreen() {
+    public static void openCreateScreen() { openCreateScreen(null); }
+
+    public static void openCreateScreen(net.minecraft.client.gui.GuiScreen returnScreen) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null) return;
-        mc.displayGuiScreen(new EditScreen(null));
+        mc.displayGuiScreen(new EditScreen(null, returnScreen));
+    }
+
+    public static int currentServerCount() {
+        int count = 0;
+        String server = serverKey();
+        for (Waypoint point : WAYPOINTS) if (point.server.equals(server)) count++;
+        return count;
+    }
+
+    private static Waypoint currentServerWaypoint(int index) {
+        if (index < 0) return null;
+        int current = 0;
+        String server = serverKey();
+        for (Waypoint point : WAYPOINTS) {
+            if (!point.server.equals(server)) continue;
+            if (current++ == index) return point;
+        }
+        return null;
+    }
+
+    public static String currentServerName(int index) {
+        Waypoint point = currentServerWaypoint(index);
+        return point == null ? "" : point.name;
+    }
+
+    public static String currentServerPosition(int index) {
+        Waypoint point = currentServerWaypoint(index);
+        return point == null ? "" : "X " + format(point.x) + "   Y " + format(point.y) + "   Z " + format(point.z);
+    }
+
+    public static int currentServerColor(int index) {
+        Waypoint point = currentServerWaypoint(index);
+        return point == null ? 0xFF55AFFF : 0xFF000000 | point.color;
+    }
+
+    public static boolean currentServerVisible(int index) {
+        Waypoint point = currentServerWaypoint(index);
+        return point != null && point.visible;
+    }
+
+    public static void openEditScreen(int index, net.minecraft.client.gui.GuiScreen returnScreen) {
+        Waypoint point = currentServerWaypoint(index);
+        if (point == null) return;
+        Minecraft.getMinecraft().displayGuiScreen(new EditScreen(point, returnScreen));
+    }
+
+    public static void deleteCurrentServerWaypoint(int index) {
+        Waypoint point = currentServerWaypoint(index);
+        if (point != null) { WAYPOINTS.remove(point); save(); }
+    }
+
+    public static void toggleCurrentServerWaypoint(int index) {
+        Waypoint point = currentServerWaypoint(index);
+        if (point != null) { point.visible = !point.visible; save(); }
     }
 
     public static void openNavigatorScreen() {
@@ -373,8 +429,13 @@ public final class WaypointManager {
         private int color;
         private static final int PANEL_W = 520, PANEL_H = 300;
 
-        EditScreen(Waypoint editing) {
+        private final GuiScreen returnScreen;
+
+        EditScreen(Waypoint editing) { this(editing, null); }
+
+        EditScreen(Waypoint editing, GuiScreen returnScreen) {
             this.editing = editing;
+            this.returnScreen = returnScreen;
             this.visible = editing == null || editing.visible;
             this.beam = editing == null || editing.showBeam;
             this.text = editing == null || editing.showText;
@@ -454,13 +515,13 @@ public final class WaypointManager {
                 }
                 return;
             }
-            if (button.id == 15) mc.displayGuiScreen(editing == null ? null : new NavigatorScreen());
+            if (button.id == 15) returnFromEditor();
             if (button.id == 16) {
                 try {
                     addOrUpdate(editing, name.getText(), Double.parseDouble(xField.getText()),
                         Double.parseDouble(yField.getText()), Double.parseDouble(zField.getText()),
                         visible, beam, text, distance, color);
-                    mc.displayGuiScreen(new NavigatorScreen());
+                    returnFromEditor();
                 } catch (NumberFormatException ignored) {
                     // Keep the editor open so the invalid coordinate can be corrected.
                 }
@@ -477,7 +538,7 @@ public final class WaypointManager {
         }
 
         @Override protected void keyTyped(char typedChar, int keyCode) throws IOException {
-            if (keyCode == Keyboard.KEY_ESCAPE) { mc.displayGuiScreen(new NavigatorScreen()); return; }
+            if (keyCode == Keyboard.KEY_ESCAPE) { returnFromEditor(); return; }
             name.textboxKeyTyped(typedChar, keyCode);
             xField.textboxKeyTyped(typedChar, keyCode);
             yField.textboxKeyTyped(typedChar, keyCode);
@@ -485,6 +546,11 @@ public final class WaypointManager {
             if (keyCode == Keyboard.KEY_RETURN || keyCode == Keyboard.KEY_NUMPADENTER) {
                 for (GuiButton button : buttonList) if (button.id == 16) actionPerformed(button);
             }
+        }
+
+        private void returnFromEditor() {
+            if (returnScreen != null) mc.displayGuiScreen(returnScreen);
+            else mc.displayGuiScreen(new NavigatorScreen());
         }
 
         @Override public void onGuiClosed() { Keyboard.enableRepeatEvents(false); }
