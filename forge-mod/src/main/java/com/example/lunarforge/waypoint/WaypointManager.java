@@ -28,7 +28,7 @@ public final class WaypointManager {
     private static final List<Waypoint> WAYPOINTS = new ArrayList<Waypoint>();
     private static File storage;
 
-    private WaypointManager() {}
+    public WaypointManager() {}
 
     public static void register(File configDirectory) {
         File directory = new File(configDirectory, "lunarforge");
