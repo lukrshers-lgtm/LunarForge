@@ -138,12 +138,21 @@ public final class WaypointManager {
             GlStateManager.rotate(renderManager.playerViewX, 1, 0, 0);
             float scale = 0.02666667F;
             GlStateManager.scale(-scale, -scale, scale);
-            String label = point.name + " " + EnumChatFormatting.GRAY
-                + (int)Math.round(mc.thePlayer.getDistance(point.x, point.y, point.z)) + "m";
+            int distance = (int)Math.round(mc.thePlayer.getDistance(point.x, point.y, point.z));
+            String label = point.name + " " + EnumChatFormatting.GRAY + distance + "m";
             int width = mc.fontRendererObj.getStringWidth(label);
             GlStateManager.disableLighting();
             GlStateManager.depthMask(false);
             GlStateManager.disableDepth();
+            float fade = Math.max(0.18F, Math.min(1.0F, 1.0F - distance / 250.0F));
+            int alpha = (int)(150.0F * fade);
+            int background = (alpha << 24) | 0x000B0D12;
+            int border = ((int)(190.0F * fade) << 24) | 0x0055AFFF;
+            net.minecraft.client.gui.Gui.drawRect(-width / 2 - 4, -3, width / 2 + 4, 11, background);
+            net.minecraft.client.gui.Gui.drawRect(-width / 2 - 4, -3, width / 2 + 4, -2, border);
+            net.minecraft.client.gui.Gui.drawRect(-width / 2 - 4, 10, width / 2 + 4, 11, border);
+            net.minecraft.client.gui.Gui.drawRect(-width / 2 - 4, -3, -width / 2 - 3, 11, border);
+            net.minecraft.client.gui.Gui.drawRect(width / 2 + 3, -3, width / 2 + 4, 11, border);
             mc.fontRendererObj.drawString(label, -width / 2, 0, 0xFFFFFFFF, true);
             GlStateManager.enableDepth();
             GlStateManager.depthMask(true);
@@ -167,32 +176,43 @@ public final class WaypointManager {
 
     private static final class CreateScreen extends GuiScreen {
         private GuiTextField nameField;
+        private static final int PANEL_WIDTH = 310;
+        private static final int PANEL_HEIGHT = 154;
 
         @Override public void initGui() {
             Keyboard.enableRepeatEvents(true);
-            nameField = new GuiTextField(0, fontRendererObj, width / 2 - 100, height / 2 - 12, 200, 20);
+            int top = height / 2 - PANEL_HEIGHT / 2;
+            nameField = new GuiTextField(0, fontRendererObj, width / 2 - 124, top + 68, 248, 22);
             nameField.setMaxStringLength(48);
             nameField.setFocused(true);
             nameField.setText("Waypoint");
             buttonList.clear();
-            buttonList.add(new GuiButton(1, width / 2 - 100, height / 2 + 18, 98, 20, "Create"));
-            buttonList.add(new GuiButton(2, width / 2 + 2, height / 2 + 18, 98, 20, "Cancel"));
+            buttonList.add(new StyledButton(1, width / 2 - 124, top + 103, 120, 22, "CREATE"));
+            buttonList.add(new StyledButton(2, width / 2 + 4, top + 103, 120, 22, "CANCEL"));
         }
 
         @Override public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-            drawDefaultBackground();
-            drawCenteredString(fontRendererObj, "Create Waypoint", width / 2, height / 2 - 48, 0xFFFFFFFF);
-            drawCenteredString(fontRendererObj, "Name", width / 2, height / 2 - 27, 0xFFBBBBBB);
+            drawGradientRect(0, 0, width, height, 0x99050810, 0xCC050810);
+            int left = width / 2 - PANEL_WIDTH / 2;
+            int top = height / 2 - PANEL_HEIGHT / 2;
+            int right = left + PANEL_WIDTH;
+            int bottom = top + PANEL_HEIGHT;
+            drawRect(left - 1, top - 1, right + 1, bottom + 1, 0xFF55AFFF);
+            drawRect(left, top, right, bottom, 0xF20D111A);
+            drawRect(left, top, right, top + 2, 0xFF55AFFF);
+            drawRect(left + 1, top + 3, right - 1, top + 34, 0xFF121A27);
+            drawString(fontRendererObj, "WAYPOINTS", left + 16, top + 13, 0xFF65B9FF);
+            drawString(fontRendererObj, "Create a waypoint", left + 16, top + 43, 0xFFFFFFFF);
+            drawString(fontRendererObj, "NAME", left + 19, top + 57, 0xFF9AA9BC);
+            drawRect(nameField.xPosition - 2, nameField.yPosition - 2, nameField.xPosition + nameField.width + 2, nameField.yPosition + nameField.height + 2, 0xFF26384D);
             nameField.drawTextBox();
-            drawCenteredString(fontRendererObj, "Saved for this server and dimension", width / 2, height / 2 + 48, 0xFF999999);
             super.drawScreen(mouseX, mouseY, partialTicks);
+            drawCenteredString(fontRendererObj, "Saved to this server and dimension", width / 2, bottom - 15, 0xFF7E8B9D);
         }
 
         @Override protected void actionPerformed(GuiButton button) {
-            if (button.id == 1) {
-                add(nameField.getText());
-                mc.displayGuiScreen(null);
-            } else if (button.id == 2) mc.displayGuiScreen(null);
+            if (button.id == 1) { add(nameField.getText()); mc.displayGuiScreen(null); }
+            else if (button.id == 2) mc.displayGuiScreen(null);
         }
 
         @Override protected void keyTyped(char typedChar, int keyCode) throws IOException {
@@ -209,5 +229,18 @@ public final class WaypointManager {
 
         @Override public void onGuiClosed() { Keyboard.enableRepeatEvents(false); }
         @Override public boolean doesGuiPauseGame() { return false; }
+
+        private static final class StyledButton extends GuiButton {
+            StyledButton(int id, int x, int y, int width, int height, String text) { super(id, x, y, width, height, text); }
+            @Override public void drawButton(Minecraft mc, int mouseX, int mouseY) {
+                if (!visible) return;
+                hovered = mouseX >= xPosition && mouseY >= yPosition && mouseX < xPosition + width && mouseY < yPosition + height;
+                int fill = hovered ? 0xFF254B70 : 0xFF172536;
+                int border = hovered ? 0xFF8BCBFF : 0xFF426486;
+                drawRect(xPosition, yPosition, xPosition + width, yPosition + height, border);
+                drawRect(xPosition + 1, yPosition + 1, xPosition + width - 1, yPosition + height - 1, fill);
+                drawCenteredString(mc.fontRendererObj, displayString, xPosition + width / 2, yPosition + (height - 8) / 2, hovered ? 0xFFFFFFFF : 0xFFDCEBFA);
+            }
+        }
     }
 }
