@@ -5,10 +5,11 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.world.EnumDifficulty;
-import net.minecraft.world.GameType;
+import net.minecraft.world.WorldSettings;
 import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 /**
  * Forge 1.8.9 implementation of Lunar's HostWorldScreen layout.
@@ -21,7 +22,7 @@ import java.io.IOException;
  */
 public final class HostWorldScreen extends LcuiPopupScreen {
     private final LunarGfx gfx = new LunarGfx("host-world");
-    private GameType gameType = GameType.SURVIVAL;
+    private WorldSettings.GameType gameType = WorldSettings.GameType.SURVIVAL;
     private EnumDifficulty difficulty = EnumDifficulty.NORMAL;
     private boolean allowCheats;
     private int maxPlayers = 12;
@@ -182,7 +183,7 @@ public final class HostWorldScreen extends LcuiPopupScreen {
         } else if (hit(left, py + 61.0F, colW, 19.0F, mouseX, mouseY)) {
             allowCheats = !allowCheats;
         } else if (hit(right, py + 61.0F, colW, 19.0F, mouseX, mouseY)) {
-            GameType[] modes = {GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE, GameType.SPECTATOR};
+            WorldSettings.GameType[] modes = {WorldSettings.GameType.SURVIVAL, WorldSettings.GameType.CREATIVE, WorldSettings.GameType.ADVENTURE, WorldSettings.GameType.SPECTATOR};
             gameType = modes[(indexOf(modes, gameType) + 1) % modes.length];
         } else if (hit(left, py + 98.0F, colW, 19.0F, mouseX, mouseY)) {
             EnumDifficulty[] values = {EnumDifficulty.PEACEFUL, EnumDifficulty.EASY, EnumDifficulty.NORMAL, EnumDifficulty.HARD};
@@ -192,7 +193,7 @@ public final class HostWorldScreen extends LcuiPopupScreen {
         }
     }
 
-    private static int indexOf(GameType[] values, GameType value) {
+    private static int indexOf(WorldSettings.GameType[] values, WorldSettings.GameType value) {
         for (int i = 0; i < values.length; i++) if (values[i] == value) return i;
         return 0;
     }
@@ -209,7 +210,7 @@ public final class HostWorldScreen extends LcuiPopupScreen {
             return;
         }
         try {
-            server.getConfigurationManager().setMaxPlayers(maxPlayers);
+            ReflectionHelper.setPrivateValue(server.getConfigurationManager().getClass(), server.getConfigurationManager(), Integer.valueOf(maxPlayers), "maxPlayers", "field_72405_c");
             server.setDifficultyForAllWorlds(difficulty);
             String port = server.shareToLAN(gameType, allowCheats);
             if (port != null) {
