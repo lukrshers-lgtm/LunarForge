@@ -445,11 +445,16 @@ public final class WaypointManager {
                 color = COLORS[(index + 1) % COLORS.length];
             }
             if (button.id >= 10 && button.id <= 14) {
-                buttonList.clear();
-                initGui();
+                for (GuiButton item : buttonList) {
+                    if (item.id == 10) item.displayString = "VISIBLE: " + onOff(visible);
+                    if (item.id == 11) item.displayString = "BEAM: " + onOff(beam);
+                    if (item.id == 12) item.displayString = "TEXT: " + onOff(text);
+                    if (item.id == 13) item.displayString = "DISTANCE: " + onOff(distance);
+                    if (item.id == 14) item.displayString = "COLOR: " + colorName(color);
+                }
                 return;
             }
-            if (button.id == 15) mc.displayGuiScreen(editing == null ? new NavigatorScreen() : new NavigatorScreen());
+            if (button.id == 15) mc.displayGuiScreen(editing == null ? null : new NavigatorScreen());
             if (button.id == 16) {
                 try {
                     addOrUpdate(editing, name.getText(), Double.parseDouble(xField.getText()),
