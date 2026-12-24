@@ -76,7 +76,7 @@ public final class HostWorldScreen extends GuiScreen {
         gfx.roundRect(x, y, w, h, 6, PANEL);
 
         // Lunar-style title bar and separator.
-        gfx.roundRect(x + 1, y + 1, w - 2, 34, 5, 0x251FFFFFFF);
+        gfx.roundRect(x + 1, y + 1, w - 2, 34, 5, 0x25FFFFFF);
         centered("HOST WORLD", width / 2.0f, y + 12, LunarGfx.RALEWAY_EXTRABOLD, 19, TEXT);
         LunarGfx.rect(x + 14, y + 39, x + w - 14, y + 39.5f, 0x30FFFFFF);
 
