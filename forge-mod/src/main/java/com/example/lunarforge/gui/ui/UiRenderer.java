@@ -1043,6 +1043,9 @@ public final class UiRenderer implements MenuCanvas {
         float left=125, right=315, width=174, y=69.5f;
         Shape old=g.getClip(); g.clip(new Rectangle2D.Float(110,62.5f,380,235));
         y-=model.scroller.offset;
+        // Keep the input option at the top of General so it is visible immediately.
+        y=generalGroup("INPUT",new String[][]{
+            {"Raw Mouse Input","rawMouseInput","false"}},left,right,width,y);
         y=generalGroup("REMINDERS",new String[][]{
             {"Mod Toggle Notification","modToggleNotification","true"},{"Streamer Mode Notification","streamerModeNotification","true"},
             {"Server Notifications","serverNotifications","true"},{"High Polling Rate Warning","highPollingRateWarning","true"},
@@ -1052,8 +1055,6 @@ public final class UiRenderer implements MenuCanvas {
             {"Transparent Background","transparentBackground","true"},{"Pack Previews","packPreviews","true"}},left,right,width,y);
         y=generalGroup("MOD OPTIONS",new String[][]{
             {"Search Mods by Options","searchOptions","true"},{"Disable Mod Sorting","disableModSorting","true"}},left,right,width,y);
-        y=generalGroup("INPUT",new String[][]{
-            {"Raw Mouse Input","rawMouseInput","false"}},left,right,width,y);
         if(matches("Sorting Options")){ enumRow("Sorting Options",UiModel.sortName(model.sort()),"sort",left,y,width); y+=14; }
         if(matches("Cycle Mod Profiles Key")){ valueRow("Cycle Mod Profiles Key",model.store.get("generalKeyName.cycleProfiles","NONE"),"generalRebind:cycleProfiles",left,y,width,"Change profile cycle key"); y+=14; }
         y=generalGroup("COSMETIC",new String[][]{
