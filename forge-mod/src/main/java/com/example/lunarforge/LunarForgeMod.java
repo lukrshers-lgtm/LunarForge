@@ -35,6 +35,8 @@ public final class LunarForgeMod {
     public void init(FMLInitializationEvent event) {
         org.lwjgl.opengl.Display.setTitle("Lunar Client 1.8.9 (791f43e/feature/web-1-1-2)");
         FeatureManager features = new FeatureManager(configFile);
+        com.example.lunarforge.waypoint.WaypointManager.register(configFile.getParentFile());
+        MinecraftForge.EVENT_BUS.register(new com.example.lunarforge.waypoint.WaypointManager());
 
         ClientEvents clientEvents = new ClientEvents(features);
         clientEvents.registerKeyBindings();
