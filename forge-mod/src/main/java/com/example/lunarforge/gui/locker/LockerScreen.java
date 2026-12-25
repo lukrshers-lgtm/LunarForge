@@ -155,6 +155,19 @@ public final class LockerScreen extends GuiScreen {
                 scissor(view.gridClip.x, view.gridClip.y, view.gridClip.width, view.gridClip.height, s.x, s.y, s.w, s.h);
                 ModelView.draw(astronaut, d, s.x, s.y, s.w, s.h, 1f, 0, 0, 0, 0);
                 GL11.glDisable(GL11.GL_SCISSOR_TEST);
+            } else if (s.kind.startsWith("fitAvatar:") || s.kind.equals("fitPreview")) {
+                String fitId = s.kind.equals("fitPreview") ? view.selectedFitId : s.kind.substring("fitAvatar:".length());
+                List<Cosmetic> wear = new ArrayList<Cosmetic>();
+                for (FitManager.Fit fit : FitManager.all()) if (fit.id.equals(fitId)) {
+                    for (Integer id : fit.cosmetics) { Cosmetic c = CosmeticCatalog.get(id); if (c != null) wear.add(c); }
+                    break;
+                }
+                self.wear(wear);
+                self.setCurrentItemOrArmor(0, null);
+                scissor(s.x, s.y, s.w, s.h, s.x, s.y, s.w, s.h);
+                float fitZoom = s.kind.equals("fitPreview") ? .65f * view.zoom : .42f;
+                ModelView.draw(self, Display.DUMMY, s.x, s.y, s.w, s.h, fitZoom, s.kind.equals("fitPreview") ? view.yaw : -12f, s.kind.equals("fitPreview") ? view.pitch : 0, s.kind.equals("fitPreview") ? view.panX : 0, s.kind.equals("fitPreview") ? view.panY : 0);
+                GL11.glDisable(GL11.GL_SCISSOR_TEST);
             } else if ((s.kind.equals("loadout") || s.kind.equals("skinLoadout"))) {
                 List<Cosmetic> wear = new ArrayList<Cosmetic>(Loadout.equipped());
                 Cosmetic sel = view.selected;
