@@ -16,12 +16,17 @@ public final class LunarForgeGuiFactory implements IModGuiFactory {
     }
 
     @Override
-    public Class<? extends GuiScreen> mainConfigGuiClass() {
-        return HostWorldScreen.class;
+    public boolean hasConfigGui() {
+        return true;
     }
 
     @Override
-    public RuntimeOptionGuiHandler getHandlerFor(RuntimeOptionCategoryElement element) {
-        return null;
+    public GuiScreen createConfigGui(GuiScreen parentScreen) {
+        return new HostWorldScreen(parentScreen);
+    }
+
+    @Override
+    public Set<RuntimeOptionCategoryElement> runtimeGuiCategories() {
+        return Collections.emptySet();
     }
 }
