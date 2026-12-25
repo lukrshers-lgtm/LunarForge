@@ -105,7 +105,7 @@ public final class LockerScreen extends GuiScreen {
             + view.showMoreColors + view.showMoreTags + view.colorFilter + view.tagFilter + view.animatedFilter + view.scalableFilter + "|"
             + (view.selected == null ? 0 : view.selected.id) + "|" + (view.selectedEmote == null ? 0 : view.selectedEmote.id) + ":" + Emotes.revision + "|" + view.cosmeticsOpen + view.highlights + view.equippedList
             + view.itemOpen + view.itemType + view.itemMaterial + FitManager.all().size() + view.fitName + view.fitNameFocused + SkinProfileManager.status()
-            + view.selectedSkinUuid + view.outfitEnvironment + view.skinSlim + view.favoriteSkins + view.selectedFitId + view.favoriteFits + Loadout.revision + view.lunarPlusColor + view.fullscreen + view.winX + "," + view.winY;
+            + view.selectedSkinUuid + view.outfitEnvironment + view.skinSlim + view.favoriteSkins + view.selectedFitId + view.favoriteFits + Loadout.revision + view.lunarPlusColor + view.lunarLogoPlus + view.lunarPlusColorAdded + view.lunarPlusColorPicker + view.lunarBadgeEnabled + view.fullscreen + view.winX + "," + view.winY;
     }
 
     private Layer upload(Layer layer, BufferedImage img, String name) {
@@ -368,7 +368,16 @@ public final class LockerScreen extends GuiScreen {
                 if (view.selectedFitId.equals(arg)) view.selectedFitId = "";
                 LunarNotifications.info("Fit deleted.");
                 break;
-            case "plusColor": view.lunarPlusColor = Integer.parseInt(arg); LunarPlusSettings.setColorIndex(view.lunarPlusColor); break;
+            case "logoStyle": view.lunarLogoPlus = "plus".equals(arg); break;
+            case "plusColorAdd": view.lunarPlusColorPicker = !view.lunarPlusColorPicker; break;
+            case "plusColorRemove": view.lunarPlusColorAdded = false; view.lunarPlusColorPicker = false; break;
+            case "badgeToggle": view.lunarBadgeEnabled = "on".equals(arg); break;
+            case "plusColor":
+                view.lunarPlusColor = Integer.parseInt(arg);
+                view.lunarPlusColorAdded = true;
+                view.lunarPlusColorPicker = false;
+                LunarPlusSettings.setColorIndex(view.lunarPlusColor);
+                break;
             case "logoColor":
                 view.lunarLogoColor = Integer.parseInt(arg);
                 LunarPlusSettings.setLogoColorIndex(view.lunarLogoColor);
