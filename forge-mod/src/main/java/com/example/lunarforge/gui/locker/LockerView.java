@@ -418,46 +418,54 @@ final class LockerView {
         if (total == 0) text(g, "No saved skins yet. Search for a Minecraft username to add one.", x, cardY + 22, (int)width, 13, SPACE_10);
     }
     private void fits() {
-        float x = gridX() + 16, y = gridY() + 12, width = gridW() - 32;
-        box(g, x, y, width - 96, 38, 8, SPACE_3);
-        text(g, search.isEmpty() ? "Search..." : search, x + 14, y + 12, (int)(width - 130), 14, search.isEmpty() ? SPACE_10 : SPACE_12);
-        hit(x, y, width - 96, 38, "search");
+        float x = gridX() + 8, y = gridY() + 8, width = gridW() - 16;
+        box(g, x, y, width, 38, 8, SPACE_3);
+        text(g, search.isEmpty() ? "Search..." : search, x + 14, y + 12, (int)(width - 24), 14, search.isEmpty() ? SPACE_10 : SPACE_12);
+        hit(x, y, width, 38, "search");
         List<FitManager.Fit> fits = new ArrayList<FitManager.Fit>();
         for (FitManager.Fit fit : FitManager.all()) if (search.isEmpty() || fit.name.toLowerCase(Locale.ROOT).contains(search.toLowerCase(Locale.ROOT))) fits.add(fit);
-        float titleY = y + 66;
-        if (!fits.isEmpty()) {
-            FitManager.Fit active = null;
-            for (FitManager.Fit fit : fits) if (fit.id.equals(selectedFitId)) active = fit;
-            if (active == null) { active = fits.get(0); selectedFitId = active.id; }
-            text(g, active.name, x, titleY, 360, 20, SPACE_12);
-            text(g, favoriteFits.contains(active.id) ? "★" : "☆", x + 98, titleY - 1, 22, 20, GREEN_11);
-            hit(x + 94, titleY - 4, 28, 26, "fitFavorite:" + active.id);
-            text(g, active.cosmetics.size() + " items", x + width - 100, titleY, 100, 16, SPACE_11);
-        }
-        float cardY = titleY + 30, cardW = 128, cardH = 128, gap = 10;
+        float rowY = y + 58, rowH = 250, gap = 16;
+        float contentH = fits.size() * (rowH + gap) + 220;
+        maxScroll = Math.max(0, contentH - (gridY() + gridH() - rowY));
+        scroll = Math.max(0, Math.min(scroll, maxScroll));
         Shape oldClip = g.getClip();
-        g.clip(new Rectangle2D.Float(x, cardY, width, gridY() + gridH() - cardY));
+        g.clip(new Rectangle2D.Float(x, rowY, width, gridY() + gridH() - rowY));
         for (int i = 0; i < fits.size(); i++) {
             FitManager.Fit fit = fits.get(i);
-            float cx = x + i * (cardW + gap) - scroll;
-            boolean applied = FitManager.isEquipped(fit), selectedFit = fit.id.equals(selectedFitId);
-            box(g, cx, cardY, cardW, cardH, 10, applied ? 0xFF0D3219 : selectedFit ? ALPHA_5 : SPACE_3);
-            if (applied || selectedFit) outline(g, cx + 1, cardY + 1, cardW - 2, cardH - 2, 9, 2, applied ? GREEN_11 : ALPHA_9);
-            slots.add(new Slot("fitAvatar:" + fit.id, null, cx + 8, cardY + 5, cardW - 16, 104));
+            float ry = rowY + i * (rowH + gap) - scroll;
+            boolean applied = FitManager.isEquipped(fit);
+            if (fit.id.equals(selectedFitId)) outline(g, x - 2, ry - 2, width + 4, rowH + 4, 10, 2, ALPHA_9);
+            box(g, x, ry, 220, 230, 10, applied ? 0xFF0D3219 : SPACE_3);
+            if (applied) outline(g, x + 1, ry + 1, 218, 228, 9, 2, GREEN_11);
+            slots.add(new Slot("fitAvatar:" + fit.id, null, x + 8, ry + 6, 204, 190));
             if (applied) {
-                box(g, cx, cardY + cardH - 24, cardW, 24, 0, 0xFF006018);
-                text(g, "✓ Applied", cx + 30, cardY + cardH - 18, 90, 14, GREEN_11);
-            } else text(g, fit.name, cx + 8, cardY + cardH - 18, 110, 12, SPACE_12);
-            hit(cx, cardY, cardW, cardH, "fitSelect:" + fit.id);
+                box(g, x, ry + 202, 220, 28, 0, 0xFF006018);
+                text(g, "✓ Applied", x + 78, ry + 209, 100, 15, GREEN_11);
+            }
+            text(g, fit.name, x + 236, ry + 10, 260, 20, SPACE_12);
+            text(g, favoriteFits.contains(fit.id) ? "★" : "☆", x + 338, ry + 8, 22, 22, favoriteFits.contains(fit.id) ? GREEN_11 : SPACE_11);
+            hit(x + 334, ry + 4, 28, 28, "fitFavorite:" + fit.id);
+            text(g, fit.cosmetics.size() + " items", x + width - 92, ry + 12, 92, 14, SPACE_11);
+            int count = Math.min(3, fit.cosmetics.size());
+            for (int j = 0; j < count; j++) {
+                Cosmetic c = CosmeticCatalog.get(fit.cosmetics.get(j));
+                float ix = x + 236 + j * 138;
+                box(g, ix, ry + 48, 128, 128, 9, SPACE_3);
+                if (c != null) {
+                    icon(g, "types/" + c.type.icon + ".png", ix + 8, ry + 54, 20, 20, 0, .7f);
+                    slots.add(new Slot("fitCosmetic:" + c.id, c, ix + 24, ry + 66, 88, 88));
+                    text(g, c.name, ix + 8, ry + 110, 112, 12, SPACE_11);
+                }
+            }
+            hit(x, ry, 220, 230, "fitSelect:" + fit.id);
         }
         g.setClip(oldClip);
-        float createY = cardY + cardH + 24;
-        box(g, x, createY, width, Math.max(130, gridY() + gridH() - createY - 8), 10, SPACE_3);
-        outline(g, x + 1, createY + 1, width - 2, Math.max(128, gridY() + gridH() - createY - 10), 10, 2, SPACE_7);
-        text(g, "+", x + width / 2 - 14, createY + 36, 40, 44, SPACE_10);
-        text(g, "Create new outfit", x + width / 2 - 92, createY + 96, 220, 18, SPACE_10);
-        hit(x, createY, width, Math.max(130, gridY() + gridH() - createY - 8), "newFit");
-        maxScroll = Math.max(0, fits.size() * (cardW + gap) - width + 8);
+        float createY = rowY + fits.size() * (rowH + gap) - scroll;
+        box(g, x, createY, width, 190, 10, SPACE_3);
+        outline(g, x + 1, createY + 1, width - 2, 188, 10, 2, SPACE_7);
+        text(g, "+", x + width / 2 - 14, createY + 38, 40, 44, SPACE_10);
+        text(g, "Create new outfit", x + width / 2 - 92, createY + 112, 220, 18, SPACE_10);
+        hit(x, createY, width, 190, "newFit");
     }
 
     private void lunarPlus() {
