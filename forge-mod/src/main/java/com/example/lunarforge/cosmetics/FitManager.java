@@ -34,6 +34,13 @@ public final class FitManager {
         return true;
     }
 
+    public static synchronized boolean isEquipped(Fit fit) {
+        if (fit == null) return false;
+        Set<Integer> current = new HashSet<Integer>();
+        for (Cosmetic cosmetic : Loadout.equipped()) current.add(cosmetic.id);
+        return current.equals(new HashSet<Integer>(fit.cosmetics));
+    }
+
     public static synchronized void equip(String id) {
         load();
         for (Fit fit : FITS) if (fit.id.equals(id)) {
