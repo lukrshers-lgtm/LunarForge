@@ -479,22 +479,22 @@ final class LockerView {
         float logoW = width(g, "jsynxi", 700, 27);
         float center = x + width / 2;
         icon(g, "logo.png", center - logoW / 2 - 56, y + 22, 38, 38, lunarLogoPlus ? 0xFFFF35D5 : 0xFFE9EDF5, 1);
-        text(g, "jsynxi", center - logoW / 2 - 10, y + 27, 220, 30, SPACE_12);
+        text(g, "jsynxi", center - logoW / 2 - 10, y + 27, 700, 27, SPACE_12);
         badge(g, center + logoW / 2 + 12, y + 25, 34, 34);
         float rowY = y + 110;
-        text(g, "Logo Color", x, rowY, 260, 20, SPACE_12);
-        text(g, "(2)", x + 100, rowY + 1, 50, 18, SPACE_10);
+        text(g, "Logo Color", x, rowY, 700, 18, SPACE_12);
+        text(g, "(2)", x + 100, rowY + 1, 500, 16, SPACE_10);
         float tileY = rowY + 34;
         optionTile(x, tileY, 132, 50, lunarLogoPlus, "logo.png", "Lunar+", "logoStyle:plus");
         optionTile(x + 144, tileY, 136, 50, !lunarLogoPlus, "logo.png", "Default", "logoStyle:default");
         rowY = tileY + 78;
-        text(g, "Lunar+ Color", x, rowY, 260, 20, SPACE_12);
-        text(g, "(1)", x + 112, rowY + 1, 50, 18, SPACE_10);
+        text(g, "Lunar+ Color", x, rowY, 700, 18, SPACE_12);
+        text(g, "(1)", x + 112, rowY + 1, 500, 16, SPACE_10);
         tileY = rowY + 34;
         optionTile(x, tileY, 62, 62, false, "", "⊘", "plusColorRemove");
         box(g, x + 76, tileY, 62, 62, 10, lunarPlusColorAdded ? 0xFF0D3219 : SPACE_3);
         outline(g, x + 77, tileY + 1, 60, 60, 9, 1.5f, GREEN_11);
-        text(g, "+", x + 91, tileY + 5, 42, 50, 0xFF00E52B);
+        text(g, "+", x + 91, tileY + 5, 700, 42, 0xFF00E52B);
         hit(x + 76, tileY, 62, 62, "plusColorAdd");
         if (lunarPlusColorPicker) {
             int[] colors = {0xFF48D17A, 0xFF36C5E8, 0xFF5578F5, 0xFFB16BEB, 0xFFFF79B7, 0xFFFFA34D, 0xFFFFD34D, 0xFFE9EDF5};
@@ -505,8 +505,8 @@ final class LockerView {
             }
         }
         rowY = tileY + 92;
-        text(g, "Badge", x, rowY, 260, 20, SPACE_12);
-        text(g, "(1)", x + 62, rowY + 1, 50, 18, SPACE_10);
+        text(g, "Badge", x, rowY, 700, 18, SPACE_12);
+        text(g, "(1)", x + 62, rowY + 1, 500, 16, SPACE_10);
         tileY = rowY + 34;
         optionTile(x, tileY, 98, 98, false, "", "⊘", "badgeToggle:off");
         box(g, x + 112, tileY, 98, 98, lunarBadgeEnabled ? 0xFF0D3219 : SPACE_3);
@@ -519,14 +519,14 @@ final class LockerView {
         box(g, x, y, w, h, 10, selected ? 0xFF0D3219 : SPACE_3);
         outline(g, x + 1, y + 1, w - 2, h - 2, 9, selected ? 1.5f : 1, selected ? GREEN_11 : SPACE_5);
         if (!iconName.isEmpty()) icon(g, iconName, x + 12, y + (h - 24) / 2, 24, 24, selected ? 0xFFFF35D5 : SPACE_12, 1);
-        text(g, label, x + (iconName.isEmpty() ? 0 : 42), y + (h - 16) / 2, w - (iconName.isEmpty() ? 0 : 46), 16, selected ? GREEN_11 : SPACE_11);
+        text(g, label, x + (iconName.isEmpty() ? 0 : 42), y + (h - 16) / 2, 500, 14, selected ? GREEN_11 : SPACE_11);
         hit(x, y, w, h, action);
     }
 
     private void badge(float x, float y, float size) {
         box(g, x, y, size, size, size / 2, 0xFF111318);
         outline(g, x + 1, y + 1, size - 2, size - 2, size / 2, 2, 0xFFFFFFFF);
-        text(g, "7", x + size * .18f, y + size * .04f, size * .68f, size * .88f, 0xFFFFD32D);
+        text(g, "7", x + size * .18f, y + size * .04f, 700, size * .78f, 0xFFFFD32D);
     }
     private void empty(String title, String sub) {
         float cx = gridX() + gridW() / 2, cy = gridY() + gridH() / 2 + 60;
