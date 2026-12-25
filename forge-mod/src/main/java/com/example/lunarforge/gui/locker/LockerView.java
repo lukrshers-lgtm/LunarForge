@@ -403,9 +403,13 @@ final class LockerView {
             text(g, fav ? "*" : "☆", cx + cardW - 30, cy + 10, 20, 20, fav ? GREEN_11 : SPACE_11);
             hit(cx + cardW - 36, cy + 5, 30, 30, "skinFavorite:" + key);
             text(g, isResult ? "Found skin" : "Saved skin", cx + 14, cy + 66, 140, 12, SPACE_10);
-            box(g, cx + 10, cy + 106, cardW - 20, 34, 7, active ? GREEN_A3 : SPACE_4);
-            text(g, active ? "Selected" : "Preview", cx + 22, cy + 117, 100, 13, active ? GREEN_11 : SPACE_12);
-            hit(cx + 10, cy + 106, cardW - 20, 34, isResult ? "skinSelectResult" : "skinSelect:" + skin.uuid);
+            float actionY = cy + 106, actionW = (cardW - 26) / 2f;
+            box(g, cx + 10, actionY, actionW, 34, 7, active ? GREEN_A3 : SPACE_4);
+            text(g, isResult ? "Preview" : "Preview", cx + 20, actionY + 11, (int)(actionW - 12), 12, active ? GREEN_11 : SPACE_12);
+            hit(cx + 10, actionY, actionW, 34, isResult ? "skinSelectResult" : "skinSelect:" + skin.uuid);
+            box(g, cx + 16 + actionW, actionY, actionW, 34, 7, SPACE_4);
+            text(g, isResult ? "Save" : "Remove", cx + 27 + actionW, actionY + 11, (int)(actionW - 12), 12, SPACE_12);
+            hit(cx + 16 + actionW, actionY, actionW, 34, isResult ? "skinSave" : "skinDelete:" + skin.uuid);
         }
         g.setClip(oldClip);
         if (maxScroll > 0) scrollbar(gridX() + gridW() - 10, cardY, gridY() + gridH() - cardY, scroll, maxScroll, contentH, "gridScroll");
