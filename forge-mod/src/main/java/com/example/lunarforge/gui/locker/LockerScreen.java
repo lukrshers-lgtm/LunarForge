@@ -341,11 +341,22 @@ public final class LockerScreen extends GuiScreen {
             case "plusIcon": LunarPlusSettings.setShowNametagIcon(!LunarPlusSettings.showNametagIcon()); break;
             case "skinLookup": SkinProfileManager.lookup(view.search); break;
             case "skinSave": SkinProfileManager.saveResult(); break;
+            case "skinSelectResult": SkinProfileManager.preview(SkinProfileManager.result()); break;
+            case "skinSelect":
+                for (SkinProfileManager.Skin skin : SkinProfileManager.saved()) if (skin.uuid.equalsIgnoreCase(arg)) { SkinProfileManager.preview(skin); break; }
+                break;
+            case "skinFavorite": toggle(view.favoriteSkins, arg); break;
+            case "skinEnvironment": view.outfitEnvironment = arg; break;
+            case "skinModel":
+                view.skinSlim = "slim".equalsIgnoreCase(arg);
+                SkinProfileManager.setPreviewModel(view.skinSlim ? "slim" : "default");
+                break;
+            case "skinApplySelected": SkinProfileManager.apply(SkinProfileManager.result()); break;
             case "skinApplyResult": SkinProfileManager.apply(SkinProfileManager.result()); break;
             case "skinApply": {
                 SkinProfileManager.Skin chosen = null;
                 for (SkinProfileManager.Skin skin : SkinProfileManager.saved()) if (skin.uuid.equalsIgnoreCase(arg)) { chosen = skin; break; }
-                SkinProfileManager.apply(chosen);
+                if (chosen != null) SkinProfileManager.apply(chosen);
                 break;
             }
             case "skinDelete": {
