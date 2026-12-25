@@ -47,6 +47,25 @@ public final class SkinProfileManager {
     public static String status() { return status; }
     public static Skin result() { return result; }
     public static ResourceLocation previewTexture() { return previewTexture; }
+    public static void preview(final Skin skin) {
+        if (skin == null) return;
+        status = "Loading " + skin.username + " preview...";
+        WORKER.submit(() -> {
+            try {
+                BufferedImage image = ImageIO.read(new URL(skin.textureUrl));
+                if (image == null) throw new IOException("Could not decode the skin image.");
+                Minecraft.getMinecraft().addScheduledTask(() -> {
+                    try {
+                        previewTexture = Minecraft.getMinecraft().getTextureManager().getDynamicTextureLocation("lunarforge_skin_preview", new DynamicTexture(image));
+                        previewModel = skin.model;
+                        result = skin;
+                        status = "Previewing " + skin.username + ".";
+                    } catch (Exception ex) { status = "Skin preview failed: " + ex.getMessage(); }
+                });
+            } catch (Exception ex) { status = "Could not load skin preview: " + ex.getMessage(); }
+        });
+    }
+    public static void setPreviewModel(String model) { previewModel = "slim".equalsIgnoreCase(model) ? "slim" : "default"; }
     public static String previewModel() { return previewModel; }
     public static ResourceLocation renderedSkin(ResourceLocation vanilla, net.minecraft.client.entity.AbstractClientPlayer player) {
         Minecraft mc = Minecraft.getMinecraft();
