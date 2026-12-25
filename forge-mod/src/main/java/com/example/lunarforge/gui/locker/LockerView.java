@@ -64,6 +64,7 @@ final class LockerView {
     final Set<String> favoriteSkins = new LinkedHashSet<String>();
     final Set<String> favoriteFits = new LinkedHashSet<String>();
     String selectedFitId = "";
+    boolean fitSettingsOpen;
 
     final List<Hit> hits = new ArrayList<Hit>();
     final List<Slot> slots = new ArrayList<Slot>();
@@ -643,9 +644,17 @@ final class LockerView {
         slots.add(new Slot("fitPreview", null, lx + 18, bodyY + 8, 314, bodyH - 16));
         hit(lx, bodyY, 350, bodyH, "loadoutModel");
         boolean applied = FitManager.isEquipped(selectedFit);
-        box(g, lx, h - 48, 350, 40, 8, applied ? 0xFF29251A : 0xFF07331A);
-        text(g, applied ? "⚠ Already Applied" : "✓ Apply", lx + 92, h - 35, 180, 16, applied ? 0xFFD6B44C : 0xFF00E676);
-        hit(lx, h - 48, 350, 40, selectedFit == null ? "newFit" : "fitEquip:" + selectedFit.id);
+        box(g, lx, h - 48, 40, 40, 8, SPACE_3);
+        icon(g, "settings.png", lx + 11, h - 37, 18, 18, SPACE_11, 1);
+        hit(lx, h - 48, 40, 40, "fitSettings");
+        box(g, lx + 48, h - 48, 302, 40, 8, applied ? 0xFF29251A : 0xFF07331A);
+        text(g, applied ? "⚠ Already Applied" : "✓ Apply", lx + 108, h - 35, 180, 16, applied ? 0xFFD6B44C : 0xFF00E676);
+        hit(lx + 48, h - 48, 302, 40, selectedFit == null ? "newFit" : "fitEquip:" + selectedFit.id);
+        if (fitSettingsOpen) {
+            box(g, lx + 4, h - 96, 150, 40, 8, SPACE_3);
+            text(g, "Delete outfit", lx + 18, h - 82, 120, 14, RED_11);
+            hit(lx + 4, h - 96, 150, 40, selectedFit == null ? "fitSettings" : "fitDelete:" + selectedFit.id);
+        }
     }
     private void skinLoadout() {
         float lx = loadoutX();
