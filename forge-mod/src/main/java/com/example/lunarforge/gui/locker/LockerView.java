@@ -58,6 +58,10 @@ final class LockerView {
     int lunarLogoColor = com.example.lunarforge.cosmetics.LunarPlusSettings.logoColorIndex();
     int lunarTextColor = com.example.lunarforge.cosmetics.LunarPlusSettings.textColorIndex();
     String itemType = "AXE", itemMaterial = "DIAMOND";
+    String selectedSkinUuid = "";
+    String outfitEnvironment = "Default";
+    boolean skinSlim = false;
+    final Set<String> favoriteSkins = new LinkedHashSet<String>();
 
     final List<Hit> hits = new ArrayList<Hit>();
     final List<Slot> slots = new ArrayList<Slot>();
@@ -360,58 +364,53 @@ final class LockerView {
 
 
     private void skinChanger() {
-        float x = gridX() + 16, y = gridY() + 12, width = gridW() - 32;
-        text(g, "Minecraft Skin Changer", x, y, 700, 22, SPACE_12);
-        text(g, "Look up a Java username, preview the skin, then apply it locally or save it.", x, y + 28, 700, 13, SPACE_10);
-        float by = y + 62;
-        box(g, x, by, width, 42, 8, SPACE_3);
-        String username = search.isEmpty() ? "Type a Minecraft username in the search bar above..." : "Username: " + search;
-        text(g, username, x + 14, by + 14, (int)(width - 130), 14, search.isEmpty() ? SPACE_10 : SPACE_12);
-        hit(x, by, width - 118, 42, "search");
-        box(g, x + width - 108, by + 4, 104, 34, 7, GREEN_A3);
-        text(g, "Find skin", x + width - 86, by + 14, 90, 13, GREEN_11);
-        hit(x + width - 108, by + 4, 104, 34, "skinLookup");
-        text(g, SkinProfileManager.status(), x, by + 56, (int)width, 14, SPACE_11);
+        float x = gridX() + 8, y = gridY() + 8, width = gridW() - 16;
+        text(g, "Your Skins", x, y, 500, 22, SPACE_12);
+        text(g, "Add a skin by Minecraft username or URL...", x, y + 25, 600, 12, SPACE_10);
+        float searchY = y + 48;
+        box(g, x, searchY, width - 92, 38, 8, SPACE_3);
+        String query = search.isEmpty() ? "Add a new skin by username..." : search;
+        text(g, query, x + 13, searchY + 12, (int)(width - 120), 14, search.isEmpty() ? SPACE_10 : SPACE_12);
+        hit(x, searchY, width - 100, 38, "search");
+        box(g, x + width - 84, searchY, 84, 38, 8, GREEN_A3);
+        text(g, "+ Add", x + width - 66, searchY + 12, 72, 14, GREEN_11);
+        hit(x + width - 84, searchY, 84, 38, "skinLookup");
+        text(g, SkinProfileManager.status(), x, searchY + 48, (int)width, 12, SPACE_10);
+        List<SkinProfileManager.Skin> skins = SkinProfileManager.saved();
         SkinProfileManager.Skin found = SkinProfileManager.result();
-        if (found != null) {
-            float cy = by + 88;
-            box(g, x, cy, width, 82, 8, ALPHA_3);
-            text(g, found.username, x + 16, cy + 14, 500, 16, SPACE_12);
-            text(g, "Minecraft profile skin", x + 16, cy + 40, 400, 12, SPACE_10);
-            box(g, x + width - 222, cy + 18, 100, 42, 8, SPACE_4);
-            text(g, "Apply", x + width - 190, cy + 32, 80, 14, SPACE_12);
-            hit(x + width - 222, cy + 18, 100, 42, "skinApplyResult");
-            box(g, x + width - 110, cy + 18, 94, 42, 8, GREEN_A3);
-            text(g, "Save", x + width - 80, cy + 32, 80, 14, GREEN_11);
-            hit(x + width - 110, cy + 18, 94, 42, "skinSave");
+        float listY = searchY + 76;
+        text(g, "Saved skins", x, listY, 300, 15, SPACE_12);
+        text(g, skins.size() + " skins", x + width - 80, listY + 1, 80, 12, SPACE_10);
+        float cardY = listY + 26, gap = 10, cardW = (width - gap) / 2f, cardH = 154;
+        int total = skins.size() + (found == null ? 0 : 1);
+        int rows = (total + 1) / 2;
+        float contentH = rows * (cardH + gap);
+        maxScroll = Math.max(0, contentH - (gridY() + gridH() - cardY));
+        scroll = Math.max(0, Math.min(scroll, maxScroll));
+        Shape oldClip = g.getClip();
+        g.clip(new Rectangle2D.Float(x, cardY, width, gridY() + gridH() - cardY));
+        for (int i = 0; i < total; i++) {
+            boolean isResult = found != null && i == 0;
+            SkinProfileManager.Skin skin = isResult ? found : skins.get(i - (found == null ? 0 : 1));
+            float cx = x + (i % 2) * (cardW + gap), cy = cardY + (i / 2) * (cardH + gap) - scroll;
+            boolean active = skin.uuid.equalsIgnoreCase(selectedSkinUuid) || (selectedSkinUuid.isEmpty() && isResult);
+            box(g, cx, cy, cardW, cardH, 9, active ? ALPHA_5 : ALPHA_3);
+            if (active) outline(g, cx, cy, cardW, cardH, 9, 2, ALPHA_9);
+            text(g, skin.username, cx + 14, cy + 14, (int)(cardW - 54), 15, SPACE_12);
+            text(g, (skinSlim || "slim".equalsIgnoreCase(skin.model) ? "Slim" : "Classic") + " model", cx + 14, cy + 38, 160, 12, SPACE_10);
+            String key = skin.uuid == null ? skin.username : skin.uuid;
+            boolean fav = favoriteSkins.contains(key);
+            text(g, fav ? "*" : "☆", cx + cardW - 30, cy + 10, 20, 20, fav ? GREEN_11 : SPACE_11);
+            hit(cx + cardW - 36, cy + 5, 30, 30, "skinFavorite:" + key);
+            text(g, isResult ? "Found skin" : "Saved skin", cx + 14, cy + 66, 140, 12, SPACE_10);
+            box(g, cx + 10, cy + 106, cardW - 20, 34, 7, active ? GREEN_A3 : SPACE_4);
+            text(g, active ? "Selected" : "Preview", cx + 22, cy + 117, 100, 13, active ? GREEN_11 : SPACE_12);
+            hit(cx + 10, cy + 106, cardW - 20, 34, isResult ? "skinSelectResult" : "skinSelect:" + skin.uuid);
         }
-        float sy = by + (found == null ? 92 : 188);
-        text(g, "Saved skins", x, sy, 500, 16, SPACE_12);
-        List<SkinProfileManager.Skin> saved = SkinProfileManager.saved();
-        if (saved.isEmpty()) text(g, "Your saved Minecraft skins will appear here.", x, sy + 30, 600, 13, SPACE_10);
-        else {
-            float rowY = sy + 28;
-            Shape clip = g.getClip();
-            g.clip(new Rectangle2D.Float(x, rowY, width, gridY() + gridH() - rowY));
-            for (int i = 0; i < saved.size(); i++) {
-                SkinProfileManager.Skin skin = saved.get(i);
-                float ry = rowY + i * 58 - scroll;
-                if (ry + 50 < rowY || ry > gridY() + gridH()) continue;
-                box(g, x, ry, width, 50, 8, ALPHA_3);
-                text(g, skin.username, x + 14, ry + 17, 400, 14, SPACE_12);
-                text(g, skin.model.equals("slim") ? "Slim model" : "Classic model", x + 170, ry + 18, 200, 12, SPACE_10);
-                box(g, x + width - 206, ry + 7, 88, 36, 7, SPACE_4);
-                text(g, "Apply", x + width - 180, ry + 18, 60, 13, SPACE_12);
-                hit(x + width - 206, ry + 7, 88, 36, "skinApply:" + skin.uuid);
-                box(g, x + width - 108, ry + 7, 92, 36, 7, SPACE_4);
-                text(g, "Remove", x + width - 84, ry + 18, 70, 13, SPACE_11);
-                hit(x + width - 108, ry + 7, 92, 36, "skinDelete:" + skin.uuid);
-            }
-            g.setClip(clip);
-            maxScroll = Math.max(0, saved.size() * 58 - (gridY() + gridH() - rowY));
-        }
+        g.setClip(oldClip);
+        if (maxScroll > 0) scrollbar(gridX() + gridW() - 10, cardY, gridY() + gridH() - cardY, scroll, maxScroll, contentH, "gridScroll");
+        if (total == 0) text(g, "No saved skins yet. Search for a Minecraft username to add one.", x, cardY + 22, (int)width, 13, SPACE_10);
     }
-
     private void fits() {
         float x = gridX() + 16, y = gridY() + 14, width = gridW() - 32;
         text(g, "Fits", x, y, 500, 22, SPACE_12);
