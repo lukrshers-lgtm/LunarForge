@@ -104,7 +104,8 @@ public final class LockerScreen extends GuiScreen {
         return view.tab + "|" + view.subType + "|" + view.search + "|" + view.sort + "|" + view.sortOpen + view.typeOpen + view.filterOpen
             + view.showMoreColors + view.showMoreTags + view.colorFilter + view.tagFilter + view.animatedFilter + view.scalableFilter + "|"
             + (view.selected == null ? 0 : view.selected.id) + "|" + (view.selectedEmote == null ? 0 : view.selectedEmote.id) + ":" + Emotes.revision + "|" + view.cosmeticsOpen + view.highlights + view.equippedList
-            + view.itemOpen + view.itemType + view.itemMaterial + FitManager.all().size() + view.fitName + view.fitNameFocused + SkinProfileManager.status() + view.lunarPlusColor + view.fullscreen + view.winX + "," + view.winY;
+            + view.itemOpen + view.itemType + view.itemMaterial + FitManager.all().size() + view.fitName + view.fitNameFocused + SkinProfileManager.status()
+            + view.selectedSkinUuid + view.outfitEnvironment + view.skinSlim + view.favoriteSkins + view.lunarPlusColor + view.fullscreen + view.winX + "," + view.winY;
     }
 
     private Layer upload(Layer layer, BufferedImage img, String name) {
@@ -154,7 +155,7 @@ public final class LockerScreen extends GuiScreen {
                 scissor(view.gridClip.x, view.gridClip.y, view.gridClip.width, view.gridClip.height, s.x, s.y, s.w, s.h);
                 ModelView.draw(astronaut, d, s.x, s.y, s.w, s.h, 1f, 0, 0, 0, 0);
                 GL11.glDisable(GL11.GL_SCISSOR_TEST);
-            } else if (s.kind.equals("loadout")) {
+            } else if ((s.kind.equals("loadout") || s.kind.equals("skinLoadout"))) {
                 List<Cosmetic> wear = new ArrayList<Cosmetic>(Loadout.equipped());
                 Cosmetic sel = view.selected;
                 if (sel != null && !Loadout.isEquipped(sel)) { wear.removeIf(c -> c.slot() == sel.slot()); wear.add(sel); }
