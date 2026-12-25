@@ -65,6 +65,10 @@ final class LockerView {
     final Set<String> favoriteFits = new LinkedHashSet<String>();
     String selectedFitId = "";
     boolean fitSettingsOpen;
+    boolean lunarLogoPlus = true;
+    boolean lunarPlusColorAdded = false;
+    boolean lunarPlusColorPicker = false;
+    boolean lunarBadgeEnabled = true;
 
     final List<Hit> hits = new ArrayList<Hit>();
     final List<Slot> slots = new ArrayList<Slot>();
@@ -470,58 +474,60 @@ final class LockerView {
     }
 
     private void lunarPlus() {
-        float x = gridX() + 16, y = gridY() + 10, width = gridW() - 32;
-        text(g, "Lunar+", x, y, 700, 24, SPACE_12);
-        text(g, "A closer look at Lunar+ perks and customization.", x, y + 30, 500, 13, SPACE_10);
-        float heroY = y + 62;
-        box(g, x, heroY, width, 112, 12, SPACE_3);
-        box(g, x + 16, heroY + 16, 76, 76, 16, rgba(255, 105, 180, .18f));
-        icon(g, "logo.png", x + 30, heroY + 30, 48, 48, LunarPlusSettings.logoColor(), 1);
-        text(g, "Lunar+", x + 110, heroY + 20, 700, 18, LunarPlusSettings.textColor());
-        text(g, "Exclusive cosmetics, monthly emotes and extra client perks.", x + 110, heroY + 49, 500, 13, SPACE_11);
-        text(g, "Visual overview only; this does not activate a subscription.", x + 110, heroY + 73, 500, 11, SPACE_10);
-        float colorY = heroY + 128;
-        text(g, "Lunar+ colour", x, colorY, 700, 16, SPACE_12);
-        text(g, "Choose a preview colour for the + next to your Lunar nametag.", x, colorY + 24, 500, 12, SPACE_10);
-        int[] colors = {0xFF48D17A, 0xFF36C5E8, 0xFF5578F5, 0xFFB16BEB, 0xFFFF79B7, 0xFFFFA34D, 0xFFFFD34D, 0xFFE9EDF5};
-        String[] names = {"Green", "Cyan", "Blue", "Purple", "Pink", "Orange", "Gold", "White"};
-        for (int i = 0; i < colors.length; i++) {
-            float bx = x + i * 43;
-            box(g, bx, colorY + 48, 34, 34, 10, colors[i]);
-            if (lunarPlusColor == i) outline(g, bx + 1, colorY + 49, 32, 32, 9, 2, SPACE_12);
-            hit(bx, colorY + 48, 34, 34, "plusColor:" + i);
-            text(g, names[i], bx - 4, colorY + 87, 100, 10, lunarPlusColor == i ? SPACE_12 : SPACE_10);
+        float x = gridX() + 8, y = gridY() + 8, width = gridW() - 16;
+        box(g, x, y, width, 82, 10, SPACE_3);
+        float logoW = width(g, "jsynxi", 700, 27);
+        float center = x + width / 2;
+        icon(g, "logo.png", center - logoW / 2 - 56, y + 22, 38, 38, lunarLogoPlus ? 0xFFFF35D5 : 0xFFE9EDF5, 1);
+        text(g, "jsynxi", center - logoW / 2 - 10, y + 27, 220, 30, SPACE_12);
+        badge(g, center + logoW / 2 + 12, y + 25, 34, 34);
+        float rowY = y + 110;
+        text(g, "Logo Color", x, rowY, 260, 20, SPACE_12);
+        text(g, "(2)", x + 100, rowY + 1, 50, 18, SPACE_10);
+        float tileY = rowY + 34;
+        optionTile(x, tileY, 132, 50, lunarLogoPlus, "logo.png", "Lunar+", "logoStyle:plus");
+        optionTile(x + 144, tileY, 136, 50, !lunarLogoPlus, "logo.png", "Default", "logoStyle:default");
+        rowY = tileY + 78;
+        text(g, "Lunar+ Color", x, rowY, 260, 20, SPACE_12);
+        text(g, "(1)", x + 112, rowY + 1, 50, 18, SPACE_10);
+        tileY = rowY + 34;
+        optionTile(x, tileY, 62, 62, false, "", "⊘", "plusColorRemove");
+        box(g, x + 76, tileY, 62, 62, 10, lunarPlusColorAdded ? 0xFF0D3219 : SPACE_3);
+        outline(g, x + 77, tileY + 1, 60, 60, 9, 1.5f, GREEN_11);
+        text(g, "+", x + 91, tileY + 5, 42, 50, 0xFF00E52B);
+        hit(x + 76, tileY, 62, 62, "plusColorAdd");
+        if (lunarPlusColorPicker) {
+            int[] colors = {0xFF48D17A, 0xFF36C5E8, 0xFF5578F5, 0xFFB16BEB, 0xFFFF79B7, 0xFFFFA34D, 0xFFFFD34D, 0xFFE9EDF5};
+            for (int i = 0; i < colors.length; i++) {
+                float cx = x + 150 + (i % 4) * 42, cy = tileY + (i / 4) * 38;
+                box(g, cx, cy, 32, 30, 7, colors[i]);
+                hit(cx, cy, 32, 30, "plusColor:" + i);
+            }
         }
-        float toggleX = x + 390, toggleY = colorY + 4;
-        boolean showPlusIcon = LunarPlusSettings.showNametagIcon();
-        box(g, toggleX, toggleY, 18, 18, 4, showPlusIcon ? GREEN_11 : SPACE_4);
-        if (showPlusIcon) text(g, "✓", toggleX + 3, toggleY + 1, 20, 14, 0xFFFFFFFF);
-        text(g, "Show Lunar+ icon on nametag", toggleX + 24, toggleY + 2, 300, 12, SPACE_11);
-        hit(toggleX, toggleY - 4, 250, 24, "plusIcon");
-
-        text(g, "Nametag Lunar icon colour", toggleX, colorY + 30, 250, 14, SPACE_12);
-        text(g, "Click a colour to apply it to your in-game nametag logo.", toggleX, colorY + 46, 300, 11, SPACE_10);
-        for (int i = 0; i < colors.length; i++) {
-            int col = i % 4, row = i / 4;
-            float bx = toggleX + col * 43, by = colorY + 62 + row * 34;
-            box(g, bx, by, 34, 28, 7, colors[i]);
-            if (lunarLogoColor == i) outline(g, bx + 1, by + 1, 32, 26, 6, 2, SPACE_12);
-            hit(bx, by, 34, 28, "logoColor:" + i);
-        }
-
-        text(g, "Lunar client text colour", x, colorY + 112, 280, 14, SPACE_12);
-        text(g, "Changes the Lunar name text shown beside the icon.", x, colorY + 128, 320, 11, SPACE_10);
-        for (int i = 0; i < colors.length; i++) {
-            float bx = x + i * 43;
-            float by = colorY + 150;
-            box(g, bx, by, 34, 28, 7, colors[i]);
-            if (lunarTextColor == i) outline(g, bx + 1, by + 1, 32, 26, 6, 2, SPACE_12);
-            hit(bx, by, 34, 28, "textColor:" + i);
-        }
-        text(g, "Colours are saved and applied to the in-game nametag and Right Shift preview.",
-                x, colorY + 190, 560, 11, SPACE_10);
+        rowY = tileY + 92;
+        text(g, "Badge", x, rowY, 260, 20, SPACE_12);
+        text(g, "(1)", x + 62, rowY + 1, 50, 18, SPACE_10);
+        tileY = rowY + 34;
+        optionTile(x, tileY, 98, 98, false, "", "⊘", "badgeToggle:off");
+        box(g, x + 112, tileY, 98, 98, lunarBadgeEnabled ? 0xFF0D3219 : SPACE_3);
+        if (lunarBadgeEnabled) outline(g, x + 113, tileY + 1, 96, 96, 9, 1.5f, GREEN_11);
+        badge(g, x + 132, tileY + 17, 58, 58);
+        hit(x + 112, tileY, 98, 98, "badgeToggle:on");
     }
 
+    private void optionTile(float x, float y, float w, float h, boolean selected, String iconName, String label, String action) {
+        box(g, x, y, w, h, 10, selected ? 0xFF0D3219 : SPACE_3);
+        outline(g, x + 1, y + 1, w - 2, h - 2, 9, selected ? 1.5f : 1, selected ? GREEN_11 : SPACE_5);
+        if (!iconName.isEmpty()) icon(g, iconName, x + 12, y + (h - 24) / 2, 24, 24, selected ? 0xFFFF35D5 : SPACE_12, 1);
+        text(g, label, x + (iconName.isEmpty() ? 0 : 42), y + (h - 16) / 2, w - (iconName.isEmpty() ? 0 : 46), 16, selected ? GREEN_11 : SPACE_11);
+        hit(x, y, w, h, action);
+    }
+
+    private void badge(float x, float y, float size) {
+        box(g, x, y, size, size, size / 2, 0xFF111318);
+        outline(g, x + 1, y + 1, size - 2, size - 2, size / 2, 2, 0xFFFFFFFF);
+        text(g, "7", x + size * .18f, y + size * .04f, size * .68f, size * .88f, 0xFFFFD32D);
+    }
     private void empty(String title, String sub) {
         float cx = gridX() + gridW() / 2, cy = gridY() + gridH() / 2 + 60;
         float tw = width(g, title, 700, 18);
