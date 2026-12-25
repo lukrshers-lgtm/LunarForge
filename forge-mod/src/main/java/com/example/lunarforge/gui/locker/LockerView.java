@@ -533,6 +533,7 @@ final class LockerView {
     }
 
     private void loadout() {
+        if (tab == Tab.SKIN_CHANGER) { skinLoadout(); return; }
         float lx = loadoutX();
         slots.add(new Slot("face", null, lx, 22, 20, 20));
         text(g, "Your Loadout", lx + 28, 20, 500, 20, SPACE_11);
@@ -621,6 +622,41 @@ final class LockerView {
         }
     }
 
+    private void skinLoadout() {
+        float lx = loadoutX();
+        slots.add(new Slot("face", null, lx, 22, 20, 20));
+        text(g, "Your Loadout", lx + 28, 20, 500, 20, SPACE_11);
+        iconButton("close.png", w - 40, 20, 24, 24, SPACE_11, "close");
+        box(g, lx, 60, 350, 48, 8, SPACE_3, true);
+        text(g, "Outfit #1", lx + 118, 75, 140, 18, SPACE_12);
+        iconButton("swap.png", lx + 310, 72, 20, 20, SPACE_10, "swapOutfit");
+        String[] envs = {"Default", "World", "Nether", "End"};
+        float tx = lx + 8, tw = 334f / 4f;
+        box(g, tx, 116, 334, 36, 9, SPACE_3);
+        for (int i = 0; i < envs.length; i++) {
+            float ex = tx + i * tw;
+            if (envs[i].equals(outfitEnvironment)) box(g, ex + 2, 118, tw - 4, 32, 7, ALPHA_5);
+            text(g, envs[i], ex + 2, 129, (int)(tw - 4), 12, envs[i].equals(outfitEnvironment) ? SPACE_12 : SPACE_10);
+            hit(ex, 116, tw, 36, "skinEnvironment:" + envs[i]);
+        }
+        float bodyY = 158, bodyH = h - bodyY - 112;
+        box(g, lx, bodyY, 350, bodyH, 8, SPACE_2, false);
+        slots.add(new Slot("skinLoadout", null, lx + 18, bodyY + 4, 314, bodyH - 8));
+        hit(lx, bodyY, 350, bodyH, "loadoutModel");
+        SkinProfileManager.Skin chosen = SkinProfileManager.result();
+        String name = chosen == null ? "Select a skin" : chosen.username + " skin";
+        float nw = width(g, name, 700, 16);
+        text(g, name, lx + (350 - nw) / 2, bodyY + bodyH - 20, 700, 16, SPACE_12);
+        box(g, lx + 78, h - 90, 88, 38, 8, SPACE_3);
+        text(g, "Classic", lx + 96, h - 77, 70, 14, skinSlim ? SPACE_10 : SPACE_12);
+        hit(lx + 78, h - 90, 88, 38, "skinModel:classic");
+        box(g, lx + 174, h - 90, 88, 38, 8, SPACE_3);
+        text(g, "Slim", lx + 205, h - 77, 70, 14, skinSlim ? SPACE_12 : SPACE_10);
+        hit(lx + 174, h - 90, 88, 38, "skinModel:slim");
+        box(g, lx, h - 44, 350, 40, 8, 0xFF07331A);
+        text(g, "Apply", lx + 148, h - 31, 80, 16, 0xFF00E676);
+        hit(lx, h - 44, 350, 40, "skinApplySelected");
+    }
     private void iconButton(String icon, float x, float y, float w, float h, int color, String action) {
         boolean hov = hover(x - 4, y - 4, w + 8, h + 8);
         icon(g, icon, x, y, w, h, hov ? SPACE_12 : color, 1);
