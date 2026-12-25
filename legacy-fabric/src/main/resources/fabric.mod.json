@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "lunarforge_fabric",
+  "version": "${version}",
+  "name": "LunarForge (Legacy Fabric)",
+  "description": "Legacy Fabric 1.8.9 port of LunarForge. This is a separate implementation from the Forge build.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.example.lunarforge.fabric.LunarForgeFabricClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.3",
+    "minecraft": "1.8.9",
+    "legacy-fabric-api": "*"
+  }
+}
