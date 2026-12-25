@@ -9,6 +9,7 @@ import java.util.Set;
 
 /**
  * Exposes LunarForge's Host World screen through Forge's Mods -> Config button.
+ * Method signatures match the Forge 1.8.9 IModGuiFactory interface.
  */
 public final class LunarForgeGuiFactory implements IModGuiFactory {
     @Override
@@ -16,17 +17,17 @@ public final class LunarForgeGuiFactory implements IModGuiFactory {
     }
 
     @Override
-    public boolean hasConfigGui() {
-        return true;
-    }
-
-    @Override
-    public GuiScreen createConfigGui(GuiScreen parentScreen) {
-        return new HostWorldScreen(parentScreen);
+    public Class<? extends GuiScreen> mainConfigGuiClass() {
+        return HostWorldScreen.class;
     }
 
     @Override
     public Set<RuntimeOptionCategoryElement> runtimeGuiCategories() {
         return Collections.emptySet();
+    }
+
+    @Override
+    public RuntimeOptionGuiHandler getHandlerFor(RuntimeOptionCategoryElement element) {
+        return null;
     }
 }
