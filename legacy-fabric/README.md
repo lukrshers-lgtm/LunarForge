@@ -15,7 +15,7 @@ directory with JDK 21.
 - [x] Fabric client entrypoint
 - [x] Copy all 647 Forge resource assets into this project's resource tree
 - [x] Dedicated GitHub Actions build workflow
-- [ ] Port Forge lifecycle and event-bus registrations
+- [x] Copy first platform-independent Java logic classes (Anim, ClickerTiming, HudAnchor, Display, ClientFeature)\n- [ ] Port Forge lifecycle and event-bus registrations
 - [ ] Replace Forge keybinding registration and input events
 - [ ] Port HUD, GUI screens and rendering hooks
 - [ ] Port module/configuration system
@@ -23,6 +23,6 @@ directory with JDK 21.
 - [ ] Port cosmetics, emotes, waypoints and network integrations
 - [ ] Build and test in an actual Legacy Fabric 1.8.9 client
 
-This is an in-progress port, not feature parity yet. Forge-specific code must be
+See [PORTING_MAP.md](PORTING_MAP.md) for the source-level migration plan and the exact classes already reused. This is an in-progress port, not feature parity yet. Forge-specific code must be
 migrated feature by feature; copying Forge classes unchanged will not produce
 a working Fabric mod.
