@@ -356,6 +356,7 @@ public final class LockerScreen extends GuiScreen {
                 view.fitNameFocused = false;
                 break;
             case "fitSelect": view.selectedFitId = arg; break;
+            case "fitSettings": view.fitSettingsOpen = !view.fitSettingsOpen; break;
             case "fitFavorite": toggle(view.favoriteFits, arg); break;
             case "fitEquip":
                 view.selectedFitId = arg;
