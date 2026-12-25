@@ -197,6 +197,20 @@ public final class LockerScreen extends GuiScreen {
                 Gui.drawModalRectWithCustomSizedTexture(0, 0, 0, 0, 64, 64, 64, 64);
                 GlStateManager.popMatrix();
                 GL11.glDisable(GL11.GL_SCISSOR_TEST);
+            } else if (s.kind.startsWith("fitCosmetic:")) {
+                Cosmetic c = CosmeticCatalog.get(Integer.parseInt(s.kind.substring("fitCosmetic:".length())));
+                ResourceLocation icon = c == null ? null : CosmeticTextures.get(c);
+                if (icon == null) continue;
+                scissor(view.gridClip.x, view.gridClip.y, view.gridClip.width, view.gridClip.height, s.x, s.y, s.w, s.h);
+                GlStateManager.enableBlend();
+                GlStateManager.color(1, 1, 1, 1);
+                mc.getTextureManager().bindTexture(icon);
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(s.x, s.y, 200);
+                GlStateManager.scale(s.w / 64f, s.h / 64f, 1);
+                Gui.drawModalRectWithCustomSizedTexture(0, 0, 0, 0, 64, 64, 64, 64);
+                GlStateManager.popMatrix();
+                GL11.glDisable(GL11.GL_SCISSOR_TEST);
             } else if (s.kind.startsWith("item:")) {
                 String[] p = s.kind.split(":");
                 ItemStack stack = heldItem(p[1], p[2]);
