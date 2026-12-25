@@ -24,7 +24,6 @@ public final class FitManager {
         String clean = name == null ? "" : name.trim();
         if (clean.isEmpty() || clean.length() > 24) return false;
         List<Cosmetic> worn = Loadout.equipped();
-        if (worn.isEmpty()) return false;
         Fit fit = new Fit();
         fit.id = UUID.randomUUID().toString();
         fit.name = clean;
@@ -35,7 +34,7 @@ public final class FitManager {
     }
 
     public static synchronized boolean isEquipped(Fit fit) {
-        if (fit == null) return false;
+        if (fit == null || fit.cosmetics.isEmpty()) return false;
         Set<Integer> current = new HashSet<Integer>();
         for (Cosmetic cosmetic : Loadout.equipped()) current.add(cosmetic.id);
         return current.equals(new HashSet<Integer>(fit.cosmetics));
