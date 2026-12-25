@@ -467,7 +467,7 @@ final class LockerView {
         g.setClip(oldClip);
         float createY = rowY + fits.size() * (rowH + gap) - scroll;
         box(g, x, createY, width, 190, 10, SPACE_3);
-        outline(g, x + 1, createY + 1, width - 2, 188, 10, 2, SPACE_7);
+        outline(g, x + 1, createY + 1, width - 2, 188, 10, 2, SPACE_5);
         text(g, "+", x + width / 2 - 14, createY + 38, 40, 44, SPACE_10);
         text(g, "Create new outfit", x + width / 2 - 92, createY + 112, 220, 18, SPACE_10);
         hit(x, createY, width, 190, "newFit");
@@ -480,7 +480,7 @@ final class LockerView {
         float center = x + width / 2;
         icon(g, "logo.png", center - logoW / 2 - 56, y + 22, 38, 38, lunarLogoPlus ? 0xFFFF35D5 : 0xFFE9EDF5, 1);
         text(g, "jsynxi", center - logoW / 2 - 10, y + 27, 700, 27, SPACE_12);
-        badge(g, center + logoW / 2 + 12, y + 25, 34, 34);
+        badge(center + logoW / 2 + 12, y + 25, 34);
         float rowY = y + 110;
         text(g, "Logo Color", x, rowY, 700, 18, SPACE_12);
         text(g, "(2)", x + 100, rowY + 1, 500, 16, SPACE_10);
@@ -509,9 +509,9 @@ final class LockerView {
         text(g, "(1)", x + 62, rowY + 1, 500, 16, SPACE_10);
         tileY = rowY + 34;
         optionTile(x, tileY, 98, 98, false, "", "⊘", "badgeToggle:off");
-        box(g, x + 112, tileY, 98, 98, lunarBadgeEnabled ? 0xFF0D3219 : SPACE_3);
+        box(g, x + 112, tileY, 98, 98, 10, lunarBadgeEnabled ? 0xFF0D3219 : SPACE_3);
         if (lunarBadgeEnabled) outline(g, x + 113, tileY + 1, 96, 96, 9, 1.5f, GREEN_11);
-        badge(g, x + 132, tileY + 17, 58, 58);
+        badge(x + 132, tileY + 17, 58);
         hit(x + 112, tileY, 98, 98, "badgeToggle:on");
     }
 
