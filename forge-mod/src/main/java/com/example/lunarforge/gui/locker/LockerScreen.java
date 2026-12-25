@@ -105,7 +105,7 @@ public final class LockerScreen extends GuiScreen {
             + view.showMoreColors + view.showMoreTags + view.colorFilter + view.tagFilter + view.animatedFilter + view.scalableFilter + "|"
             + (view.selected == null ? 0 : view.selected.id) + "|" + (view.selectedEmote == null ? 0 : view.selectedEmote.id) + ":" + Emotes.revision + "|" + view.cosmeticsOpen + view.highlights + view.equippedList
             + view.itemOpen + view.itemType + view.itemMaterial + FitManager.all().size() + view.fitName + view.fitNameFocused + SkinProfileManager.status()
-            + view.selectedSkinUuid + view.outfitEnvironment + view.skinSlim + view.favoriteSkins + view.lunarPlusColor + view.fullscreen + view.winX + "," + view.winY;
+            + view.selectedSkinUuid + view.outfitEnvironment + view.skinSlim + view.favoriteSkins + view.selectedFitId + view.favoriteFits + Loadout.revision + view.lunarPlusColor + view.fullscreen + view.winX + "," + view.winY;
     }
 
     private Layer upload(Layer layer, BufferedImage img, String name) {
@@ -341,8 +341,18 @@ public final class LockerScreen extends GuiScreen {
                 else LunarNotifications.info("Enter a fit name (up to 24 characters).");
                 view.fitNameFocused = false;
                 break;
-            case "fitEquip": FitManager.equip(arg); LunarNotifications.info("Fit equipped."); break;
-            case "fitDelete": FitManager.delete(arg); LunarNotifications.info("Fit deleted."); break;
+            case "fitSelect": view.selectedFitId = arg; break;
+            case "fitFavorite": toggle(view.favoriteFits, arg); break;
+            case "fitEquip":
+                view.selectedFitId = arg;
+                FitManager.equip(arg);
+                LunarNotifications.info("Fit equipped.");
+                break;
+            case "fitDelete":
+                FitManager.delete(arg);
+                if (view.selectedFitId.equals(arg)) view.selectedFitId = "";
+                LunarNotifications.info("Fit deleted.");
+                break;
             case "plusColor": view.lunarPlusColor = Integer.parseInt(arg); LunarPlusSettings.setColorIndex(view.lunarPlusColor); break;
             case "logoColor":
                 view.lunarLogoColor = Integer.parseInt(arg);
@@ -378,7 +388,16 @@ public final class LockerScreen extends GuiScreen {
                 break;
             }
             case "swapOutfit": view.tab = LockerView.Tab.FITS; view.scroll = view.scrollTarget = 0; break;
-            case "newFit": view.tab = LockerView.Tab.FITS; view.fitNameFocused = true; break;
+            case "newFit": {
+                List<FitManager.Fit> saved = FitManager.all();
+                String name = "Outfit #" + (saved.size() + 1);
+                if (FitManager.saveCurrent(name)) {
+                    List<FitManager.Fit> created = FitManager.all();
+                    view.selectedFitId = created.get(created.size() - 1).id;
+                    LunarNotifications.info(name + " created.");
+                } else LunarNotifications.info("Equip at least one cosmetic before creating an outfit.");
+                break;
+            }
             default: break;
         }
     }
