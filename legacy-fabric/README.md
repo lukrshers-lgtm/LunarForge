@@ -1,36 +1,28 @@
 # LunarForge — Legacy Fabric 1.8.9
 
-This is a **separate project folder** for the Legacy Fabric port. The existing
-Forge project remains in `forge-mod/` and is not modified by this port.
+This is a separate Legacy Fabric implementation. The original Forge project
+remains under `forge-mod/` and is not modified by this port.
 
 ## Build
 
-Use JDK 21 to run the current Loom toolchain, while the produced mod targets
-Java 8 / Minecraft 1.8.9 bytecode.
+The GitHub Actions workflow builds this project with JDK 21 and publishes the
+resulting JAR as a workflow artifact. Locally, run `gradle build` from this
+directory with JDK 21.
 
-From this directory:
+## Porting status
 
-```bash
-gradle build
-```
-
-The remapped mod JAR will be produced under `build/libs/`.
-
-## Current status
-
-- [x] Separate Legacy Fabric project and Gradle configuration
-- [x] Minecraft 1.8.9 Legacy Yarn mappings and Legacy Fabric API dependency
+- [x] Separate Legacy Fabric project and Minecraft 1.8.9 dependencies
 - [x] Fabric client entrypoint
+- [x] Copy all 647 Forge resource assets into this project's resource tree
+- [x] Dedicated GitHub Actions build workflow
 - [ ] Port Forge lifecycle and event-bus registrations
 - [ ] Replace Forge keybinding registration and input events
 - [ ] Port HUD, GUI screens and rendering hooks
 - [ ] Port module/configuration system
-- [ ] Replace Forge coremod/ASM transformers with supported mixins or Fabric hooks
+- [ ] Replace Forge coremod/ASM transformers with supported Fabric hooks
 - [ ] Port cosmetics, emotes, waypoints and network integrations
-- [ ] Build and test in a Legacy Fabric 1.8.9 client
+- [ ] Build and test in an actual Legacy Fabric 1.8.9 client
 
-The Forge source contains many Forge-specific classes, including an FML coremod
-and ASM transformers. Those cannot be made Fabric-compatible by copying the
-Forge JAR or changing metadata. Each integration must be migrated and tested.
-This folder is an initial buildable port foundation, not a completed feature
-parity port yet.
+This is an in-progress port, not feature parity yet. Forge-specific code must be
+migrated feature by feature; copying Forge classes unchanged will not produce
+a working Fabric mod.
