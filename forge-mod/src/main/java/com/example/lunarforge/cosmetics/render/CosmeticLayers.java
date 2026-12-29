@@ -251,14 +251,10 @@ public final class CosmeticLayers {
         GlStateManager.rotate(-side / 2f + ripple * .45f, 0, 1, 0);
         GlStateManager.rotate(180f, 0, 1, 0);
         GlStateManager.color(1, 1, 1, 1);
-        renderCapeModel(p).renderCape(.0625f);
+        render.getMainModel().renderCape(.0625f);
         GlStateManager.popMatrix();
     }
 
-    private static net.minecraft.client.model.ModelPlayer renderCapeModel(AbstractClientPlayer p) {
-        return Minecraft.getMinecraft().getRenderManager().getSkinMap()
-            .get(p.getSkinType().equals("slim") ? "default" : "default").getMainModel();
-    }
 
     static final class Wings implements LayerRenderer<AbstractClientPlayer> {
         private static final WingModel MODEL = new WingModel();
