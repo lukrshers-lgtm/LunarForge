@@ -173,11 +173,10 @@ public final class CosmeticLayers {
             if (texture == null) {
                 // Show Cloth Capes adds WaveyCapes-style motion to the normal
                 // player cape. Leave vanilla rendering untouched when disabled.
-                if (vanilla != null) {
-                    if (com.example.lunarforge.gui.ui.UiModel.generalFlag("showClothCloaks", false))
-                        renderWaveyClothCape(render, p, partialTicks);
-                    else
-                        vanilla.doRenderLayer(p, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
+                if (com.example.lunarforge.gui.ui.UiModel.generalFlag("showClothCloaks", false)) {
+                    renderWaveyClothCape(render, p, partialTicks);
+                } else if (vanilla != null) {
+                    vanilla.doRenderLayer(p, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
                 }
                 return;
             }
@@ -256,7 +255,8 @@ public final class CosmeticLayers {
         final int columns = 8;
         net.minecraft.client.renderer.Tessellator tess = net.minecraft.client.renderer.Tessellator.getInstance();
         net.minecraft.client.renderer.WorldRenderer wr = tess.getWorldRenderer();
-        wr.begin( GL11.GL_QUADS, net.minecraft.client.renderer.vertex.DefaultVertexFormats.POSITION_TEX_NORMAL);
+        GlStateManager.disableCull();
+        wr.begin(GL11.GL_QUADS, net.minecraft.client.renderer.vertex.DefaultVertexFormats.POSITION_TEX_NORMAL);
         for (int row = 0; row < rows; row++) {
             float v0 = row / (float) rows;
             float v1 = (row + 1) / (float) rows;
@@ -282,17 +282,18 @@ public final class CosmeticLayers {
             }
         }
         tess.draw();
+        GlStateManager.enableCull();
         GlStateManager.popMatrix();
     }
 
     private static float capeDepth(float u, float v, float time, float movement, float wind, float turn) {
         float edge = Math.abs(u - .5f) * 2f;
         float phase = time * 1.45f - v * 4.2f + u * 2.1f;
-        float travellingWave = (float)Math.sin(phase) * (.012f + movement * .035f) * v;
-        float flutter = (float)Math.sin(time * 2.1f + v * 7f + u * 3f) * (.004f + movement * .012f) * v;
+        float travellingWave = (float)Math.sin(phase) * (.035f + movement * .075f) * v;
+        float flutter = (float)Math.sin(time * 2.1f + v * 7f + u * 3f) * (.012f + movement * .025f) * v;
         float windBend = wind * v * (1f + edge * .7f);
         float turnBend = turn * (u - .5f) * v * .55f;
-        float gravityDrape = -.018f * v * v;
+        float gravityDrape = -.045f * v * v;
         return gravityDrape + travellingWave + flutter + windBend + turnBend;
     }
 
