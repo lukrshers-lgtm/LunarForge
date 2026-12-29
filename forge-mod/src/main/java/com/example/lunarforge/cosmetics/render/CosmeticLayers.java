@@ -15,6 +15,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import org.apache.logging.log4j.LogManager;
+import org.lwjgl.opengl.GL11;
 
 public final class CosmeticLayers {
     private static boolean installed;
@@ -210,10 +211,9 @@ public final class CosmeticLayers {
     }
 
     /**
-     * Lightweight cloth motion for the player's regular Minecraft cape.
-     * Uses the same cape model and movement response as vanilla, with extra
-     * low-amplitude, time-varying flex so the cape no longer moves as a rigid
-     * board. All rendering stays on the render thread.
+     * Segmented WaveyCapes-style mesh for the player's vanilla cape.
+     * The rows flex independently with a smooth travelling wave; the lower
+     * rows lag behind movement and wind, giving the cloth a soft drape.
      */
     private static void renderWaveyClothCape(RenderPlayer render, AbstractClientPlayer p, float partialTicks) {
         if (p.isInvisible() || !p.isWearing(net.minecraft.entity.player.EnumPlayerModelParts.CAPE)
@@ -221,8 +221,6 @@ public final class CosmeticLayers {
 
         Minecraft mc = Minecraft.getMinecraft();
         mc.getTextureManager().bindTexture(p.getLocationCape());
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(0, 0, .125f);
 
         double dx = p.prevChasingPosX + (p.chasingPosX - p.prevChasingPosX) * partialTicks
             - (p.prevPosX + (p.posX - p.prevPosX) * partialTicks);
@@ -242,17 +240,60 @@ public final class CosmeticLayers {
             + (p.distanceWalkedModified - p.prevDistanceWalkedModified) * partialTicks) * 6f) * 32f * bob;
         if (p.isSneaking()) lift += 25f;
 
-        float time = (p.ticksExisted + partialTicks) * .12f;
-        float speed = MathHelper.sqrt_float((float)(dx * dx + dz * dz));
-        float flutter = MathHelper.sin(time + p.getEntityId() * .37f) * (1.5f + Math.min(3f, speed * 18f));
-        float ripple = MathHelper.sin(time * 1.7f + p.getEntityId()) * 1.8f;
-        GlStateManager.rotate(6f + forward / 2f + lift + flutter, 1, 0, 0);
-        GlStateManager.rotate(side / 2f + ripple, 0, 0, 1);
-        GlStateManager.rotate(-side / 2f + ripple * .45f, 0, 1, 0);
+        float time = (p.ticksExisted + partialTicks) * .105f;
+        float movement = Math.min(1f, MathHelper.sqrt_float((float)(dx * dx + dz * dz)) * 12f);
+        float wind = MathHelper.sin(time * .73f + p.getEntityId() * .31f) * .035f;
+        float turn = MathHelper.clamp_float(side / 900f, -.16f, .16f);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(0, 0, .125f);
+        GlStateManager.rotate(5f + forward * .42f + lift * .72f, 1, 0, 0);
+        GlStateManager.rotate(side * .24f, 0, 0, 1);
+        GlStateManager.rotate(-side * .24f, 0, 1, 0);
         GlStateManager.rotate(180f, 0, 1, 0);
         GlStateManager.color(1, 1, 1, 1);
-        render.getMainModel().renderCape(.0625f);
+
+        final int rows = 16;
+        final int columns = 8;
+        net.minecraft.client.renderer.Tessellator tess = net.minecraft.client.renderer.Tessellator.getInstance();
+        net.minecraft.client.renderer.WorldRenderer wr = tess.getWorldRenderer();
+        wr.begin( GL11.GL_QUADS, net.minecraft.client.renderer.vertex.DefaultVertexFormats.POSITION_TEX_NORMAL);
+        for (int row = 0; row < rows; row++) {
+            float v0 = row / (float) rows;
+            float v1 = (row + 1) / (float) rows;
+            float y0 = row / 16f;
+            float y1 = (row + 1) / 16f;
+            for (int col = 0; col < columns; col++) {
+                float u0 = col / (float) columns;
+                float u1 = (col + 1) / (float) columns;
+                float x0 = -5f / 16f + u0 * (10f / 16f);
+                float x1 = -5f / 16f + u1 * (10f / 16f);
+                float z00 = capeDepth(u0, v0, time, movement, wind, turn);
+                float z10 = capeDepth(u1, v0, time, movement, wind, turn);
+                float z01 = capeDepth(u0, v1, time, movement, wind, turn);
+                float z11 = capeDepth(u1, v1, time, movement, wind, turn);
+                float texU0 = u0 * (10f / 64f);
+                float texU1 = u1 * (10f / 64f);
+                float texV0 = v0 * (16f / 32f);
+                float texV1 = v1 * (16f / 32f);
+                wr.pos(x0, y0, z00).tex(texU0, texV0).normal(0, 0, 1).endVertex();
+                wr.pos(x1, y0, z10).tex(texU1, texV0).normal(0, 0, 1).endVertex();
+                wr.pos(x1, y1, z11).tex(texU1, texV1).normal(0, 0, 1).endVertex();
+                wr.pos(x0, y1, z01).tex(texU0, texV1).normal(0, 0, 1).endVertex();
+            }
+        }
+        tess.draw();
         GlStateManager.popMatrix();
+    }
+
+    private static float capeDepth(float u, float v, float time, float movement, float wind, float turn) {
+        float edge = Math.abs(u - .5f) * 2f;
+        float phase = time * 1.45f - v * 4.2f + u * 2.1f;
+        float travellingWave = (float)Math.sin(phase) * (.012f + movement * .035f) * v;
+        float flutter = (float)Math.sin(time * 2.1f + v * 7f + u * 3f) * (.004f + movement * .012f) * v;
+        float windBend = wind * v * (1f + edge * .7f);
+        float turnBend = turn * (u - .5f) * v * .55f;
+        float gravityDrape = -.018f * v * v;
+        return gravityDrape + travellingWave + flutter + windBend + turnBend;
     }
 
     static final class Wings implements LayerRenderer<AbstractClientPlayer> {
