@@ -170,7 +170,12 @@ public final class CosmeticLayers {
             Cosmetic cloak = find(p, CosmeticType.CLOAK);
             ResourceLocation texture = cloak == null || p.isInvisible() ? null : CosmeticTextures.get(cloak);
             if (texture == null) {
-                if (vanilla != null) vanilla.doRenderLayer(p, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
+                // Vanilla player capes are the cloth-cape layer. Keep this
+                // switch independent from Show Cloaks, which controls Lunar
+                // cosmetic cloaks equipped through the locker.
+                if (vanilla != null && com.example.lunarforge.gui.ui.UiModel.generalFlag("showClothCloaks", false)) {
+                    vanilla.doRenderLayer(p, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
+                }
                 return;
             }
             GlStateManager.color(1, 1, 1, 1);
