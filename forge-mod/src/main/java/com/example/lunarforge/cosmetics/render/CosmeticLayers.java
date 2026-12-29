@@ -174,7 +174,7 @@ public final class CosmeticLayers {
                 // player cape. Leave vanilla rendering untouched when disabled.
                 if (vanilla != null) {
                     if (com.example.lunarforge.gui.ui.UiModel.generalFlag("showClothCloaks", false))
-                        renderWaveyClothCape(p, partialTicks);
+                        renderWaveyClothCape(render, p, partialTicks);
                     else
                         vanilla.doRenderLayer(p, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
                 }
@@ -215,7 +215,7 @@ public final class CosmeticLayers {
      * low-amplitude, time-varying flex so the cape no longer moves as a rigid
      * board. All rendering stays on the render thread.
      */
-    private static void renderWaveyClothCape(AbstractClientPlayer p, float partialTicks) {
+    private static void renderWaveyClothCape(RenderPlayer render, AbstractClientPlayer p, float partialTicks) {
         if (p.isInvisible() || !p.isWearing(net.minecraft.entity.player.EnumPlayerModelParts.CAPE)
                 || p.getLocationCape() == null) return;
 
@@ -254,7 +254,6 @@ public final class CosmeticLayers {
         render.getMainModel().renderCape(.0625f);
         GlStateManager.popMatrix();
     }
-
 
     static final class Wings implements LayerRenderer<AbstractClientPlayer> {
         private static final WingModel MODEL = new WingModel();
