@@ -170,14 +170,19 @@ public final class CosmeticLayers {
                                             float ageInTicks, float netHeadYaw, float headPitch, float scale) {
             Cosmetic cloak = find(p, CosmeticType.CLOAK);
             ResourceLocation texture = cloak == null || p.isInvisible() ? null : CosmeticTextures.get(cloak);
+            boolean cloth = com.example.lunarforge.gui.ui.UiModel.generalFlag("showClothCloaks", false);
             if (texture == null) {
-                // Show Cloth Capes adds WaveyCapes-style motion to the normal
-                // player cape. Leave vanilla rendering untouched when disabled.
-                if (com.example.lunarforge.gui.ui.UiModel.generalFlag("showClothCloaks", false)) {
-                    renderWaveyClothCape(render, p, partialTicks);
+                // Render the player's normal cape through the cloth mesh when enabled.
+                if (cloth) {
+                    if (p.isWearing(net.minecraft.entity.player.EnumPlayerModelParts.CAPE) && p.getLocationCape() != null)
+                        renderWaveyClothCape(render, p, partialTicks, p.getLocationCape());
                 } else if (vanilla != null) {
                     vanilla.doRenderLayer(p, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
                 }
+                return;
+            }
+            if (cloth) {
+                renderWaveyClothCape(render, p, partialTicks, texture);
                 return;
             }
             GlStateManager.color(1, 1, 1, 1);
@@ -214,12 +219,12 @@ public final class CosmeticLayers {
      * The rows flex independently with a smooth travelling wave; the lower
      * rows lag behind movement and wind, giving the cloth a soft drape.
      */
-    private static void renderWaveyClothCape(RenderPlayer render, AbstractClientPlayer p, float partialTicks) {
-        if (p.isInvisible() || !p.isWearing(net.minecraft.entity.player.EnumPlayerModelParts.CAPE)
-                || p.getLocationCape() == null) return;
+    private static void renderWaveyClothCape(RenderPlayer render, AbstractClientPlayer p, float partialTicks,
+                                              ResourceLocation capeTexture) {
+        if (p.isInvisible() || capeTexture == null) return;
 
         Minecraft mc = Minecraft.getMinecraft();
-        mc.getTextureManager().bindTexture(p.getLocationCape());
+        mc.getTextureManager().bindTexture(capeTexture);
 
         double dx = p.prevChasingPosX + (p.chasingPosX - p.prevChasingPosX) * partialTicks
             - (p.prevPosX + (p.posX - p.prevPosX) * partialTicks);
