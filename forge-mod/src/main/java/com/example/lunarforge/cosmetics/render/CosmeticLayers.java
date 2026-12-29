@@ -170,11 +170,13 @@ public final class CosmeticLayers {
             Cosmetic cloak = find(p, CosmeticType.CLOAK);
             ResourceLocation texture = cloak == null || p.isInvisible() ? null : CosmeticTextures.get(cloak);
             if (texture == null) {
-                // Vanilla player capes are the cloth-cape layer. Keep this
-                // switch independent from Show Cloaks, which controls Lunar
-                // cosmetic cloaks equipped through the locker.
-                if (vanilla != null && com.example.lunarforge.gui.ui.UiModel.generalFlag("showClothCloaks", false)) {
-                    vanilla.doRenderLayer(p, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
+                // Show Cloth Capes adds WaveyCapes-style motion to the normal
+                // player cape. Leave vanilla rendering untouched when disabled.
+                if (vanilla != null) {
+                    if (com.example.lunarforge.gui.ui.UiModel.generalFlag("showClothCloaks", false))
+                        renderWaveyClothCape(p, partialTicks);
+                    else
+                        vanilla.doRenderLayer(p, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
                 }
                 return;
             }
@@ -205,6 +207,57 @@ public final class CosmeticLayers {
         }
 
         @Override public boolean shouldCombineTextures() { return false; }
+    }
+
+    /**
+     * Lightweight cloth motion for the player's regular Minecraft cape.
+     * Uses the same cape model and movement response as vanilla, with extra
+     * low-amplitude, time-varying flex so the cape no longer moves as a rigid
+     * board. All rendering stays on the render thread.
+     */
+    private static void renderWaveyClothCape(AbstractClientPlayer p, float partialTicks) {
+        if (p.isInvisible() || !p.isWearing(net.minecraft.entity.player.EnumPlayerModelParts.CAPE)
+                || p.getLocationCape() == null) return;
+
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.getTextureManager().bindTexture(p.getLocationCape());
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(0, 0, .125f);
+
+        double dx = p.prevChasingPosX + (p.chasingPosX - p.prevChasingPosX) * partialTicks
+            - (p.prevPosX + (p.posX - p.prevPosX) * partialTicks);
+        double dy = p.prevChasingPosY + (p.chasingPosY - p.prevChasingPosY) * partialTicks
+            - (p.prevPosY + (p.posY - p.prevPosY) * partialTicks);
+        double dz = p.prevChasingPosZ + (p.chasingPosZ - p.prevChasingPosZ) * partialTicks
+            - (p.prevPosZ + (p.posZ - p.prevPosZ) * partialTicks);
+        float yaw = p.prevRenderYawOffset + (p.renderYawOffset - p.prevRenderYawOffset) * partialTicks;
+        double sin = MathHelper.sin(yaw * (float)Math.PI / 180f);
+        double cos = -MathHelper.cos(yaw * (float)Math.PI / 180f);
+        float lift = MathHelper.clamp_float((float)dy * 10f, -6f, 32f);
+        float forward = (float)(dx * sin + dz * cos) * 100f;
+        float side = (float)(dx * cos - dz * sin) * 100f;
+        if (forward < 0) forward = 0;
+        float bob = p.prevCameraYaw + (p.cameraYaw - p.prevCameraYaw) * partialTicks;
+        lift += MathHelper.sin((p.prevDistanceWalkedModified
+            + (p.distanceWalkedModified - p.prevDistanceWalkedModified) * partialTicks) * 6f) * 32f * bob;
+        if (p.isSneaking()) lift += 25f;
+
+        float time = (p.ticksExisted + partialTicks) * .12f;
+        float speed = MathHelper.sqrt_float((float)(dx * dx + dz * dz));
+        float flutter = MathHelper.sin(time + p.getEntityId() * .37f) * (1.5f + Math.min(3f, speed * 18f));
+        float ripple = MathHelper.sin(time * 1.7f + p.getEntityId()) * 1.8f;
+        GlStateManager.rotate(6f + forward / 2f + lift + flutter, 1, 0, 0);
+        GlStateManager.rotate(side / 2f + ripple, 0, 0, 1);
+        GlStateManager.rotate(-side / 2f + ripple * .45f, 0, 1, 0);
+        GlStateManager.rotate(180f, 0, 1, 0);
+        GlStateManager.color(1, 1, 1, 1);
+        renderCapeModel(p).renderCape(.0625f);
+        GlStateManager.popMatrix();
+    }
+
+    private static net.minecraft.client.model.ModelPlayer renderCapeModel(AbstractClientPlayer p) {
+        return Minecraft.getMinecraft().getRenderManager().getSkinMap()
+            .get(p.getSkinType().equals("slim") ? "default" : "default").getMainModel();
     }
 
     static final class Wings implements LayerRenderer<AbstractClientPlayer> {
